@@ -13,6 +13,8 @@ export default function WorksPage() {
         title="Digital products built for"
         accent="measurable impact."
         subtitle="Explore how we help teams ship faster platforms, higher-converting apps, and practical AI automation."
+        image="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=85"
+        imageLabel="Measurable Client Outcomes"
       >
         <div className="mt-8">
           <Link

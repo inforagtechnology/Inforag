@@ -6,6 +6,7 @@ import { SERVICES } from "../data.js";
 import Faq from "../components/Faq.jsx";
 import { PageHero, PageTransition } from "../components/PageShell.jsx";
 import { Reveal } from "../components/Reveal.jsx";
+import ServiceVisual from "../components/ServiceVisual.jsx";
 
 const GROUPS = ["All", ...new Set(SERVICES.map((s) => s.group))];
 
@@ -20,6 +21,8 @@ export default function ServicesPage() {
         title="Everything you need to"
         accent="build, launch & grow."
         subtitle="From custom web and mobile engineering to SEO, paid campaigns, and brand identity — delivered by one cohesive in-house team."
+        image="https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=1000&q=85"
+        imageLabel="Build · Grow · Design · Advise"
       />
 
       <section className="bg-mist py-20 sm:py-28">
@@ -59,39 +62,47 @@ export default function ServicesPage() {
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                className="group flex flex-col justify-between rounded-3xl border border-neutral-200 bg-white p-7 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-neutral-300 hover:shadow-[0_18px_40px_rgba(10,10,10,0.06)] sm:p-8"
+                className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-neutral-200 bg-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-neutral-300 hover:shadow-[0_18px_40px_rgba(10,10,10,0.06)]"
               >
                 <div>
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-neutral-500">
-                      <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                      {s.group}
-                    </span>
-                    <span className="text-2xl font-light text-neutral-300 transition-colors group-hover:text-accentDark">
-                      {String(SERVICES.indexOf(s) + 1).padStart(2, "0")}
-                    </span>
+                  <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden bg-ink p-6">
+                    <span className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-accent/20 blur-2xl" aria-hidden="true" />
+                    <ServiceVisual index={SERVICES.indexOf(s)} />
                   </div>
-                  <h2 className="mt-6 text-3xl font-medium tracking-tight">{s.title}</h2>
-                  <p className="mt-3 text-sm leading-relaxed text-neutral-600">{s.text}</p>
-                  <ul className="mt-6 divide-y divide-neutral-200 border-t border-neutral-200 text-sm">
-                    {s.items.map((it) => (
-                      <li key={it} className="py-2.5 text-neutral-700">
-                        {it}
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="p-7 sm:p-8">
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-neutral-500">
+                        <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                        {s.group}
+                      </span>
+                      <span className="text-2xl font-light text-neutral-300 transition-colors group-hover:text-accentDark">
+                        {String(SERVICES.indexOf(s) + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h2 className="mt-5 text-3xl font-medium tracking-tight">{s.title}</h2>
+                    <p className="mt-3 text-sm leading-relaxed text-neutral-600">{s.text}</p>
+                    <ul className="mt-6 divide-y divide-neutral-200 border-t border-neutral-200 text-sm">
+                      {s.items.map((it) => (
+                        <li key={it} className="py-2.5 text-neutral-700">
+                          {it}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
 
-                <Link
-                  to="/contact"
-                  state={{ service: s.title }}
-                  className="mt-8 inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 py-2 pl-4 pr-2 text-xs font-bold uppercase tracking-wider transition-colors hover:border-ink hover:bg-ink hover:text-white"
-                >
-                  Start this project
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-ink">
-                    <ArrowUpRight size={13} />
-                  </span>
-                </Link>
+                <div className="px-7 pb-7 sm:px-8 sm:pb-8">
+                  <Link
+                    to="/contact"
+                    state={{ service: s.title }}
+                    className="inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 py-2 pl-4 pr-2 text-xs font-bold uppercase tracking-wider transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                  >
+                    Start this project
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-ink">
+                      <ArrowUpRight size={13} />
+                    </span>
+                  </Link>
+                </div>
               </motion.article>
             ))}
           </div>

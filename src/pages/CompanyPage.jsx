@@ -23,6 +23,8 @@ export default function CompanyPage() {
         title="One accountable team for"
         accent="complete digital growth."
         subtitle="For over a decade, Inforag Technology has helped growing businesses design, build, and market digital products without juggling multiple vendors."
+        image="https://images.unsplash.com/photo-1636202493079-22e07050b2ac?auto=format&fit=crop&w=1000&q=85"
+        imageLabel="Indore & Glasgow Studio"
       >
         <div className="mt-8 flex flex-wrap gap-4">
           <Link

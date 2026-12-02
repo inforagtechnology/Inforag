@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { SERVICES } from "../data.js";
 import { Reveal } from "./Reveal.jsx";
+import ServiceVisual from "./ServiceVisual.jsx";
 
 const pad = (n) => String(n + 1).padStart(2, "0");
 
@@ -39,9 +40,14 @@ function Detail({ s, i }) {
           {s.items.map((it) => <li key={it} className="py-3 text-neutral-700">{it}</li>)}
         </ul>
       </div>
-      <div className="relative hidden min-h-[320px] overflow-hidden bg-ink md:block">
+      <div className="group relative hidden min-h-[340px] flex-col justify-between overflow-hidden bg-ink p-6 md:flex">
         <Swoosh />
-        <span className="absolute right-6 top-4 text-[7rem] font-light leading-none tracking-tighter text-accent">{pad(i)}</span>
+        <span className="relative z-10 block text-right text-[6rem] font-light leading-none tracking-tighter text-accent">
+          {pad(i)}
+        </span>
+        <div className="relative z-10 flex flex-1 items-center justify-center py-2">
+          <ServiceVisual index={i} />
+        </div>
       </div>
     </motion.div>
   );
@@ -110,12 +116,17 @@ export default function ServicesScroll() {
       <div className="space-y-5 px-5 py-16 md:hidden">
         <Reveal as="h2" className="text-4xl font-medium tracking-tight">Services</Reveal>
         {SERVICES.map((s, i) => (
-          <Reveal key={s.title} delay={i * 0.05} className="rounded-2xl border border-neutral-200 bg-white p-6">
-            <div className="flex items-start justify-between"><p className="text-xs font-bold uppercase tracking-widest text-neutral-500">{s.group}</p><span className="text-3xl font-light">{pad(i)}</span></div>
-            <h3 className="mt-5 text-3xl font-medium tracking-tight">{s.title}</h3>
-            <p className="mt-3 text-neutral-600">{s.text}</p>
-            <ul className="mt-5 divide-y divide-neutral-200 text-sm">{s.items.map((it) => <li key={it} className="py-2.5 text-neutral-700">{it}</li>)}</ul>
-            <Link to="/services" className="mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 py-2 pl-4 pr-2 text-xs font-bold uppercase tracking-wider transition-colors hover:border-ink hover:bg-ink hover:text-white">Know more <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-ink"><ArrowUpRight size={13} /></span></Link>
+          <Reveal key={s.title} delay={i * 0.05} className="group overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+            <div className="relative flex items-center justify-center bg-ink px-6 py-8">
+              <ServiceVisual index={i} />
+            </div>
+            <div className="p-6">
+              <div className="flex items-start justify-between"><p className="text-xs font-bold uppercase tracking-widest text-neutral-500">{s.group}</p><span className="text-3xl font-light text-accentDark">{pad(i)}</span></div>
+              <h3 className="mt-4 text-3xl font-medium tracking-tight">{s.title}</h3>
+              <p className="mt-3 text-neutral-600">{s.text}</p>
+              <ul className="mt-5 divide-y divide-neutral-200 text-sm">{s.items.map((it) => <li key={it} className="py-2.5 text-neutral-700">{it}</li>)}</ul>
+              <Link to="/services" className="mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 py-2 pl-4 pr-2 text-xs font-bold uppercase tracking-wider transition-colors hover:border-ink hover:bg-ink hover:text-white">Know more <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-ink"><ArrowUpRight size={13} /></span></Link>
+            </div>
           </Reveal>
         ))}
       </div>

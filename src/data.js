@@ -17,21 +17,81 @@ export const NAV = [
   ["Contact Us", "/contact"],
 ];
 
+export const IMAGES = {
+  heroTeam: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1400&q=80",
+  companyStudio: "https://images.unsplash.com/photo-1636202493079-22e07050b2ac?auto=format&fit=crop&w=1400&q=80",
+  standOut: "https://images.unsplash.com/photo-1528901166007-3784c7dd3653?auto=format&fit=crop&w=1200&q=80",
+};
+
 export const SERVICES = [
-  { group: "Build", title: "Website Development", text: "Fast, secure and responsive websites and web apps, built on modern stacks and engineered for performance.", items: ["Corporate & Business Websites", "Custom Web Applications", "CMS & WordPress Development", "Website Maintenance & Support", "Performance Optimization"] },
-  { group: "Build", title: "Mobile App Development", text: "Native and cross-platform apps for Android and iOS, from first prototype to store launch.", items: ["Android App Development", "iOS App Development", "Flutter App Development", "React Native Development", "App Maintenance & Upgrades"] },
-  { group: "Grow", title: "Digital Marketing", text: "Search, social and paid campaigns that bring in enquiries you can measure.", items: ["Search Engine Optimization", "Social Media Management", "PPC & Google Ads", "Content Marketing", "Analytics & Reporting"] },
-  { group: "Design", title: "UI UX & Branding", text: "Research-led interface design and brand identity that stay consistent online and in print.", items: ["UX Research & Strategy", "Wireframing & Prototyping", "UI & Interaction Design", "Logo & Brand Identity", "Print & Graphic Design"] },
-  { group: "Build", title: "E-Commerce", text: "WooCommerce and Shopify stores set up to load quickly, rank well and convert.", items: ["WooCommerce Development", "Shopify Development", "Payment & Shipping Integration", "Store Migration", "Conversion Optimization"] },
-  { group: "Advise", title: "AI & IT Consulting", text: "Practical AI, automation and technology planning that takes repetitive work off your team.", items: ["AI & Automation Solutions", "ERP & CRM Solutions", "Cloud & DevOps", "Technology Audit", "Digital Roadmap"] },
+  {
+    group: "Build",
+    title: "Website Development",
+    image: "https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=1000&q=80",
+    text: "Fast, secure and responsive websites and web apps, built on modern stacks and engineered for performance.",
+    items: ["Corporate & Business Websites", "Custom Web Applications", "CMS & WordPress Development", "Website Maintenance & Support", "Performance Optimization"],
+  },
+  {
+    group: "Build",
+    title: "Mobile App Development",
+    image: "https://images.unsplash.com/photo-1529465230221-a0d10e46fcbb?auto=format&fit=crop&w=1000&q=80",
+    text: "Native and cross-platform apps for Android and iOS, from first prototype to store launch.",
+    items: ["Android App Development", "iOS App Development", "Flutter App Development", "React Native Development", "App Maintenance & Upgrades"],
+  },
+  {
+    group: "Grow",
+    title: "Digital Marketing",
+    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80",
+    text: "Search, social and paid campaigns that bring in enquiries you can measure.",
+    items: ["Search Engine Optimization", "Social Media Management", "PPC & Google Ads", "Content Marketing", "Analytics & Reporting"],
+  },
+  {
+    group: "Design",
+    title: "UI UX & Branding",
+    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=80",
+    text: "Research-led interface design and brand identity that stay consistent online and in print.",
+    items: ["UX Research & Strategy", "Wireframing & Prototyping", "UI & Interaction Design", "Logo & Brand Identity", "Print & Graphic Design"],
+  },
+  {
+    group: "Build",
+    title: "E-Commerce",
+    image: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=1000&q=80",
+    text: "WooCommerce and Shopify stores set up to load quickly, rank well and convert.",
+    items: ["WooCommerce Development", "Shopify Development", "Payment & Shipping Integration", "Store Migration", "Conversion Optimization"],
+  },
+  {
+    group: "Advise",
+    title: "AI & IT Consulting",
+    image: "https://images.unsplash.com/photo-1528901166007-3784c7dd3653?auto=format&fit=crop&w=1000&q=80",
+    text: "Practical AI, automation and technology planning that takes repetitive work off your team.",
+    items: ["AI & Automation Solutions", "ERP & CRM Solutions", "Cloud & DevOps", "Technology Audit", "Digital Roadmap"],
+  },
 ];
 
 export const CLIENTS = ["Lumina", "Vertex", "Nimbus", "Orbital", "Stratus", "Aperture", "Northwind", "Helix"];
 
 export const WORKS = [
-  { client: "FreightLoop", title: "Engineering Impact", text: "A fleet-tracking SaaS platform rebuilt for speed. API latency fell by 62% and releases now ship with zero downtime.", tags: ["Strategy", "Web Development", "Cloud"] },
-  { client: "CareBridge", title: "Care, Closer to Patients", text: "An offline-first healthcare app with reminders and secure video visits that lifted appointment completion by 41%.", tags: ["UI/UX Design", "Mobile App"] },
-  { client: "Ledgerly", title: "Automation that Pays Back", text: "An AI document pipeline that cut manual invoice processing time by 78% for a busy finance team.", tags: ["AI & Automation", "Web Development"] },
+  {
+    client: "FreightLoop",
+    title: "Engineering Impact",
+    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
+    text: "A fleet-tracking SaaS platform rebuilt for speed. API latency fell by 62% and releases now ship with zero downtime.",
+    tags: ["Strategy", "Web Development", "Cloud"],
+  },
+  {
+    client: "CareBridge",
+    title: "Care, Closer to Patients",
+    image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
+    text: "An offline-first healthcare app with reminders and secure video visits that lifted appointment completion by 41%.",
+    tags: ["UI/UX Design", "Mobile App"],
+  },
+  {
+    client: "Ledgerly",
+    title: "Automation that Pays Back",
+    image: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=1200&q=80",
+    text: "An AI document pipeline that cut manual invoice processing time by 78% for a busy finance team.",
+    tags: ["AI & Automation", "Web Development"],
+  },
 ];
 
 export const CREDENTIALS = [

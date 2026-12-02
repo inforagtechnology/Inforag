@@ -1,4 +1,5 @@
 import { WORKS } from "../data.js";
+import { Reveal } from "./Reveal.jsx";
 
 function Screen({ n }) {
   return (
@@ -17,17 +18,17 @@ function Screen({ n }) {
 
 export default function Works() {
   return (
-    <section id="works" className="bg-ink text-white">
-      <div className="mx-auto max-w-[1400px] px-5 pt-24 sm:px-8 sm:pt-32">
+    <section id="works" className="overflow-x-clip bg-ink text-white">
+      <Reveal className="mx-auto max-w-[1400px] px-5 pt-24 sm:px-8 sm:pt-32">
         <p className="text-sm text-white/50">Works</p>
         <h2 className="mt-4 max-w-3xl text-[clamp(2.2rem,5vw,4rem)] font-medium leading-[1.05] tracking-tight">Results our clients can measure.</h2>
-      </div>
+      </Reveal>
       <div className="mt-16 divide-y divide-white/10 border-t border-white/10">
         {WORKS.map((w, i) => (
-          <article key={w.client} className="mx-auto grid max-w-[1400px] items-center gap-8 px-5 py-14 sm:px-8 md:grid-cols-2 md:gap-16 md:py-20">
+          <Reveal as="article" key={w.client} className="mx-auto grid max-w-[1400px] items-center gap-8 px-5 py-14 sm:px-8 md:grid-cols-2 md:gap-16 md:py-20">
             <div className={`relative ${i % 2 ? "md:order-2" : ""}`}>
               <Screen n={i} />
-              <a href="#contact" aria-label={`View case: ${w.client}`} className="absolute -right-2 bottom-8 grid h-24 w-24 place-items-center rounded-full bg-accent text-center text-xs font-bold uppercase leading-tight tracking-wider text-ink transition-transform hover:scale-105 sm:-right-6 sm:h-28 sm:w-28">View<br />case</a>
+              <a href="#contact" aria-label={`View case: ${w.client}`} className="absolute bottom-3 right-3 grid h-20 w-20 place-items-center rounded-full bg-accent text-center text-[11px] font-bold uppercase leading-tight tracking-wider text-ink shadow-lg transition-transform hover:scale-105 active:scale-95 sm:-right-5 sm:bottom-6 sm:h-28 sm:w-28 sm:text-xs">View<br />case</a>
             </div>
             <div className="max-w-md">
               <p className="text-3xl font-bold tracking-tight">{w.client}</p>
@@ -35,7 +36,7 @@ export default function Works() {
               <p className="mt-4 leading-relaxed text-white/60">{w.text}</p>
               <ul className="mt-6 flex flex-wrap gap-2">{w.tags.map((t) => <li key={t} className="rounded-full bg-white/10 px-4 py-1.5 text-xs">{t}</li>)}</ul>
             </div>
-          </article>
+          </Reveal>
         ))}
       </div>
       <p className="mx-auto max-w-[1400px] px-5 pb-10 text-xs text-white/40 sm:px-8">Client names and figures are illustrative placeholders. Replace them with your approved project data.</p>

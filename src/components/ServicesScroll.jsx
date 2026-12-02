@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { SERVICES } from "../data.js";
+import { Reveal } from "./Reveal.jsx";
 
 const pad = (n) => String(n + 1).padStart(2, "0");
 
@@ -72,7 +73,19 @@ export default function ServicesScroll() {
               <span className="font-medium">{pad(idx)} <span className="text-neutral-400">/ {String(n).padStart(2, "0")}</span></span>
               <span className="text-neutral-500">{SERVICES[idx].title}</span>
               <div className="flex flex-1 gap-1.5" role="tablist" aria-label="Services progress">
-                {SERVICES.map((s, i) => <button key={s.title} role="tab" aria-selected={i === idx} aria-label={s.title} onClick={() => jump(i)} className={`h-1 flex-1 rounded-full transition-colors ${i <= idx ? "bg-accent" : "bg-neutral-300"}`} />)}
+                {SERVICES.map((s, i) => (
+                  <button
+                    key={s.title}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === idx}
+                    aria-label={s.title}
+                    onClick={() => jump(i)}
+                    className="group flex flex-1 items-center py-2.5"
+                  >
+                    <span className={`block h-1 w-full rounded-full transition-colors ${i <= idx ? "bg-accent" : "bg-neutral-300 group-hover:bg-accent/50"}`} />
+                  </button>
+                ))}
               </div>
               <span className="text-xs uppercase tracking-widest text-neutral-400">Scroll</span>
             </div>
@@ -83,14 +96,15 @@ export default function ServicesScroll() {
 
       {/* Mobile: stacked cards */}
       <div className="space-y-5 px-5 py-16 md:hidden">
-        <h2 className="text-4xl font-medium tracking-tight">Services</h2>
+        <Reveal as="h2" className="text-4xl font-medium tracking-tight">Services</Reveal>
         {SERVICES.map((s, i) => (
-          <div key={s.title} className="rounded-2xl border border-neutral-200 bg-white p-6">
+          <Reveal key={s.title} delay={i * 0.05} className="rounded-2xl border border-neutral-200 bg-white p-6">
             <div className="flex items-start justify-between"><p className="text-xs font-bold uppercase tracking-widest text-neutral-500">{s.group}</p><span className="text-3xl font-light">{pad(i)}</span></div>
             <h3 className="mt-5 text-3xl font-medium tracking-tight">{s.title}</h3>
             <p className="mt-3 text-neutral-600">{s.text}</p>
             <ul className="mt-5 divide-y divide-neutral-200 text-sm">{s.items.map((it) => <li key={it} className="py-2.5 text-neutral-700">{it}</li>)}</ul>
-          </div>
+            <a href="#contact" className="mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 py-2 pl-4 pr-2 text-xs font-bold uppercase tracking-wider transition-colors hover:border-ink hover:bg-ink hover:text-white">Know more <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-ink"><ArrowUpRight size={13} /></span></a>
+          </Reveal>
         ))}
       </div>
     </section>

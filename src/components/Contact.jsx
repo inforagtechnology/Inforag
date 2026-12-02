@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CheckCircle2, Loader2, Mail, Phone } from "lucide-react";
 import { BUDGETS, COMPANY } from "../data.js";
+import { Reveal } from "./Reveal.jsx";
 
 const EMPTY = { name: "", email: "", budget: "", brief: "" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -31,7 +32,7 @@ export default function Contact() {
   return (
     <section id="contact" className="bg-paper py-24 sm:py-32">
       <div className="mx-auto grid max-w-[1400px] gap-16 px-5 sm:px-8 lg:grid-cols-[1fr_1.1fr]">
-        <div>
+        <Reveal>
           <h2 className="text-[clamp(2.4rem,6vw,5rem)] font-medium leading-[1.02] tracking-tighter">Let’s build something together.</h2>
           <ul className="mt-10 space-y-4 text-lg">
             <li className="flex items-center gap-3"><Mail size={20} /><a className="underline-offset-4 hover:underline" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></li>
@@ -43,9 +44,9 @@ export default function Contact() {
               <div key={o.city} className="border-t border-neutral-200 pt-4"><p className="text-xl font-medium">{o.city}</p><p className="mt-1 text-neutral-600">{o.address}</p><p className="mt-1 text-sm text-neutral-500">{o.hours}</p></div>
             ))}
           </div>
-        </div>
+        </Reveal>
 
-        <div className="rounded-2xl bg-mist p-6 sm:p-10">
+        <Reveal delay={0.1} className="rounded-2xl bg-mist p-6 sm:p-10">
           {status === "sent" ? (
             <div className="py-12 text-center" role="status">
               <CheckCircle2 size={48} className="mx-auto" />
@@ -84,7 +85,7 @@ export default function Contact() {
               </button>
             </form>
           )}
-        </div>
+        </Reveal>
       </div>
     </section>
   );

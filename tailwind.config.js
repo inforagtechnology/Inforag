@@ -9,7 +9,11 @@ export default {
         fadeUp: { from: { opacity: 0, transform: "translateY(14px)" }, to: { opacity: 1, transform: "none" } },
         marquee: { to: { transform: "translateX(-50%)" } },
       },
-      animation: { fadeUp: "fadeUp .5s cubic-bezier(.22,.7,.2,1) both", marquee: "marquee 38s linear infinite" },
+      animation: {
+        fadeUp: "fadeUp .5s cubic-bezier(.22,.7,.2,1) both",
+        marquee: "marquee 38s linear infinite",
+        spinSlow: "spin 14s linear infinite",
+      },
     },
   },
   plugins: [],

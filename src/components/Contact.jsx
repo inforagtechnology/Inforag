@@ -1,18 +1,35 @@
 import { useState } from "react";
-import { CheckCircle2, Loader2, Mail, Phone } from "lucide-react";
-import { BUDGETS, COMPANY } from "../data.js";
+import { ArrowUpRight, Check, CheckCircle2, Clock, Copy, Loader2, Mail, MapPin, Phone } from "lucide-react";
+import { BUDGETS, COMPANY, SERVICES } from "../data.js";
 import { Reveal } from "./Reveal.jsx";
 
-const EMPTY = { name: "", email: "", budget: "", brief: "" };
+const EMPTY = { name: "", email: "", service: "", budget: "", brief: "" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const input = "w-full border-0 border-b bg-transparent px-0 py-3 text-lg text-ink placeholder-neutral-400 focus:border-accent focus:outline-none focus:ring-0";
+const inputCls =
+  "w-full border-0 border-b bg-transparent px-0 py-3 text-base text-white placeholder-white/35 transition-colors focus:border-accent focus:outline-none focus:ring-0 sm:text-lg";
 
 export default function Contact() {
   const [v, setV] = useState(EMPTY);
   const [err, setErr] = useState({});
   const [status, setStatus] = useState("idle");
-  const set = (k) => (e) => { setV({ ...v, [k]: e.target.value }); if (err[k]) setErr({ ...err, [k]: undefined }); };
-  const bd = (k) => (err[k] ? "border-red-600" : "border-neutral-300");
+  const [copied, setCopied] = useState(false);
+
+  const set = (k) => (e) => {
+    setV({ ...v, [k]: e.target.value });
+    if (err[k]) setErr({ ...err, [k]: undefined });
+  };
+
+  const bd = (k) => (err[k] ? "border-red-400" : "border-white/20");
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(COMPANY.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -31,57 +48,213 @@ export default function Contact() {
 
   return (
     <section id="contact" className="bg-paper py-24 sm:py-32">
-      <div className="mx-auto grid max-w-[1400px] gap-16 px-5 sm:px-8 lg:grid-cols-[1fr_1.1fr]">
+      <div className="mx-auto grid max-w-[1400px] gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1.12fr] lg:items-start lg:gap-16">
         <Reveal>
-          <h2 className="text-[clamp(2.4rem,6vw,5rem)] font-medium leading-[1.02] tracking-tighter">Let’s build something together.</h2>
-          <ul className="mt-10 space-y-4 text-lg">
-            <li className="flex items-center gap-3"><Mail size={20} /><a className="underline-offset-4 hover:underline" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></li>
-            <li className="flex items-center gap-3"><Phone size={20} /><a className="underline-offset-4 hover:underline" href={COMPANY.phoneHref}>{COMPANY.phone}</a></li>
-          </ul>
-          <div className="mt-12 space-y-8">
-            <h3 className="text-sm font-bold uppercase tracking-widest text-neutral-500">Locations</h3>
-            {COMPANY.offices.map((o) => (
-              <div key={o.city} className="border-t border-neutral-200 pt-4"><p className="text-xl font-medium">{o.city}</p><p className="mt-1 text-neutral-600">{o.address}</p><p className="mt-1 text-sm text-neutral-500">{o.hours}</p></div>
-            ))}
+          <h2 className="text-[clamp(2.4rem,5.5vw,4.75rem)] font-medium leading-[1.02] tracking-tighter">
+            Let’s build something <span className="text-accent">together.</span>
+          </h2>
+          <p className="mt-5 max-w-md text-base leading-relaxed text-neutral-600 sm:text-lg">
+            Share your goals, timeline, or rough idea. Our team replies within one business day with clear next steps.
+          </p>
+
+          <div className="mt-10 grid gap-3 sm:grid-cols-2">
+            <div className="group flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-mist/60 p-4 transition-colors hover:border-ink/30 hover:bg-mist">
+              <a href={`mailto:${COMPANY.email}`} className="flex min-w-0 items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-white transition-colors group-hover:bg-accent group-hover:text-ink">
+                  <Mail size={17} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500">Email us</span>
+                  <span className="block truncate text-sm font-medium text-ink">{COMPANY.email}</span>
+                </span>
+              </a>
+              <button
+                type="button"
+                onClick={copyEmail}
+                aria-label="Copy email address"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-neutral-300 bg-white text-neutral-600 transition-colors hover:border-ink hover:text-ink"
+              >
+                {copied ? <Check size={14} className="text-accentDark" /> : <Copy size={14} />}
+              </button>
+            </div>
+
+            <a
+              href={COMPANY.phoneHref}
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-mist/60 p-4 transition-colors hover:border-ink/30 hover:bg-mist"
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-white transition-colors group-hover:bg-accent group-hover:text-ink">
+                  <Phone size={17} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500">Call us</span>
+                  <span className="block truncate text-sm font-medium text-ink">{COMPANY.phone}</span>
+                </span>
+              </span>
+              <ArrowUpRight size={16} className="shrink-0 text-neutral-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
+            </a>
+          </div>
+
+          <div className="mt-12">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-500">Our Offices</h3>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {COMPANY.offices.map((o) => (
+                <div key={o.city} className="rounded-2xl border border-neutral-200 bg-paper p-5 transition-colors hover:border-neutral-300">
+                  <p className="flex items-center gap-2 text-lg font-medium text-ink">
+                    <MapPin size={16} className="shrink-0 text-accentDark" />
+                    {o.city}
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-neutral-600">{o.address}</p>
+                  <p className="mt-3 flex items-center gap-1.5 text-xs text-neutral-500">
+                    <Clock size={13} className="shrink-0" />
+                    {o.hours}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         </Reveal>
 
-        <Reveal delay={0.1} className="rounded-2xl bg-mist p-6 sm:p-10">
+        <Reveal delay={0.1} className="relative overflow-hidden rounded-3xl border border-white/10 bg-ink p-6 text-white shadow-2xl sm:p-10">
+          <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-accent/20 blur-3xl" aria-hidden="true" />
+
           {status === "sent" ? (
-            <div className="py-12 text-center" role="status">
-              <CheckCircle2 size={48} className="mx-auto" />
-              <h3 className="mt-5 text-3xl font-medium tracking-tight">Thanks, {v.name.split(" ")[0]}.</h3>
-              <p className="mx-auto mt-3 max-w-sm text-neutral-600">We have your brief and will email you at {v.email} within one business day.</p>
-              <button type="button" onClick={() => { setV(EMPTY); setStatus("idle"); }} className="mt-8 rounded-full border border-ink px-6 py-3 text-sm font-bold uppercase tracking-wider hover:bg-ink hover:text-white">Send another</button>
+            <div className="relative py-16 text-center" role="status">
+              <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-accent/15 text-accent">
+                <CheckCircle2 size={36} />
+              </div>
+              <h3 className="mt-6 text-3xl font-medium tracking-tight">Thanks, {v.name.split(" ")[0]}.</h3>
+              <p className="mx-auto mt-3 max-w-sm text-white/70">
+                We have your brief and will email you at <span className="text-white">{v.email}</span> within one business day.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setV(EMPTY);
+                  setStatus("idle");
+                }}
+                className="mt-8 rounded-full border border-white/25 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-white hover:bg-white hover:text-ink"
+              >
+                Send another inquiry
+              </button>
             </div>
           ) : (
-            <form onSubmit={submit} noValidate className="space-y-7">
-              {[["name", "Full name", "text", "name"], ["email", "Work email", "email", "email"]].map(([k, l, t, ac]) => (
-                <div key={k}>
-                  <label htmlFor={k} className="text-sm text-neutral-500">{l}</label>
-                  <input id={k} type={t} autoComplete={ac} value={v[k]} onChange={set(k)} aria-invalid={Boolean(err[k])} aria-describedby={err[k] ? `${k}-e` : undefined} className={`${input} ${bd(k)}`} />
-                  {err[k] && <p id={`${k}-e`} className="mt-1 text-sm text-red-600">{err[k]}</p>}
-                </div>
-              ))}
+            <form onSubmit={submit} noValidate className="relative space-y-7">
+              <div className="grid gap-7 sm:grid-cols-2">
+                {[
+                  ["name", "Full name", "text", "name", "John Doe"],
+                  ["email", "Work email", "email", "email", "john@company.com"],
+                ].map(([k, l, t, ac, ph]) => (
+                  <div key={k}>
+                    <label htmlFor={k} className="text-xs font-bold uppercase tracking-wider text-white/60">
+                      {l}
+                    </label>
+                    <input
+                      id={k}
+                      type={t}
+                      autoComplete={ac}
+                      placeholder={ph}
+                      value={v[k]}
+                      onChange={set(k)}
+                      aria-invalid={Boolean(err[k])}
+                      aria-describedby={err[k] ? `${k}-e` : undefined}
+                      className={`${inputCls} ${bd(k)}`}
+                    />
+                    {err[k] && (
+                      <p id={`${k}-e`} className="mt-1.5 text-xs text-red-400">
+                        {err[k]}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+
               <fieldset>
-                <legend className="text-sm text-neutral-500">Estimated budget</legend>
+                <legend className="text-xs font-bold uppercase tracking-wider text-white/60">
+                  Service interested in <span className="font-normal text-white/40">(optional)</span>
+                </legend>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {BUDGETS.map((b, i) => (
-                    <label key={b} className="cursor-pointer">
-                      <input type="radio" name="budget" id={i === 0 ? "budget" : undefined} value={b} checked={v.budget === b} onChange={set("budget")} className="peer sr-only" />
-                      <span className="inline-block rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm transition-colors peer-checked:border-accent peer-checked:bg-accent peer-checked:text-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">{b}</span>
+                  {SERVICES.map((s) => (
+                    <label key={s.title} className="cursor-pointer">
+                      <input
+                        type="radio"
+                        name="service"
+                        value={s.title}
+                        checked={v.service === s.title}
+                        onChange={set("service")}
+                        className="peer sr-only"
+                      />
+                      <span className="inline-block rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-white/80 transition-colors hover:border-white/35 peer-checked:border-accent peer-checked:bg-accent peer-checked:text-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                        {s.title}
+                      </span>
                     </label>
                   ))}
                 </div>
-                {err.budget && <p className="mt-2 text-sm text-red-600">{err.budget}</p>}
               </fieldset>
+
+              <fieldset>
+                <legend className="text-xs font-bold uppercase tracking-wider text-white/60">Estimated budget</legend>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {BUDGETS.map((b, i) => (
+                    <label key={b} className="cursor-pointer">
+                      <input
+                        type="radio"
+                        name="budget"
+                        id={i === 0 ? "budget" : undefined}
+                        value={b}
+                        checked={v.budget === b}
+                        onChange={set("budget")}
+                        className="peer sr-only"
+                      />
+                      <span className="inline-block rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white/85 transition-colors hover:border-white/35 peer-checked:border-accent peer-checked:bg-accent peer-checked:font-medium peer-checked:text-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                        {b}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {err.budget && <p className="mt-2 text-xs text-red-400">{err.budget}</p>}
+              </fieldset>
+
               <div>
-                <label htmlFor="brief" className="text-sm text-neutral-500">Project brief</label>
-                <textarea id="brief" rows={4} value={v.brief} onChange={set("brief")} aria-invalid={Boolean(err.brief)} aria-describedby={err.brief ? "brief-e" : undefined} className={`${input} ${bd("brief")} resize-none`} />
-                {err.brief && <p id="brief-e" className="mt-1 text-sm text-red-600">{err.brief}</p>}
+                <div className="flex items-center justify-between">
+                  <label htmlFor="brief" className="text-xs font-bold uppercase tracking-wider text-white/60">
+                    Project brief
+                  </label>
+                  <span className="text-[11px] text-white/40">{v.brief.trim().length} / 20+ chars</span>
+                </div>
+                <textarea
+                  id="brief"
+                  rows={4}
+                  placeholder="Tell us about your project, goals, and timeline..."
+                  value={v.brief}
+                  onChange={set("brief")}
+                  aria-invalid={Boolean(err.brief)}
+                  aria-describedby={err.brief ? "brief-e" : undefined}
+                  className={`${inputCls} ${bd("brief")} resize-none`}
+                />
+                {err.brief && (
+                  <p id="brief-e" className="mt-1.5 text-xs text-red-400">
+                    {err.brief}
+                  </p>
+                )}
               </div>
-              <button type="submit" disabled={status === "sending"} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-8 py-3 text-sm font-bold uppercase tracking-wider text-ink transition-colors hover:bg-ink hover:text-white disabled:opacity-70">
-                {status === "sending" ? <><Loader2 size={16} className="animate-spin" />Sending…</> : "Send inquiry"}
+
+              <button
+                type="submit"
+                disabled={status === "sending"}
+                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-accent px-8 py-3.5 text-xs font-bold uppercase tracking-wider text-ink transition-all hover:bg-white active:scale-[0.99] disabled:opacity-70 sm:w-auto"
+              >
+                {status === "sending" ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    Sending…
+                  </>
+                ) : (
+                  <>
+                    Send inquiry
+                    <ArrowUpRight size={15} strokeWidth={2.5} aria-hidden="true" />
+                  </>
+                )}
               </button>
             </form>
           )}

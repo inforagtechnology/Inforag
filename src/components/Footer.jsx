@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Facebook, Instagram, Linkedin, Send } from "lucide-react";
 import { COMPANY } from "../data.js";
 
@@ -10,22 +10,62 @@ const SOCIAL = [
 
 export default function Footer() {
   const areaRef = useRef(null);
+  const circleRef = useRef(null);
+  const targetRef = useRef({ x: 0, y: 0 });
+  const currentRef = useRef({ x: 0, y: 0 });
   const [hovered, setHovered] = useState(false);
 
-  const handleMouseMove = (e) => {
-    const el = areaRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty("--x", `${e.clientX - rect.left}px`);
-    el.style.setProperty("--y", `${e.clientY - rect.top}px`);
+  useEffect(() => {
+    if (!hovered) return;
+    let rafId = 0;
+    const ease = 0.09;
+
+    const tick = () => {
+      const cur = currentRef.current;
+      const tgt = targetRef.current;
+      cur.x += (tgt.x - cur.x) * ease;
+      cur.y += (tgt.y - cur.y) * ease;
+
+      if (circleRef.current) {
+        circleRef.current.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0) translate(-50%, -15%)`;
+      }
+      if (areaRef.current) {
+        areaRef.current.style.setProperty("--x", `${cur.x}px`);
+        areaRef.current.style.setProperty("--y", `${cur.y}px`);
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [hovered]);
+
+  const getLocalCoords = (e) => {
+    const rect = areaRef.current?.getBoundingClientRect();
+    if (!rect) return null;
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
 
-  const handleMouseLeave = () => {
-    setHovered(false);
-    const el = areaRef.current;
-    if (!el) return;
-    el.style.setProperty("--x", "50%");
-    el.style.setProperty("--y", "50%");
+  const handleMouseEnter = (e) => {
+    const pos = getLocalCoords(e);
+    if (pos) {
+      targetRef.current = { ...pos };
+      currentRef.current = { ...pos };
+      if (circleRef.current) {
+        circleRef.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -15%)`;
+      }
+      if (areaRef.current) {
+        areaRef.current.style.setProperty("--x", `${pos.x}px`);
+        areaRef.current.style.setProperty("--y", `${pos.y}px`);
+      }
+    }
+    setHovered(true);
+  };
+
+  const handleMouseMove = (e) => {
+    const pos = getLocalCoords(e);
+    if (pos) targetRef.current = pos;
   };
 
   return (
@@ -59,13 +99,10 @@ export default function Footer() {
 
       <div
         ref={areaRef}
-        onMouseEnter={(e) => {
-          handleMouseMove(e);
-          setHovered(true);
-        }}
+        onMouseEnter={handleMouseEnter}
         onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        className="relative mt-6 w-full cursor-none overflow-hidden pb-4 pt-6"
+        onMouseLeave={() => setHovered(false)}
+        className="relative mt-6 w-full cursor-none overflow-hidden pb-16 pt-6 sm:pb-20"
       >
         <div
           aria-hidden="true"
@@ -86,14 +123,11 @@ export default function Footer() {
         </div>
 
         <a
+          ref={circleRef}
           href="#contact"
           aria-label="Connect with us"
-          style={{
-            left: "var(--x, 50%)",
-            top: "var(--y, 50%)",
-          }}
-          className={`group absolute z-10 grid h-28 w-28 -translate-x-1/2 -translate-y-1/2 cursor-none place-items-center rounded-full transition-[left,top,opacity,transform] duration-150 ease-out active:scale-95 sm:h-36 sm:w-36 ${
-            hovered ? "pointer-events-auto scale-100 opacity-100" : "pointer-events-none scale-75 opacity-0"
+          className={`group absolute left-0 top-0 z-10 grid h-28 w-28 cursor-none place-items-center rounded-full transition-opacity duration-300 will-change-transform sm:h-36 sm:w-36 ${
+            hovered ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
           }`}
         >
           <svg
@@ -113,7 +147,7 @@ export default function Footer() {
               </textPath>
             </text>
           </svg>
-          <span className="absolute grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#FF8C42] via-[#DA7844] to-[#9A3F14] text-white shadow-[0_12px_32px_rgba(218,120,68,0.45)] ring-4 ring-accent/20 transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_16px_38px_rgba(218,120,68,0.6)] sm:h-20 sm:w-20">
+          <span className="absolute grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#FF8C42] via-[#DA7844] to-[#9A3F14] text-white shadow-[0_12px_32px_rgba(218,120,68,0.45)] ring-4 ring-accent/20 transition-transform duration-300 group-hover:scale-105 group-active:scale-95 sm:h-20 sm:w-20">
             <Send
               size={22}
               strokeWidth={2}

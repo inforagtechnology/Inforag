@@ -36,7 +36,22 @@ export default function Hero() {
           <div className="flex items-center gap-3"><span className="text-4xl font-medium tracking-tight text-accent">10+</span><span className="text-sm leading-tight text-white/60">Years of building<br />software &amp; brands</span></div>
           <span className="hidden h-10 w-px bg-white/20 sm:block" />
           <div className="flex items-center gap-3"><span className="text-xl font-medium tracking-tight">CMMI · ISO · MSME</span><span className="text-sm leading-tight text-white/60">Recognized<br />&amp; certified</span></div>
-          <a href="#services" className="ml-auto hidden items-center gap-2 text-sm text-white/70 transition-colors hover:text-white md:flex">Scroll <ArrowDown size={16} /></a>
+          <a
+            href="#company"
+            aria-label="Scroll to company section"
+            className="group ml-auto inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.04] py-2 pl-4 pr-2 text-xs font-medium uppercase tracking-widest text-white/70 transition-all hover:border-accent/60 hover:bg-white/[0.08] hover:text-white"
+          >
+            <span>Scroll</span>
+            <span className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/5 text-accent transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-ink">
+              <motion.span
+                animate={{ y: [0, 3, 0] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                className="inline-flex"
+              >
+                <ArrowDown size={14} strokeWidth={2.2} aria-hidden="true" />
+              </motion.span>
+            </span>
+          </a>
         </motion.div>
       </div>
     </section>

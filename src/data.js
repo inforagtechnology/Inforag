@@ -11,10 +11,10 @@ export const COMPANY = {
 };
 
 export const NAV = [
-  ["Company", "#company"],
-  ["Services", "#services"],
-  ["Works", "#works"],
-  ["Contact Us", "#contact"],
+  ["Company", "/company"],
+  ["Services", "/services"],
+  ["Works", "/works"],
+  ["Contact Us", "/contact"],
 ];
 
 export const SERVICES = [

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { ArrowUpRight, Check, CheckCircle2, Clock, Copy, Loader2, Mail, MapPin, Phone } from "lucide-react";
 import { BUDGETS, COMPANY, SERVICES } from "../data.js";
 import { Reveal } from "./Reveal.jsx";
@@ -9,10 +10,18 @@ const inputCls =
   "w-full border-0 border-b bg-transparent px-0 py-3 text-base text-white placeholder-white/35 transition-colors focus:border-accent focus:outline-none focus:ring-0 sm:text-lg";
 
 export default function Contact() {
+  const location = useLocation();
   const [v, setV] = useState(EMPTY);
   const [err, setErr] = useState({});
   const [status, setStatus] = useState("idle");
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const preselected = location.state?.service;
+    if (preselected) {
+      setV((prev) => ({ ...prev, service: preselected }));
+    }
+  }, [location.state]);
 
   const set = (k) => (e) => {
     setV({ ...v, [k]: e.target.value });

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Facebook, Instagram, Linkedin, Send } from "lucide-react";
 import { COMPANY } from "../data.js";
 
@@ -71,9 +72,9 @@ export default function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-neutral-200 bg-paper pt-12">
       <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-5 sm:px-8 md:flex-row md:items-center md:justify-between">
-        <a href="#top" aria-label={`${COMPANY.name}, back to top`} className="self-start">
+        <Link to="/" aria-label={`${COMPANY.name}, back to home`} className="self-start">
           <img src="/logo.png" alt={COMPANY.name} className="h-12 w-auto object-contain" />
-        </a>
+        </Link>
         <ul className="flex gap-3">
           {SOCIAL.map(([Icon, l, h]) => (
             <li key={l}>
@@ -93,8 +94,8 @@ export default function Footer() {
 
       <p className="mx-auto mt-8 max-w-[1400px] px-5 text-xs text-neutral-500 sm:px-8">
         © {new Date().getFullYear()} All rights reserved to {COMPANY.name} &nbsp;|&nbsp;{" "}
-        <a href="#contact" className="hover:text-ink">Terms &amp; Conditions</a> &nbsp;|&nbsp;{" "}
-        <a href="#contact" className="hover:text-ink">Privacy Policy</a>
+        <Link to="/contact" className="hover:text-ink">Terms &amp; Conditions</Link> &nbsp;|&nbsp;{" "}
+        <Link to="/contact" className="hover:text-ink">Privacy Policy</Link>
       </p>
 
       <div
@@ -108,7 +109,7 @@ export default function Footer() {
           aria-hidden="true"
           className="relative w-full select-none text-center text-[27.5vw] font-extrabold leading-[0.8] tracking-[-0.04em]"
         >
-          <span className="block text-[#e5e7eb]">inforag</span>
+          <span className="block text-[#f3f4f6]">inforag</span>
           <span
             className={`pointer-events-none absolute inset-0 block bg-clip-text text-transparent transition-opacity duration-300 ${
               hovered ? "opacity-100" : "opacity-0"
@@ -122,9 +123,9 @@ export default function Footer() {
           </span>
         </div>
 
-        <a
+        <Link
           ref={circleRef}
-          href="#contact"
+          to="/contact"
           aria-label="Connect with us"
           className={`group absolute left-0 top-0 z-10 grid h-28 w-28 cursor-none place-items-center rounded-full transition-opacity duration-300 will-change-transform sm:h-36 sm:w-36 ${
             hovered ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
@@ -154,7 +155,7 @@ export default function Footer() {
               className="-translate-x-0.5 translate-y-0.5 transition-transform duration-300 group-hover:translate-x-0 group-hover:translate-y-0"
             />
           </span>
-        </a>
+        </Link>
       </div>
     </footer>
   );

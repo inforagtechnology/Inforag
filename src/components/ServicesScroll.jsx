@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { SERVICES } from "../data.js";
 import { Reveal } from "./Reveal.jsx";
 
@@ -17,12 +19,19 @@ function Swoosh() {
 
 function Detail({ s, i }) {
   return (
-    <div key={i} className="grid animate-fadeUp overflow-hidden rounded-2xl border border-neutral-200 bg-white md:grid-cols-[1fr_1fr_.8fr]">
+    <motion.div
+      key={i}
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      className="grid overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_20px_50px_rgba(10,10,10,0.05)] md:grid-cols-[1fr_1fr_.8fr]"
+    >
       <div className="flex flex-col justify-center border-neutral-200 p-8 md:border-r md:p-10">
         <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-neutral-500"><span className="h-1.5 w-1.5 bg-accent" />{s.group}</p>
         <h3 className="mt-8 text-4xl font-medium tracking-tight sm:text-5xl">{s.title}</h3>
         <p className="mt-5 max-w-sm text-neutral-600">{s.text}</p>
-        <a href="#contact" className="mt-8 inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 py-2 pl-4 pr-2 text-xs font-bold uppercase tracking-wider transition-colors hover:border-ink hover:bg-ink hover:text-white">Know more <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-ink"><ArrowUpRight size={13} /></span></a>
+        <Link to="/services" className="mt-8 inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 py-2 pl-4 pr-2 text-xs font-bold uppercase tracking-wider transition-colors hover:border-ink hover:bg-ink hover:text-white">Know more <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-ink"><ArrowUpRight size={13} /></span></Link>
       </div>
       <div className="p-8 md:border-r md:border-neutral-200 md:p-10">
         <p className="font-medium">What’s <span className="font-bold">included</span></p>
@@ -34,7 +43,7 @@ function Detail({ s, i }) {
         <Swoosh />
         <span className="absolute right-6 top-4 text-[7rem] font-light leading-none tracking-tighter text-accent">{pad(i)}</span>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -48,7 +57,8 @@ export default function ServicesScroll() {
       const el = ref.current;
       if (!el) return;
       const total = el.offsetHeight - window.innerHeight;
-      setP(Math.min(0.9999, Math.max(0, -el.getBoundingClientRect().top / total)));
+      const next = Math.min(0.9999, Math.max(0, -el.getBoundingClientRect().top / total));
+      setP((prev) => (Math.abs(prev - next) < 0.002 ? prev : next));
     };
     on();
     window.addEventListener("scroll", on, { passive: true });
@@ -89,7 +99,9 @@ export default function ServicesScroll() {
               </div>
               <span className="text-xs uppercase tracking-widest text-neutral-400">Scroll</span>
             </div>
-            <Detail key={idx} s={SERVICES[idx]} i={idx} />
+            <AnimatePresence mode="wait">
+              <Detail key={idx} s={SERVICES[idx]} i={idx} />
+            </AnimatePresence>
           </div>
         </div>
       </div>
@@ -103,7 +115,7 @@ export default function ServicesScroll() {
             <h3 className="mt-5 text-3xl font-medium tracking-tight">{s.title}</h3>
             <p className="mt-3 text-neutral-600">{s.text}</p>
             <ul className="mt-5 divide-y divide-neutral-200 text-sm">{s.items.map((it) => <li key={it} className="py-2.5 text-neutral-700">{it}</li>)}</ul>
-            <a href="#contact" className="mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 py-2 pl-4 pr-2 text-xs font-bold uppercase tracking-wider transition-colors hover:border-ink hover:bg-ink hover:text-white">Know more <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-ink"><ArrowUpRight size={13} /></span></a>
+            <Link to="/services" className="mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 py-2 pl-4 pr-2 text-xs font-bold uppercase tracking-wider transition-colors hover:border-ink hover:bg-ink hover:text-white">Know more <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-ink"><ArrowUpRight size={13} /></span></Link>
           </Reveal>
         ))}
       </div>

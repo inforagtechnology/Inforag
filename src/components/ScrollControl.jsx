@@ -1,11 +1,16 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import Lenis from "lenis";
 
 /**
  * Global smooth-scrolling controller powered by Lenis.
- * Respects `prefers-reduced-motion` and routes in-page anchor links through Lenis.
+ * Respects `prefers-reduced-motion`, handles in-page anchor links,
+ * and resets scroll to top on route navigation.
  */
 export default function ScrollControl() {
+  const { pathname } = useLocation();
+  const lenisRef = useRef(null);
+
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
@@ -15,6 +20,7 @@ export default function ScrollControl() {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
+    lenisRef.current = lenis;
 
     let rafId = 0;
     const raf = (time) => {
@@ -41,8 +47,17 @@ export default function ScrollControl() {
       cancelAnimationFrame(rafId);
       document.removeEventListener("click", onAnchorClick);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname]);
 
   return null;
 }

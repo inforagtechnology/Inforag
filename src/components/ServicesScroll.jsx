@@ -22,18 +22,22 @@ function Swoosh() {
 const SHORT_LABELS = ["Websites", "Mobile Apps", "Marketing", "UI/UX", "E-Commerce", "AI & IT"];
 
 const cardVariants = {
-  enter: (dir) => ({ opacity: 0, y: dir * 56, rotateX: dir * 3 }),
+  enter: (dir) => ({
+    opacity: 0,
+    x: dir * 80,
+    rotateY: dir * 8,
+  }),
   center: {
     opacity: 1,
-    y: 0,
-    rotateX: 0,
-    transition: { duration: 0.48, ease: EASE },
+    x: 0,
+    rotateY: 0,
+    transition: { duration: 0.5, ease: EASE },
   },
   exit: (dir) => ({
     opacity: 0,
-    y: dir * -44,
-    rotateX: dir * -3,
-    transition: { duration: 0.3, ease: EASE },
+    x: dir * -70,
+    rotateY: dir * -8,
+    transition: { duration: 0.34, ease: EASE },
   }),
 };
 
@@ -81,6 +85,7 @@ const Detail = forwardRef(function Detail({ s, i, dir }, ref) {
         >
           <Link
             to="/services"
+            state={{ group: s.group }}
             className="mt-8 inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 py-2 pl-4 pr-2 text-xs font-bold uppercase tracking-wider transition-all hover:border-ink hover:bg-ink hover:text-white active:scale-95"
           >
             Know more
@@ -245,7 +250,11 @@ export default function ServicesScroll() {
               />
             </div>
 
-            <div className="relative [perspective:1200px]">
+            <div className="relative [perspective:1400px]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-4 -bottom-2.5 top-3 rounded-3xl border border-neutral-200/80 bg-white/70"
+              />
               <AnimatePresence mode="popLayout" custom={dir}>
                 <Detail key={idx} s={SERVICES[idx]} i={idx} dir={dir} />
               </AnimatePresence>

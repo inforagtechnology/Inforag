@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { SERVICES } from "../data.js";
 import Faq from "../components/Faq.jsx";
@@ -11,7 +11,13 @@ import ServiceVisual from "../components/ServiceVisual.jsx";
 const GROUPS = ["All", ...new Set(SERVICES.map((s) => s.group))];
 
 export default function ServicesPage() {
-  const [group, setGroup] = useState("All");
+  const location = useLocation();
+  const [group, setGroup] = useState(location.state?.group || "All");
+
+  useEffect(() => {
+    if (location.state?.group) setGroup(location.state.group);
+  }, [location.state]);
+
   const filtered = group === "All" ? SERVICES : SERVICES.filter((s) => s.group === group);
 
   return (

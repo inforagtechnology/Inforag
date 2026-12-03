@@ -1,3 +1,6 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Reveal } from "./Reveal.jsx";
 import SmartImage from "./SmartImage.jsx";
 
@@ -5,24 +8,141 @@ const PILLARS = [
   {
     tag: "01 · Engineering",
     title: "Clean, scalable architecture",
-    image: "https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=1200&q=85",
+    desc: "Modern stacks built for speed, security, and maintainability.",
+    image: "https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=900&q=85",
   },
   {
     tag: "02 · Collaboration",
     title: "One accountable team",
-    image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=85",
+    desc: "Design, code, and growth working together under one roof.",
+    image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=85",
   },
   {
     tag: "03 · Growth",
     title: "Data-backed performance",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=85",
+    desc: "Campaigns and funnels engineered for measurable ROI.",
+    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=85",
+  },
+  {
+    tag: "04 · UI/UX Design",
+    title: "Interfaces users love",
+    desc: "Research-led prototypes and consistent brand systems.",
+    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=85",
+  },
+  {
+    tag: "05 · Cloud & DevOps",
+    title: "Zero-downtime releases",
+    desc: "Reliable deployments, monitoring, and fast global delivery.",
+    image: "https://images.unsplash.com/photo-1529465230221-a0d10e46fcbb?auto=format&fit=crop&w=900&q=85",
+  },
+  {
+    tag: "06 · AI & Automation",
+    title: "Workflows that save hours",
+    desc: "Practical AI pipelines that remove repetitive manual work.",
+    image: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=900&q=85",
   },
 ];
 
+const N = PILLARS.length;
+
+function wrapSigned(val, len) {
+  let r = ((val % len) + len) % len;
+  if (r > len / 2) r -= len;
+  return r;
+}
+
 export default function StandOut() {
   const hl = "underline decoration-accent underline-offset-4";
+  const stageRef = useRef(null);
+  const cardRefs = useRef([]);
+  const offsetRef = useRef(0);
+  const targetOffsetRef = useRef(0);
+  const draggingRef = useRef(false);
+  const lastXRef = useRef(0);
+  const hoverLastXRef = useRef(null);
+  const lastScrollYRef = useRef(typeof window !== "undefined" ? window.scrollY : 0);
+  const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const sy = window.scrollY;
+      const dy = sy - lastScrollYRef.current;
+      lastScrollYRef.current = sy;
+      if (!draggingRef.current) {
+        targetOffsetRef.current += dy * 0.0028;
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const render = () => {
+      offsetRef.current += (targetOffsetRef.current - offsetRef.current) * 0.12;
+
+      const isMobile = window.innerWidth < 640;
+      const stepX = isMobile ? 205 : 248;
+
+      for (let i = 0; i < N; i++) {
+        const el = cardRefs.current[i];
+        if (!el) continue;
+        const d = wrapSigned(i - offsetRef.current, N);
+        const absD = Math.abs(d);
+        const x = d * stepX;
+        const y = absD * absD * 13;
+        const rot = d * 5.2;
+        const scale = Math.max(0.8, 1 - absD * 0.05);
+        const opacity = absD > 2.6 ? 0 : Math.max(0, 1 - Math.max(0, absD - 1.9) * 1.4);
+
+        el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${scale})`;
+        el.style.opacity = String(opacity);
+        el.style.zIndex = String(20 - Math.round(absD * 4));
+      }
+
+      rafId = requestAnimationFrame(render);
+    };
+
+    rafId = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  const onPointerDown = (e) => {
+    draggingRef.current = true;
+    setDragging(true);
+    lastXRef.current = e.clientX;
+    stageRef.current?.setPointerCapture?.(e.pointerId);
+  };
+
+  const onPointerMove = (e) => {
+    if (!draggingRef.current) {
+      if (e.pointerType === "mouse") {
+        if (hoverLastXRef.current !== null) {
+          const dx = e.clientX - hoverLastXRef.current;
+          targetOffsetRef.current += dx / 260;
+        }
+        hoverLastXRef.current = e.clientX;
+      }
+      return;
+    }
+    const dx = e.clientX - lastXRef.current;
+    lastXRef.current = e.clientX;
+    hoverLastXRef.current = e.clientX;
+    // Opposite direction: moving/dragging left (dx < 0) moves cards right (+x)
+    targetOffsetRef.current += dx / 220;
+  };
+
+  const onPointerUp = (e) => {
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    setDragging(false);
+    stageRef.current?.releasePointerCapture?.(e.pointerId);
+  };
+
   return (
-    <section className="border-t border-white/10 bg-ink py-24 text-white sm:py-32">
+    <section className="overflow-hidden border-t border-white/10 bg-ink py-24 text-white sm:py-32">
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
         <div className="grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-end">
           <Reveal as="h2" className="text-[clamp(2.8rem,8vw,6.5rem)] font-medium leading-none tracking-tighter">
@@ -32,33 +152,77 @@ export default function StandOut() {
             We have delivered across many sectors, from <span className={hl}>web design and development</span> to <span className={hl}>digital marketing</span>, bringing creativity and engineering discipline to every brief. One accountable team means faster decisions, consistent branding and results you can measure.
           </Reveal>
         </div>
+      </div>
 
-        <div className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {PILLARS.map((p, i) => (
-            <Reveal
-              key={p.tag}
-              delay={i * 0.08}
-              className="group overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/70 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-accent/40"
-            >
-              <div className="relative aspect-[16/10] overflow-hidden">
+      <div
+        ref={stageRef}
+        onMouseEnter={(e) => {
+          hoverLastXRef.current = e.clientX;
+        }}
+        onMouseLeave={() => {
+          hoverLastXRef.current = null;
+          if (draggingRef.current) {
+            draggingRef.current = false;
+            setDragging(false);
+          }
+        }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        aria-label="Interactive capabilities roller — scroll or drag to rotate"
+        className={`relative mt-16 flex h-[350px] w-full select-none items-start justify-center pt-4 touch-pan-y sm:h-[380px] ${
+          dragging ? "cursor-grabbing" : "cursor-grab"
+        }`}
+      >
+        {PILLARS.map((p, i) => (
+          <div
+            key={p.tag}
+            ref={(el) => {
+              cardRefs.current[i] = el;
+            }}
+            className="group absolute top-4 w-[195px] will-change-transform sm:w-[225px]"
+          >
+            <div className="overflow-hidden rounded-2xl border border-white/15 bg-neutral-900/95 shadow-[0_20px_50px_rgba(0,0,0,0.55)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-3 group-hover:border-accent/70 group-hover:shadow-[0_24px_60px_rgba(218,120,68,0.22)]">
+              <div className="relative aspect-[4/3] overflow-hidden">
                 <SmartImage
                   src={p.image}
                   alt={p.title}
-                  className="h-full w-full"
-                  imgClassName="group-hover:scale-[1.06]"
+                  className="h-full w-full pointer-events-none"
+                  imgClassName="pointer-events-none select-none brightness-[0.88] group-hover:scale-[1.08]"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent"
                 />
+                <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-ink/75 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent backdrop-blur-sm">
+                  {p.tag}
+                </span>
               </div>
-              <div className="p-5 sm:p-6">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-accent">{p.tag}</p>
-                <p className="mt-1.5 text-lg font-medium tracking-tight text-white">{p.title}</p>
+              <div className="p-4">
+                <p className="text-sm font-semibold leading-snug tracking-tight text-white">
+                  {p.title}
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-white/60">
+                  {p.desc}
+                </p>
               </div>
-            </Reveal>
-          ))}
-        </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-2 flex flex-col items-center gap-3 px-5">
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">
+          Scroll or drag cards
+        </p>
+        <Link
+          to="/services"
+          className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-accent px-6 py-3 text-xs font-bold uppercase tracking-wider text-ink shadow-[0_12px_30px_rgba(218,120,68,0.3)] transition-all hover:bg-white active:scale-[0.98]"
+        >
+          Explore all services
+          <ArrowUpRight size={15} strokeWidth={2.5} aria-hidden="true" />
+        </Link>
       </div>
     </section>
   );

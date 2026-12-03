@@ -142,14 +142,14 @@ export default function Header() {
             </button>
           </div>
 
-          <ul className="my-8 space-y-1">
+          <ul className="my-6 space-y-0.5">
             {NAV.map(([label, to], idx) => (
               <li key={label}>
                 <NavLink
                   to={to}
                   onClick={() => setOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-baseline justify-between border-b border-white/10 py-4 text-3xl font-medium tracking-tight transition-colors hover:text-accent sm:text-4xl ${
+                    `flex items-baseline justify-between border-b border-white/10 py-3.5 text-xl font-medium tracking-tight transition-colors hover:text-accent sm:text-2xl ${
                       isActive ? "text-accent" : "text-white"
                     }`
                   }

@@ -24,7 +24,7 @@ export function PageTransition({ children }) {
  */
 export function PageHero({ label, title, accent, subtitle, image, imageLabel, children }) {
   return (
-    <section className="relative overflow-hidden bg-ink pb-20 pt-32 text-white sm:pb-24 sm:pt-40">
+    <section className="relative flex min-h-[100dvh] items-center overflow-hidden bg-ink pb-16 pt-28 text-white sm:pb-20 sm:pt-32">
       <div
         className="pointer-events-none absolute right-[-14%] top-1/2 aspect-square w-[min(75vw,640px)] -translate-y-1/2"
         aria-hidden="true"
@@ -40,8 +40,8 @@ export function PageHero({ label, title, accent, subtitle, image, imageLabel, ch
       </div>
 
       <div
-        className={`relative mx-auto max-w-[1400px] px-5 sm:px-8 ${
-          image ? "grid items-center gap-10 lg:grid-cols-[1fr_340px] lg:gap-14" : ""
+        className={`relative mx-auto w-full max-w-[1400px] px-5 sm:px-8 ${
+          image ? "grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14" : ""
         }`}
       >
         <div>
@@ -79,22 +79,22 @@ export function PageHero({ label, title, accent, subtitle, image, imageLabel, ch
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.6, delay: 0.14, ease: EASE }}
-            className="group relative max-w-sm rounded-3xl border border-white/15 bg-white/[0.04] p-2.5 shadow-2xl backdrop-blur-sm lg:ml-auto lg:w-full"
+            className="group relative max-w-md rounded-3xl border border-white/10 bg-neutral-900 shadow-[0_30px_70px_rgba(0,0,0,0.65)] lg:ml-auto lg:w-full"
           >
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl">
               <SmartImage
                 src={image}
                 alt={imageLabel || label}
                 loading="eager"
                 className="h-full w-full"
-                imgClassName="group-hover:scale-[1.06]"
+                imgClassName="brightness-[0.84] contrast-[1.06] group-hover:scale-[1.06]"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/75 via-transparent to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-ink/15"
               />
               {imageLabel && (
-                <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-ink/80 px-3 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md">
+                <div className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-ink/80 px-3 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
                   {imageLabel}
                 </div>

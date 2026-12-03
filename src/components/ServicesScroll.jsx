@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { SERVICES } from "../data.js";
 import { Reveal } from "./Reveal.jsx";
-import ServiceVisual from "./ServiceVisual.jsx";
+import SmartImage from "./SmartImage.jsx";
 
 const EASE = [0.22, 1, 0.36, 1];
 const pad = (n) => String(n + 1).padStart(2, "0");
@@ -117,29 +117,35 @@ const Detail = forwardRef(function Detail({ s, i, dir }, ref) {
       </div>
 
       <div className="group relative hidden min-h-[380px] flex-col justify-between overflow-hidden bg-ink p-7 md:flex">
-        <Swoosh />
-        <motion.span
-          animate={{ scale: [1, 1.08, 1], opacity: [0.22, 0.35, 0.22] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-          className="pointer-events-none absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/30 blur-3xl will-change-transform"
+        <SmartImage
+          src={s.image}
+          alt={s.title}
+          loading="eager"
+          className="absolute inset-0 h-full w-full"
+          imgClassName="brightness-[0.86] contrast-[1.04] group-hover:scale-[1.06]"
+        />
+        <div
           aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-ink/40"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-10 -right-10 h-44 w-44 rounded-full bg-accent/25 blur-3xl"
         />
         <motion.span
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.06, ease: EASE }}
-          className="relative z-10 block text-right text-[5.5rem] font-light leading-none tracking-tighter text-accent"
+          className="relative z-10 block text-right text-[5.5rem] font-light leading-none tracking-tighter text-accent drop-shadow"
         >
           {pad(i)}
         </motion.span>
-        <motion.div
-          initial={{ opacity: 0, y: 18, scale: 0.94 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.45, delay: 0.12, ease: EASE }}
-          className="relative z-10 flex flex-1 items-center justify-center py-2"
-        >
-          <ServiceVisual index={i} />
-        </motion.div>
+        <div className="relative z-10 mt-auto">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-ink/75 px-3 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+            {s.title}
+          </span>
+        </div>
       </div>
     </motion.div>
   );
@@ -151,6 +157,15 @@ export default function ServicesScroll() {
   const prevIdxRef = useRef(0);
   const dirRef = useRef(1);
   const n = SERVICES.length;
+
+  useEffect(() => {
+    SERVICES.forEach((s) => {
+      if (s.image) {
+        const img = new Image();
+        img.src = s.image;
+      }
+    });
+  }, []);
 
   useEffect(() => {
     const on = () => {
@@ -268,8 +283,13 @@ export default function ServicesScroll() {
         <Reveal as="h2" className="text-4xl font-medium tracking-tight">Services</Reveal>
         {SERVICES.map((s, i) => (
           <Reveal key={s.title} delay={i * 0.05} className="group overflow-hidden rounded-2xl border border-neutral-200 bg-white">
-            <div className="relative flex items-center justify-center bg-ink px-6 py-8">
-              <ServiceVisual index={i} />
+            <div className="relative aspect-[16/10] overflow-hidden bg-ink">
+              <SmartImage
+                src={s.image}
+                alt={s.title}
+                className="h-full w-full"
+                imgClassName="group-hover:scale-[1.05]"
+              />
             </div>
             <div className="p-6">
               <div className="flex items-start justify-between">

@@ -6,7 +6,7 @@ import { SERVICES } from "../data.js";
 import Faq from "../components/Faq.jsx";
 import { PageHero, PageTransition } from "../components/PageShell.jsx";
 import { Reveal } from "../components/Reveal.jsx";
-import ServiceVisual from "../components/ServiceVisual.jsx";
+import SmartImage from "../components/SmartImage.jsx";
 
 const GROUPS = ["All", ...new Set(SERVICES.map((s) => s.group))];
 
@@ -71,9 +71,13 @@ export default function ServicesPage() {
                 className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-neutral-200 bg-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-neutral-300 hover:shadow-[0_18px_40px_rgba(10,10,10,0.06)]"
               >
                 <div>
-                  <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden bg-ink p-6">
-                    <span className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-accent/20 blur-2xl" aria-hidden="true" />
-                    <ServiceVisual index={SERVICES.indexOf(s)} />
+                  <div className="relative aspect-[16/10] overflow-hidden bg-ink">
+                    <SmartImage
+                      src={s.image}
+                      alt={s.title}
+                      className="h-full w-full"
+                      imgClassName="brightness-[0.9] group-hover:scale-105"
+                    />
                   </div>
                   <div className="p-7 sm:p-8">
                     <div className="flex items-center justify-between">

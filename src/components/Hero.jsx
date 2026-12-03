@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { AnimatePresence, motion, useInView } from "framer-motion";
 import { Link } from "react-router-dom";
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -12,7 +12,7 @@ const SLIDES = [
     bottom: "Grow Businesses",
     tag: "Product Engineering",
     caption: "Custom web & SaaS platforms built for speed and scale.",
-    image: "https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=1000&q=85",
+    image: "https://images.pexels.com/photos/37880001/pexels-photo-37880001.jpeg?auto=compress&cs=tinysrgb&w=1400",
   },
   {
     lead: "We Scale",
@@ -20,7 +20,7 @@ const SLIDES = [
     bottom: "Convert Faster",
     tag: "Growth & Analytics",
     caption: "SEO, paid media, and conversion funnels you can measure.",
-    image: "https://images.unsplash.com/photo-1529465230221-a0d10e46fcbb?auto=format&fit=crop&w=1000&q=85",
+    image: "https://images.pexels.com/photos/3183153/pexels-photo-3183153.jpeg?auto=compress&cs=tinysrgb&w=1400",
   },
   {
     lead: "We Design",
@@ -28,7 +28,7 @@ const SLIDES = [
     bottom: "Users Love",
     tag: "UI/UX & Mobile",
     caption: "Research-led iOS, Android, and brand experiences.",
-    image: "https://images.unsplash.com/photo-1636202493079-22e07050b2ac?auto=format&fit=crop&w=1000&q=85",
+    image: "https://images.pexels.com/photos/326512/pexels-photo-326512.jpeg?auto=compress&cs=tinysrgb&w=1400",
   },
   {
     lead: "We Ship",
@@ -36,12 +36,21 @@ const SLIDES = [
     bottom: "Drive Revenue",
     tag: "AI & Automation",
     caption: "Practical automation workflows that save hours every week.",
-    image: "https://images.unsplash.com/photo-1528901166007-3784c7dd3653?auto=format&fit=crop&w=1000&q=85",
+    image: "https://images.pexels.com/photos/16380906/pexels-photo-16380906.jpeg?auto=compress&cs=tinysrgb&w=1400",
   },
 ];
 
 export default function Hero() {
+  const heroRef = useRef(null);
+  const inView = useInView(heroRef, { once: false, amount: 0.15 });
   const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    SLIDES.forEach((s) => {
+      const img = new Image();
+      img.src = s.image;
+    });
+  }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -54,7 +63,7 @@ export default function Hero() {
   const current = SLIDES[idx];
 
   return (
-    <section id="top" className="relative flex min-h-[100dvh] items-center overflow-hidden bg-ink pt-24 text-white">
+    <section ref={heroRef} id="top" className="relative flex min-h-[100dvh] items-center overflow-hidden bg-ink pt-24 text-white">
       <div className="pointer-events-none absolute right-[-18%] top-1/2 aspect-square w-[min(90vw,820px)] -translate-y-1/2" aria-hidden="true">
         {[100, 76, 52, 28].map((s) => (
           <span
@@ -75,7 +84,7 @@ export default function Hero() {
           <div>
             <motion.p
               initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
               transition={{ duration: 0.6, ease: EASE }}
               className="text-base text-white/60 sm:text-lg"
             >
@@ -150,7 +159,7 @@ export default function Hero() {
 
             <motion.div
               initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
+              animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
               transition={{ duration: 0.6, delay: 0.16, ease: EASE }}
               className="mt-9 flex flex-wrap items-center gap-4"
             >
@@ -172,7 +181,7 @@ export default function Hero() {
 
           <motion.div
             initial={{ opacity: 0, y: 26, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            animate={inView ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 26, scale: 0.96 }}
             transition={{ duration: 0.7, delay: 0.18, ease: EASE }}
             className="group relative hidden lg:block"
           >
@@ -186,12 +195,12 @@ export default function Hero() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ duration: 0.55, ease: EASE }}
-                  className="h-full w-full object-cover brightness-[0.82] contrast-[1.06] will-change-transform"
+                  className="h-full w-full object-cover object-center will-change-transform"
                 />
               </AnimatePresence>
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/35 to-ink/15"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent"
               />
               <div className="absolute bottom-5 left-6 right-6">
                 <AnimatePresence mode="wait">
@@ -211,6 +220,19 @@ export default function Hero() {
                     </p>
                   </motion.div>
                 </AnimatePresence>
+                <div className="mt-3 flex items-center gap-1.5">
+                  {SLIDES.map((s, i) => (
+                    <button
+                      key={s.tag}
+                      type="button"
+                      aria-label={`Show slide ${i + 1}: ${s.tag}`}
+                      onClick={() => setIdx(i)}
+                      className={`h-1 rounded-full transition-all duration-300 ${
+                        i === idx ? "w-7 bg-accent" : "w-2.5 bg-white/25 hover:bg-white/50"
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           </motion.div>
@@ -218,26 +240,38 @@ export default function Hero() {
 
         <motion.div
           initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
+          animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
           transition={{ duration: 0.6, delay: 0.24, ease: EASE }}
-          className="mt-14 flex flex-wrap items-center gap-x-10 gap-y-6 border-t border-white/10 pt-8"
+          className="mt-14 flex flex-wrap items-center gap-4 border-t border-white/10 pt-8 sm:gap-5"
         >
-          <div className="flex items-center gap-3">
-            <span className="text-4xl font-medium tracking-tight text-accent">10+</span>
-            <span className="text-sm leading-tight text-white/60">
-              Years of building
-              <br />
+          <div className="group flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3.5 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-white/[0.06]">
+            <span className="text-3xl font-semibold tracking-tight text-accent sm:text-4xl">
+              10+
+            </span>
+            <span className="h-8 w-px bg-white/15" aria-hidden="true" />
+            <span className="text-xs leading-snug text-white/65 sm:text-sm">
+              <strong className="block font-medium text-white/90">Years of building</strong>
               software &amp; brands
             </span>
           </div>
-          <span className="hidden h-10 w-px bg-white/20 sm:block" />
-          <div className="flex items-center gap-3">
-            <span className="text-xl font-medium tracking-tight">CMMI · ISO · MSME</span>
-            <span className="text-sm leading-tight text-white/60">
-              Recognized
-              <br />
-              &amp; certified
+
+          <div className="group flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3.5 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-white/[0.06]">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent transition-transform duration-300 group-hover:scale-110">
+              <ShieldCheck size={20} strokeWidth={1.8} aria-hidden="true" />
             </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {["CMMI", "ISO", "MSME"].map((badge) => (
+                  <span
+                    key={badge}
+                    className="rounded-md border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-bold tracking-wider text-white/90 transition-colors group-hover:border-accent/35"
+                  >
+                    {badge}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-1.5 text-xs text-white/55">Recognized &amp; certified</p>
+            </div>
           </div>
           <a
             href="#company"

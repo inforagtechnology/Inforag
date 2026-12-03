@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Reveal } from "./Reveal.jsx";
 import SmartImage from "./SmartImage.jsx";
+
+const EASE = [0.22, 1, 0.36, 1];
 
 const PILLARS = [
   {
@@ -52,7 +54,8 @@ function wrapSigned(val, len) {
 }
 
 export default function StandOut() {
-  const hl = "underline decoration-accent underline-offset-4";
+  const headerRef = useRef(null);
+  const headerInView = useInView(headerRef, { once: false, amount: 0.25 });
   const stageRef = useRef(null);
   const cardRefs = useRef([]);
   const offsetRef = useRef(0);
@@ -143,14 +146,52 @@ export default function StandOut() {
 
   return (
     <section className="overflow-hidden border-t border-white/10 bg-ink py-24 text-white sm:py-32">
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+      <div ref={headerRef} className="mx-auto max-w-[1400px] px-5 sm:px-8">
         <div className="grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-end">
-          <Reveal as="h2" className="text-[clamp(2.8rem,8vw,6.5rem)] font-medium leading-none tracking-tighter">
-            Why We Stand Out.
-          </Reveal>
-          <Reveal as="p" delay={0.1} className="text-xl leading-relaxed text-white/75 sm:text-2xl">
-            We have delivered across many sectors, from <span className={hl}>web design and development</span> to <span className={hl}>digital marketing</span>, bringing creativity and engineering discipline to every brief. One accountable team means faster decisions, consistent branding and results you can measure.
-          </Reveal>
+          <h2 className="text-[clamp(2.8rem,8vw,6.5rem)] font-medium leading-[0.98] tracking-tighter">
+            {["Why", "We", "Stand", "Out."].map((word, idx) => (
+              <span key={word} className="mr-[0.22em] inline-block overflow-hidden align-bottom pb-[0.04em] last:mr-0">
+                <motion.span
+                  initial={{ y: "110%", opacity: 0 }}
+                  animate={headerInView ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }}
+                  transition={{ duration: 0.6, delay: idx * 0.07, ease: EASE }}
+                  className={`inline-block ${word === "Out." ? "text-accent" : ""}`}
+                >
+                  {word}
+                </motion.span>
+              </span>
+            ))}
+          </h2>
+          <motion.p
+            initial={{ opacity: 0, x: 24 }}
+            animate={headerInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 24 }}
+            transition={{ duration: 0.6, delay: 0.16, ease: EASE }}
+            className="text-xl leading-relaxed text-white/75 sm:text-2xl"
+          >
+            We have delivered across many sectors, from{" "}
+            <span className="relative inline-block text-white">
+              web design and development
+              <motion.span
+                aria-hidden="true"
+                initial={{ scaleX: 0 }}
+                animate={headerInView ? { scaleX: 1 } : { scaleX: 0 }}
+                transition={{ duration: 0.55, delay: 0.36, ease: EASE }}
+                className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left bg-accent"
+              />
+            </span>{" "}
+            to{" "}
+            <span className="relative inline-block text-white">
+              digital marketing
+              <motion.span
+                aria-hidden="true"
+                initial={{ scaleX: 0 }}
+                animate={headerInView ? { scaleX: 1 } : { scaleX: 0 }}
+                transition={{ duration: 0.55, delay: 0.48, ease: EASE }}
+                className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left bg-accent"
+              />
+            </span>
+            , bringing creativity and engineering discipline to every brief. One accountable team means faster decisions, consistent branding and results you can measure.
+          </motion.p>
         </div>
       </div>
 

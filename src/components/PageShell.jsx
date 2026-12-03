@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useInView } from "framer-motion";
 import SmartImage from "./SmartImage.jsx";
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -20,23 +21,36 @@ export function PageTransition({ children }) {
 }
 
 /**
- * Shared dark editorial hero for subpages, with a unique framed visual card.
+ * Shared dark editorial hero for subpages, with masked word-by-word reveal,
+ * breathing ambient glow, and a framed visual card.
  */
 export function PageHero({ label, title, accent, subtitle, image, imageLabel, children }) {
+  const heroRef = useRef(null);
+  const inView = useInView(heroRef, { once: false, amount: 0.2 });
+  const titleWords = title ? title.split(" ") : [];
+  const accentWords = accent ? accent.split(" ") : [];
+
   return (
-    <section className="relative flex min-h-[100dvh] items-center overflow-hidden bg-ink pb-16 pt-28 text-white sm:pb-20 sm:pt-32">
+    <section ref={heroRef} className="relative flex min-h-[100dvh] items-center overflow-hidden bg-ink pb-16 pt-28 text-white sm:pb-20 sm:pt-32">
       <div
         className="pointer-events-none absolute right-[-14%] top-1/2 aspect-square w-[min(75vw,640px)] -translate-y-1/2"
         aria-hidden="true"
       >
-        {[100, 74, 48].map((s) => (
-          <span
+        {[100, 74, 48].map((s, idx) => (
+          <motion.span
             key={s}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.9, delay: idx * 0.1, ease: EASE }}
             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/20"
             style={{ width: `${s}%`, height: `${s}%` }}
           />
         ))}
-        <span className="absolute left-1/2 top-1/2 h-1/3 w-1/3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/20 blur-3xl" />
+        <motion.span
+          animate={{ scale: [1, 1.1, 1], opacity: [0.2, 0.36, 0.2] }}
+          transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute left-1/2 top-1/2 h-1/3 w-1/3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/25 blur-3xl will-change-transform"
+        />
       </div>
 
       <div
@@ -46,26 +60,54 @@ export function PageHero({ label, title, accent, subtitle, image, imageLabel, ch
       >
         <div>
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, x: -14 }}
+            animate={inView ? { opacity: 1, x: 0 } : { opacity: 0, x: -14 }}
             transition={{ duration: 0.5, ease: EASE }}
-            className="text-sm font-bold uppercase tracking-widest text-accent"
+            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-accent sm:text-sm"
           >
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
             {label}
           </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.06, ease: EASE }}
-            className="mt-4 max-w-4xl text-[clamp(2.5rem,6.5vw,5.25rem)] font-medium leading-[1.02] tracking-tighter"
-          >
-            {title} {accent && <span className="text-accent">{accent}</span>}
-          </motion.h1>
+
+          <h1 className="mt-4 max-w-4xl text-[clamp(2.4rem,6vw,5rem)] font-medium leading-[1.06] tracking-tighter">
+            {titleWords.map((w, i) => (
+              <span key={`${w}-${i}`} className="mr-[0.24em] inline-block overflow-hidden align-bottom pb-[0.04em]">
+                <motion.span
+                  initial={{ y: "110%", opacity: 0 }}
+                  animate={inView ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }}
+                  transition={{ duration: 0.55, delay: 0.05 + i * 0.045, ease: EASE }}
+                  className="inline-block"
+                >
+                  {w}
+                </motion.span>
+              </span>
+            ))}
+            {accentWords.map((w, i) => (
+              <span
+                key={`${w}-${i}`}
+                className="mr-[0.24em] inline-block overflow-hidden align-bottom pb-[0.04em] last:mr-0"
+              >
+                <motion.span
+                  initial={{ y: "110%", opacity: 0 }}
+                  animate={inView ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }}
+                  transition={{
+                    duration: 0.6,
+                    delay: 0.05 + (titleWords.length + i) * 0.045,
+                    ease: EASE,
+                  }}
+                  className="inline-block text-accent"
+                >
+                  {w}
+                </motion.span>
+              </span>
+            ))}
+          </h1>
+
           {subtitle && (
             <motion.p
               initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.12, ease: EASE }}
+              animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+              transition={{ duration: 0.55, delay: 0.22, ease: EASE }}
               className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70 sm:text-xl"
             >
               {subtitle}
@@ -76,10 +118,10 @@ export function PageHero({ label, title, accent, subtitle, image, imageLabel, ch
 
         {image && (
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.14, ease: EASE }}
-            className="group relative max-w-md rounded-3xl border border-white/10 bg-neutral-900 shadow-[0_30px_70px_rgba(0,0,0,0.65)] lg:ml-auto lg:w-full"
+            initial={{ opacity: 0, y: 28, scale: 0.94 }}
+            animate={inView ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 28, scale: 0.94 }}
+            transition={{ duration: 0.65, delay: 0.16, ease: EASE }}
+            className="group relative max-w-md rounded-3xl border border-white/10 bg-neutral-900 shadow-[0_30px_70px_rgba(0,0,0,0.65)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-accent/40 lg:ml-auto lg:w-full"
           >
             <div className="relative aspect-[4/3] overflow-hidden rounded-3xl">
               <SmartImage

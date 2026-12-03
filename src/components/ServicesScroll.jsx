@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -22,30 +22,31 @@ function Swoosh() {
 const SHORT_LABELS = ["Websites", "Mobile Apps", "Marketing", "UI/UX", "E-Commerce", "AI & IT"];
 
 const cardVariants = {
-  enter: (dir) => ({ opacity: 0, y: dir * 48, scale: 0.97 }),
+  enter: (dir) => ({ opacity: 0, y: dir * 56, rotateX: dir * 3 }),
   center: {
     opacity: 1,
     y: 0,
-    scale: 1,
-    transition: { duration: 0.45, ease: EASE },
+    rotateX: 0,
+    transition: { duration: 0.48, ease: EASE },
   },
   exit: (dir) => ({
     opacity: 0,
-    y: dir * -40,
-    scale: 0.96,
-    transition: { duration: 0.32, ease: EASE },
+    y: dir * -44,
+    rotateX: dir * -3,
+    transition: { duration: 0.3, ease: EASE },
   }),
 };
 
-function Detail({ s, i, dir }) {
+const Detail = forwardRef(function Detail({ s, i, dir }, ref) {
   return (
     <motion.div
+      ref={ref}
       custom={dir}
       variants={cardVariants}
       initial="enter"
       animate="center"
       exit="exit"
-      className="grid w-full overflow-hidden rounded-3xl border border-neutral-200/90 bg-white shadow-[0_24px_60px_rgba(10,10,10,0.07)] will-change-transform md:grid-cols-[1.05fr_0.95fr_0.85fr]"
+      className="grid w-full overflow-hidden rounded-3xl border border-neutral-200/90 bg-white shadow-[0_24px_60px_rgba(10,10,10,0.07)] transition-shadow duration-500 hover:shadow-[0_28px_70px_rgba(10,10,10,0.11)] will-change-transform md:h-[460px] md:grid-cols-[1.05fr_0.95fr_0.85fr] lg:h-[440px]"
     >
       <div className="flex flex-col justify-center border-neutral-200 p-8 md:border-r md:p-11">
         <motion.p
@@ -101,7 +102,7 @@ function Detail({ s, i, dir }) {
               initial={{ opacity: 0, x: -12 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.35, delay: 0.08 + itemIdx * 0.045, ease: EASE }}
-              className="flex items-center gap-3 py-3.5 text-neutral-700 transition-transform duration-300 hover:translate-x-1"
+              className="flex items-center gap-3 rounded-lg px-2 py-3.5 text-neutral-700 transition-all duration-300 ease-out hover:translate-x-1.5 hover:bg-mist/80 hover:text-ink"
             >
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
               <span>{it}</span>
@@ -137,7 +138,7 @@ function Detail({ s, i, dir }) {
       </div>
     </motion.div>
   );
-}
+});
 
 export default function ServicesScroll() {
   const ref = useRef(null);
@@ -244,7 +245,7 @@ export default function ServicesScroll() {
               />
             </div>
 
-            <div className="relative">
+            <div className="relative [perspective:1200px]">
               <AnimatePresence mode="popLayout" custom={dir}>
                 <Detail key={idx} s={SERVICES[idx]} i={idx} dir={dir} />
               </AnimatePresence>

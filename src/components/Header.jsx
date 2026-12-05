@@ -47,6 +47,7 @@ export default function Header() {
           <Link
             to="/"
             aria-label={`${COMPANY.name}, home`}
+            title="Home"
             className="shrink-0 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
             <img
@@ -124,6 +125,7 @@ export default function Header() {
               to="/"
               onClick={() => setOpen(false)}
               aria-label={`${COMPANY.name}, home`}
+              title="Home"
               className="shrink-0"
             >
               <img

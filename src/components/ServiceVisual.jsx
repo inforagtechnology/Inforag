@@ -49,7 +49,7 @@ export default function ServiceVisual({ index }) {
         </motion.div>
       );
 
-    case 1: // Mobile App Development
+    case 1: // Digital Marketing
       return (
         <motion.div
           animate={{ y: [0, -7, 0] }}

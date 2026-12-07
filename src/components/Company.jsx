@@ -21,7 +21,7 @@ export default function Company() {
               Company
             </p>
             <p className="mt-3 text-sm leading-relaxed text-neutral-500">
-              Over a decade of engineering, design, and growth under one roof.
+              Over a decade helping businesses work smarter and grow online.
             </p>
           </div>
           <Link
@@ -42,7 +42,7 @@ export default function Company() {
             transition={{ duration: 0.6, ease: EASE }}
             className="max-w-4xl text-[clamp(2.1rem,4.5vw,3.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink"
           >
-            Inforag Technology brings websites, apps, marketing and branding under{" "}
+            Inforag Technology brings AI automation, digital marketing, and creative under{" "}
             <span className="relative inline-block text-accent">
               one roof.
               <motion.span
@@ -57,7 +57,7 @@ export default function Company() {
 
           <RevealText
             className="mt-8 max-w-3xl text-[clamp(1.2rem,2.1vw,1.65rem)] font-normal leading-[1.55] tracking-[-0.015em]"
-            text="We started over a decade ago to give businesses complete digital growth, not just one-off IT work, so you work with one accountable team instead of four separate vendors."
+            text="For over a decade, we have helped businesses simplify everyday processes and build a stronger online presence with one accountable team."
           />
         </div>
       </div>

@@ -3,7 +3,7 @@ export const COMPANY = {
   email: "info@inforag.com",
   phone: "+91 91652 34695",
   phoneHref: "tel:+919165234695",
-  whatsapp: "https://wa.me/919977723584",
+  whatsapp: "https://wa.me/919165234695",
   offices: [
     { city: "Indore, India", address: "421 Fourth Floor, Shagun Tower, Rasoma Square, Vijay Nagar, Indore, Madhya Pradesh 452011", hours: "Mon–Sat, 10:00 AM–7:00 PM IST" },
     { city: "Glasgow, Scotland", address: "Unit 5, Polar House 12, Inverness Lane, Glasgow, Scotland GL14XX, United Kingdom", hours: "Mon–Fri, 9:00 AM–5:30 PM GMT/BST" },
@@ -14,6 +14,8 @@ export const NAV = [
   ["Company", "/company"],
   ["Services", "/services"],
   ["Works", "/works"],
+  ["Blog", "/blog"],
+  ["Careers", "/careers"],
   ["Contact Us", "/contact"],
 ];
 
@@ -25,88 +27,103 @@ export const IMAGES = {
 
 export const SERVICES = [
   {
-    group: "Build",
-    title: "Website Development",
-    image: "https://images.pexels.com/photos/37880001/pexels-photo-37880001.jpeg?auto=compress&cs=tinysrgb&w=1000",
-    text: "Fast, secure and responsive websites and web apps, built on modern stacks and engineered for performance.",
-    items: ["Corporate & Business Websites", "Custom Web Applications", "CMS & WordPress Development", "Website Maintenance & Support", "Performance Optimization"],
-  },
-  {
-    group: "Build",
-    title: "Mobile App Development",
-    image: "https://images.pexels.com/photos/10054190/pexels-photo-10054190.jpeg?auto=compress&cs=tinysrgb&w=1000",
-    text: "Native and cross-platform apps for Android and iOS, from first prototype to store launch.",
-    items: ["Android App Development", "iOS App Development", "Flutter App Development", "React Native Development", "App Maintenance & Upgrades"],
+    group: "Automate",
+    title: "AI Automation",
+    image: "https://images.pexels.com/photos/16380906/pexels-photo-16380906.jpeg?auto=compress&cs=tinysrgb&w=1000",
+    text: "Connect AI tools and business systems to reduce repetitive work and keep everyday processes moving.",
+    detail: "We identify repetitive tasks and connect the tools your team already uses, then build practical automations that reduce manual handoffs. From AI assistants to document processing, each workflow is designed around your real business processes.",
+    items: ["Workflow Automation", "AI Assistants & Chatbots", "CRM & Email Automation", "Document Processing", "System Integrations"],
   },
   {
     group: "Grow",
     title: "Digital Marketing",
     image: "https://images.pexels.com/photos/3183153/pexels-photo-3183153.jpeg?auto=compress&cs=tinysrgb&w=1000",
-    text: "Search, social and paid campaigns that bring in enquiries you can measure.",
-    items: ["Search Engine Optimization", "Social Media Management", "PPC & Google Ads", "Content Marketing", "Analytics & Reporting"],
+    text: "Reach the right audience and turn attention into enquiries with coordinated, measurable campaigns.",
+    detail: "We plan and manage campaigns around your audience, goals, and budget. Bring social, paid media, and lead generation together, then use clear reporting to understand what is working and where to improve.",
+    items: ["Social Media Marketing", "Paid Search & Social Ads", "Campaign Strategy", "Lead Generation", "Analytics & Reporting"],
+  },
+  {
+    group: "Grow",
+    title: "SEO & Content Marketing",
+    image: "https://images.pexels.com/photos/1461008/pexels-photo-1461008.jpeg?auto=compress&cs=tinysrgb&w=1000",
+    text: "Build lasting visibility with useful content, search optimization, and clear performance insights.",
+    detail: "Build a stronger search presence with technical improvements, thoughtful keyword strategy, and useful content. We focus on attracting relevant visitors and measuring how organic visibility supports your business goals.",
+    items: ["Technical & On-Page SEO", "Keyword Research", "Content Strategy", "Blog & Website Content", "Search Performance Reporting"],
   },
   {
     group: "Design",
-    title: "UI UX & Branding",
+    title: "Branding & Creative",
     image: "https://images.pexels.com/photos/326512/pexels-photo-326512.jpeg?auto=compress&cs=tinysrgb&w=1000",
-    text: "Research-led interface design and brand identity that stay consistent online and in print.",
-    items: ["UX Research & Strategy", "Wireframing & Prototyping", "UI & Interaction Design", "Logo & Brand Identity", "Print & Graphic Design"],
+    text: "Create a distinctive brand and consistent creative assets for every customer touchpoint.",
+    detail: "Clarify what makes your business distinctive and translate it into a consistent visual identity. From brand direction and logos to campaign creative, we help your communications feel recognizable across channels.",
+    items: ["Brand Strategy", "Logo & Visual Identity", "Social Media Creatives", "Campaign Design", "Print & Graphic Design"],
+  },
+  {
+    group: "Grow",
+    title: "E-Commerce Growth",
+    image: "https://images.pexels.com/photos/6956903/pexels-photo-6956903.jpeg?auto=compress&cs=tinysrgb&w=1000",
+    text: "Improve your online store with better product experiences, conversion-focused campaigns, and smarter follow-up.",
+    detail: "Make the buying journey easier from product discovery through checkout. We improve storefronts and product pages, connect useful follow-up automations, and support campaigns that bring qualified shoppers to your store.",
+    items: ["Shopify & WooCommerce", "Store Setup & Optimization", "Product Page Improvements", "Abandoned Cart Automation", "E-Commerce Campaigns"],
   },
   {
     group: "Build",
-    title: "E-Commerce",
-    image: "https://images.pexels.com/photos/6956903/pexels-photo-6956903.jpeg?auto=compress&cs=tinysrgb&w=1000",
-    text: "WooCommerce and Shopify stores set up to load quickly, rank well and convert.",
-    items: ["WooCommerce Development", "Shopify Development", "Payment & Shipping Integration", "Store Migration", "Conversion Optimization"],
-  },
-  {
-    group: "Advise",
-    title: "AI & IT Consulting",
-    image: "https://images.pexels.com/photos/16380906/pexels-photo-16380906.jpeg?auto=compress&cs=tinysrgb&w=1000",
-    text: "Practical AI, automation and technology planning that takes repetitive work off your team.",
-    items: ["AI & Automation Solutions", "ERP & CRM Solutions", "Cloud & DevOps", "Technology Audit", "Digital Roadmap"],
+    title: "Websites & Landing Pages",
+    image: "https://images.pexels.com/photos/37880001/pexels-photo-37880001.jpeg?auto=compress&cs=tinysrgb&w=1000",
+    text: "Fast, clear websites and landing pages designed to support your marketing and convert visitors.",
+    detail: "Give visitors a clear path from their first impression to taking action. We build responsive business websites and focused landing pages with straightforward content, fast performance, and room to grow.",
+    items: ["Business Websites", "Campaign Landing Pages", "WordPress & CMS", "Conversion Optimization", "Website Support"],
   },
 ];
+
+export const SERVICE_ROUTES = {
+  "AI Automation": "/services/ai-automation",
+  "Digital Marketing": "/services/digital-marketing",
+  "SEO & Content Marketing": "/services/seo-content-marketing",
+  "Branding & Creative": "/services/branding-creative",
+  "E-Commerce Growth": "/services/ecommerce-growth",
+  "Websites & Landing Pages": "/services/websites-landing-pages",
+};
 
 export const CLIENTS = ["Lumina", "Vertex", "Nimbus", "Orbital", "Stratus", "Aperture", "Northwind", "Helix"];
 
 export const WORKS = [
   {
     client: "FreightLoop",
-    title: "Engineering Impact",
+    title: "More Efficient Lead Follow-Up",
     image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
-    text: "A fleet-tracking SaaS platform rebuilt for speed. API latency fell by 62% and releases now ship with zero downtime.",
-    tags: ["Strategy", "Web Development", "Cloud"],
+    text: "An automated lead workflow connected enquiry forms, CRM records, and follow-up tasks in one process.",
+    tags: ["AI & Automation", "CRM Workflows", "Lead Management"],
   },
   {
     client: "CareBridge",
-    title: "Care, Closer to Patients",
+    title: "A More Connected Campaign",
     image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
-    text: "An offline-first healthcare app with reminders and secure video visits that lifted appointment completion by 41%.",
-    tags: ["UI/UX Design", "Mobile App"],
+    text: "A digital campaign brought together audience research, social content, and lead capture for a clearer customer journey.",
+    tags: ["Digital Marketing", "Social Media", "Lead Generation"],
   },
   {
     client: "Ledgerly",
-    title: "Automation that Pays Back",
+    title: "Less Manual Document Handling",
     image: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=1200&q=80",
-    text: "An AI document pipeline that cut manual invoice processing time by 78% for a busy finance team.",
-    tags: ["AI & Automation", "Web Development"],
+    text: "An AI-assisted document workflow organized incoming files and routed key details to the right team.",
+    tags: ["AI Automation", "Document Processing", "Integrations"],
   },
 ];
 
 export const CREDENTIALS = [
   { title: "CMMI", text: "Our delivery follows CMMI-aligned processes, so quality and timelines stay predictable." },
   { title: "ISO", text: "ISO-recognized practices for information security and quality management." },
-  { title: "MSME", text: "A registered Indian MSME with a dedicated in-house team of developers and marketers." },
-  { title: "10+ years", text: "More than a decade of building software and marketing campaigns for growing businesses.", accent: true },
+  { title: "MSME", text: "A registered Indian MSME with an in-house team focused on automation, marketing, and creative." },
+  { title: "10+ years", text: "More than a decade helping growing businesses improve their digital presence and operations.", accent: true },
 ];
 
 export const FAQS = [
-  { q: "What does Inforag Technology do?", a: "We design and build websites, mobile apps and e-commerce stores, run SEO, social media and paid campaigns, and create branding and print material, all from one team." },
-  { q: "How do we get started?", a: "Book a free discovery call. We learn your goals and audience, then send a growth plan with timelines, targets and a written estimate." },
-  { q: "How do you price projects?", a: "We offer fixed-price projects for clear scopes, monthly retainers for marketing and ongoing development, and dedicated teams for larger roadmaps." },
-  { q: "Who owns the code and designs?", a: "You do. All source code, designs and documentation are yours once the project is paid for." },
-  { q: "Do you support projects after launch?", a: "Yes. Every project includes a support window, and we offer maintenance plans covering updates, security fixes, monitoring and improvements." },
+  { q: "What does Inforag Technology do?", a: "We help businesses automate everyday workflows and grow online through AI automation, digital marketing, SEO, content, websites, e-commerce, and branding." },
+  { q: "How do we get started?", a: "Book a discovery call. We learn about your goals, audience, and processes, then recommend a practical plan with clear deliverables, timelines, and pricing." },
+  { q: "How do you price projects?", a: "We offer fixed-scope projects for automation and creative work, and monthly retainers for ongoing marketing, optimization, and support." },
+  { q: "Who owns the work?", a: "Your approved brand assets, campaign materials, and workflow documentation are yours once the project is paid for." },
+  { q: "Do you support work after launch?", a: "Yes. We can continue optimizing campaigns, maintaining websites, and improving automations as your needs evolve." },
   { q: "Where are you based?", a: "Our head office is in Vijay Nagar, Indore, India, with a branch office in Glasgow, Scotland. We work with clients across time zones." },
 ];
 

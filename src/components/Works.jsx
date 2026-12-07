@@ -12,10 +12,10 @@ function ScreenBody({ n }) {
     return (
       <div className="space-y-3 p-4">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-white/50">Fleet API</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-white/50">Lead Workflow</span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-2.5 py-0.5 text-[10px] font-bold text-accent">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-            -62% Latency
+            Connected
           </span>
         </div>
         <div className="flex h-16 items-end gap-1.5 rounded-lg bg-white/[0.04] p-2.5">
@@ -32,7 +32,7 @@ function ScreenBody({ n }) {
           ))}
         </div>
         <div className="grid grid-cols-3 gap-2">
-          {["99.99%", "42ms", "0 Downtime"].map((stat, sIdx) => (
+          {["CRM", "Email", "Follow-up"].map((stat, sIdx) => (
             <motion.div
               key={stat}
               initial={{ opacity: 0, y: 8 }}
@@ -53,17 +53,17 @@ function ScreenBody({ n }) {
     return (
       <div className="space-y-3 p-4">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-white/50">Patient App</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-white/50">Campaign Dashboard</span>
           <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[10px] font-bold text-accent">
-            +41% Completed
+            Live
           </span>
         </div>
         <div className="rounded-lg bg-gradient-to-r from-accent/85 to-accent/35 p-3 text-ink">
-          <p className="text-[10px] font-bold uppercase tracking-wider opacity-75">Next Video Visit</p>
-          <p className="mt-0.5 text-sm font-bold">Offline-First Sync Active</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider opacity-75">Audience & Channel Plan</p>
+          <p className="mt-0.5 text-sm font-bold">Campaign insights ready</p>
         </div>
         <div className="grid grid-cols-3 gap-2">
-          {["Reminders", "HD Video", "Offline"].map((item, cIdx) => (
+          {["Search", "Social", "Content"].map((item, cIdx) => (
             <motion.div
               key={item}
               initial={{ opacity: 0, y: 8 }}
@@ -85,7 +85,7 @@ function ScreenBody({ n }) {
       <div className="flex items-center justify-between">
         <span className="text-[10px] font-bold uppercase tracking-widest text-white/50">AI Pipeline</span>
         <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[10px] font-bold text-accent">
-          78% Faster
+          Automated
         </span>
       </div>
       <div className="relative overflow-hidden rounded-lg border border-white/10 bg-white/[0.04] p-3">
@@ -309,7 +309,7 @@ export default function Works() {
       </div>
 
       <p className="mx-auto max-w-[1400px] px-5 pb-10 text-xs text-white/40 sm:px-8">
-        Client names and figures are illustrative placeholders. Replace them with your approved project data.
+        Client names and case study examples are illustrative placeholders. Replace them with your approved project data.
       </p>
     </section>
   );

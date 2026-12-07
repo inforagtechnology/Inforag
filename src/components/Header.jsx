@@ -16,7 +16,7 @@ export default function Header() {
     document.body.style.overflow = open ? "hidden" : "";
     const onKey = (e) => e.key === "Escape" && setOpen(false);
     const onResize = () => {
-      if (window.innerWidth >= 768) setOpen(false);
+      if (window.innerWidth >= 1024) setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
@@ -57,7 +57,7 @@ export default function Header() {
             />
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-7 md:flex lg:gap-9">
+          <nav aria-label="Main" className="hidden items-center gap-7 lg:flex lg:gap-9">
             {NAV.map(([label, to]) => (
               <NavLink
                 key={label}
@@ -90,7 +90,7 @@ export default function Header() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             <Link
               to="/contact"
               className="hidden rounded-full bg-accent px-4 py-2 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-white sm:inline-flex"
@@ -115,7 +115,7 @@ export default function Header() {
         <div
           id="mobile-nav-drawer"
           data-lenis-prevent
-          className="fixed inset-0 z-[60] flex h-[100dvh] flex-col justify-between overflow-y-auto bg-ink p-5 text-white animate-fadeUp sm:p-8 md:hidden"
+          className="fixed inset-0 z-[60] flex h-[100dvh] flex-col justify-between overflow-y-auto bg-ink p-5 text-white animate-fadeUp sm:p-8 lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"

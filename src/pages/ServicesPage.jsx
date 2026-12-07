@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { SERVICES } from "../data.js";
+import { SERVICES, SERVICE_ROUTES } from "../data.js";
 import Faq from "../components/Faq.jsx";
 import { PageHero, PageTransition } from "../components/PageShell.jsx";
 import { Reveal } from "../components/Reveal.jsx";
@@ -24,11 +24,11 @@ export default function ServicesPage() {
     <PageTransition>
       <PageHero
         label="Services"
-        title="Everything you need to"
-        accent="build, launch & grow."
-        subtitle="From custom web and mobile engineering to SEO, paid campaigns, and brand identity — delivered by one cohesive in-house team."
+        title="Smarter systems."
+        accent="Stronger digital growth."
+        subtitle="Make everyday work easier with AI automation, and reach more customers with digital marketing, SEO, content, and conversion-focused websites."
         image="https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=1000&q=85"
-        imageLabel="Build · Grow · Design · Advise"
+        imageLabel="AI Automation · Digital Marketing · Growth"
       />
 
       <section className="bg-mist py-20 sm:py-28">
@@ -71,14 +71,16 @@ export default function ServicesPage() {
                 className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-neutral-200 bg-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-neutral-300 hover:shadow-[0_18px_40px_rgba(10,10,10,0.06)]"
               >
                 <div>
-                  <div className="relative aspect-[16/10] overflow-hidden bg-ink">
-                    <SmartImage
-                      src={s.image}
-                      alt={s.title}
-                      className="h-full w-full"
-                      imgClassName="brightness-[0.9] group-hover:scale-105"
-                    />
-                  </div>
+                  <Link to={SERVICE_ROUTES[s.title]} aria-label={`Learn about ${s.title}`} className="block">
+                    <div className="relative aspect-[16/10] overflow-hidden bg-ink">
+                      <SmartImage
+                        src={s.image}
+                        alt={s.title}
+                        className="h-full w-full"
+                        imgClassName="brightness-[0.9] group-hover:scale-105"
+                      />
+                    </div>
+                  </Link>
                   <div className="p-7 sm:p-8">
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-neutral-500">
@@ -89,7 +91,11 @@ export default function ServicesPage() {
                         {String(SERVICES.indexOf(s) + 1).padStart(2, "0")}
                       </span>
                     </div>
-                    <h2 className="mt-5 text-3xl font-medium tracking-tight">{s.title}</h2>
+                    <h2 className="mt-5 text-3xl font-medium tracking-tight">
+                      <Link to={SERVICE_ROUTES[s.title]} className="transition-colors hover:text-accentDark">
+                        {s.title}
+                      </Link>
+                    </h2>
                     <p className="mt-3 text-sm leading-relaxed text-neutral-600">{s.text}</p>
                     <ul className="mt-6 divide-y divide-neutral-200 border-t border-neutral-200 text-sm">
                       {s.items.map((it) => (
@@ -101,7 +107,13 @@ export default function ServicesPage() {
                   </div>
                 </div>
 
-                <div className="px-7 pb-7 sm:px-8 sm:pb-8">
+                <div className="flex flex-wrap items-center gap-3 px-7 pb-7 sm:px-8 sm:pb-8">
+                  <Link
+                    to={SERVICE_ROUTES[s.title]}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:text-accentDark"
+                  >
+                    Explore service <ArrowUpRight size={14} aria-hidden="true" />
+                  </Link>
                   <Link
                     to="/contact"
                     state={{ service: s.title }}
@@ -120,10 +132,10 @@ export default function ServicesPage() {
           <Reveal className="mt-16 flex flex-col items-start justify-between gap-6 rounded-3xl bg-ink p-8 text-white sm:flex-row sm:items-center sm:p-12">
             <div>
               <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">
-                Need a custom scope or dedicated team?
+                Ready to automate work or grow your audience?
               </h2>
               <p className="mt-2 max-w-xl text-sm text-white/70 sm:text-base">
-                Tell us what you are building and we will share a clear roadmap, timeline, and estimate.
+                Tell us what you want to improve and we will recommend a practical plan, timeline, and estimate.
               </p>
             </div>
             <Link

@@ -24,10 +24,10 @@
 //   },
 //   {
 //     lead: "We Design",
-//     top: "Mobile Apps",
-//     bottom: "Users Love",
-//     tag: "UI/UX & Mobile",
-//     caption: "Research-led iOS, Android, and brand experiences.",
+//     top: "Brand Identity",
+//     bottom: "Stay Memorable",
+//     tag: "Brand & Creative",
+//     caption: "Distinctive identities and creative assets for every channel.",
 //     image: "https://images.pexels.com/photos/326512/pexels-photo-326512.jpeg?auto=compress&cs=tinysrgb&w=1400",
 //   },
 //   {
@@ -88,7 +88,7 @@
 //               transition={{ duration: 0.6, ease: EASE }}
 //               className="text-base text-white/60 sm:text-lg"
 //             >
-//               IT Services &amp; Digital Marketing Company in Indore
+//               AI Automation &amp; Digital Marketing Agency in Indore
 //             </motion.p>
 
 //             <h1 className="mt-5 min-h-[4.4em] text-[clamp(2rem,4.3vw,4.25rem)] font-medium leading-[1.1] tracking-tighter sm:h-[2.28em] sm:min-h-0">
@@ -251,7 +251,7 @@
 //             <span className="h-8 w-px bg-white/15" aria-hidden="true" />
 //             <span className="text-xs leading-snug text-white/65 sm:text-sm">
 //               <strong className="block font-medium text-white/90">Years of building</strong>
-//               software &amp; brands
+//               automation &amp; growth
 //             </span>
 //           </div>
 
@@ -296,7 +296,7 @@
 // }
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, Bot, Code, Megaphone, ShieldCheck, Smartphone } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Bot, Code, Megaphone, ShieldCheck, Sparkles } from "lucide-react";
 import {
   AnimatePresence,
   motion,
@@ -316,40 +316,40 @@ const GLOW = 560; // px, cursor glow size
 const ORBIT_SECONDS = 48; // one full turn of the icon orbit
 
 // One icon per slide (same order as SLIDES).
-const ICONS = [Code, Megaphone, Smartphone, Bot];
+const ICONS = [Bot, Megaphone, Code, Sparkles];
 
 const SLIDES = [
   {
-    lead: "We Build",
-    top: "Digital Products",
-    bottom: "Grow Businesses",
-    tag: "Product Engineering",
-    caption: "Custom web & SaaS platforms built for speed and scale.",
-    image: "https://images.pexels.com/photos/37880001/pexels-photo-37880001.jpeg?auto=compress&cs=tinysrgb&w=640",
+    lead: "We Automate",
+    top: "Everyday Workflows",
+    bottom: "Free Up Your Team",
+    tag: "AI & Automation",
+    caption: "Practical AI and connected workflows that reduce repetitive tasks.",
+    image: "https://images.pexels.com/photos/16380906/pexels-photo-16380906.jpeg?auto=compress&cs=tinysrgb&w=640",
   },
   {
-    lead: "We Scale",
-    top: "Web Platforms",
-    bottom: "Convert Faster",
-    tag: "Growth & Analytics",
-    caption: "SEO, paid media, and conversion funnels you can measure.",
+    lead: "We Grow",
+    top: "Digital Marketing",
+    bottom: "Reach More People",
+    tag: "Marketing & Growth",
+    caption: "SEO, paid campaigns, and social content built around your goals.",
     image: "https://images.pexels.com/photos/3183153/pexels-photo-3183153.jpeg?auto=compress&cs=tinysrgb&w=640",
   },
   {
-    lead: "We Design",
-    top: "Mobile Apps",
-    bottom: "Users Love",
-    tag: "UI/UX & Mobile",
-    caption: "Research-led iOS, Android, and brand experiences.",
-    image: "https://images.pexels.com/photos/326512/pexels-photo-326512.jpeg?auto=compress&cs=tinysrgb&w=640",
+    lead: "We Optimize",
+    top: "Websites & Landing Pages",
+    bottom: "Turn Visits Into Leads",
+    tag: "Conversion-Focused Websites",
+    caption: "Clear, responsive websites that support your campaigns and customer journey.",
+    image: "https://images.pexels.com/photos/37880001/pexels-photo-37880001.jpeg?auto=compress&cs=tinysrgb&w=640",
   },
   {
-    lead: "We Ship",
-    top: "AI Solutions",
-    bottom: "Drive Revenue",
-    tag: "AI & Automation",
-    caption: "Practical automation workflows that save hours every week.",
-    image: "https://images.pexels.com/photos/16380906/pexels-photo-16380906.jpeg?auto=compress&cs=tinysrgb&w=640",
+    lead: "We Create",
+    top: "Content & Branding",
+    bottom: "Stay Memorable",
+    tag: "Brand & Creative",
+    caption: "Consistent brand identities and creative assets for every channel.",
+    image: "https://images.pexels.com/photos/326512/pexels-photo-326512.jpeg?auto=compress&cs=tinysrgb&w=640",
   },
 ];
 
@@ -685,7 +685,7 @@ export default function Hero() {
             transition={{ duration: 0.6, ease: EASE }}
             className="text-base text-accent sm:text-lg"
           >
-            IT Services &amp; Digital Marketing Company in Indore
+            AI Automation &amp; Digital Marketing Agency in Indore
           </motion.p>
 
           <h1 className="mt-5 min-h-[3.4em] text-[clamp(2.1rem,4.4vw,4.4rem)] font-medium leading-[1.12] tracking-tighter">
@@ -773,8 +773,8 @@ export default function Hero() {
             <span className="text-3xl font-semibold tracking-tight text-accent sm:text-4xl">10+</span>
             <span className="h-8 w-px bg-white/15" aria-hidden="true" />
             <span className="text-xs leading-snug text-white/65 sm:text-sm">
-              <strong className="block font-medium text-white/90">Years of building</strong>
-              software &amp; brands
+              <strong className="block font-medium text-white/90">Years of helping</strong>
+              businesses grow
             </span>
           </div>
 

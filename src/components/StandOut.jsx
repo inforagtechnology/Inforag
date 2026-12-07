@@ -8,33 +8,33 @@ const EASE = [0.22, 1, 0.36, 1];
 
 const PILLARS = [
   {
-    tag: "01 · Engineering",
-    title: "Clean, scalable architecture",
-    desc: "Modern stacks built for speed, security, and maintainability.",
+    tag: "01 · AI Automation",
+    title: "Less repetitive work",
+    desc: "Connected AI workflows that help teams spend less time on manual tasks.",
     image: "https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=900&q=85",
   },
   {
     tag: "02 · Collaboration",
     title: "One accountable team",
-    desc: "Design, code, and growth working together under one roof.",
+    desc: "Automation, marketing, and creative working together under one roof.",
     image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=85",
   },
   {
-    tag: "03 · Growth",
-    title: "Data-backed performance",
-    desc: "Campaigns and funnels engineered for measurable ROI.",
+    tag: "03 · Digital Marketing",
+    title: "Growth you can understand",
+    desc: "Campaigns, content, and reporting aligned with your business goals.",
     image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=85",
   },
   {
-    tag: "04 · UI/UX Design",
-    title: "Interfaces users love",
-    desc: "Research-led prototypes and consistent brand systems.",
+    tag: "04 · Brand & Creative",
+    title: "A consistent brand",
+    desc: "Distinctive identities and creative assets for every channel.",
     image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=85",
   },
   {
-    tag: "05 · Cloud & DevOps",
-    title: "Zero-downtime releases",
-    desc: "Reliable deployments, monitoring, and fast global delivery.",
+    tag: "05 · Websites",
+    title: "Pages built to convert",
+    desc: "Fast, focused websites that turn campaign traffic into enquiries.",
     image: "https://images.unsplash.com/photo-1529465230221-a0d10e46fcbb?auto=format&fit=crop&w=900&q=85",
   },
   {
@@ -170,7 +170,7 @@ export default function StandOut() {
           >
             We have delivered across many sectors, from{" "}
             <span className="relative inline-block text-white">
-              web design and development
+              AI automation
               <motion.span
                 aria-hidden="true"
                 initial={{ scaleX: 0 }}
@@ -190,7 +190,7 @@ export default function StandOut() {
                 className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left bg-accent"
               />
             </span>
-            , bringing creativity and engineering discipline to every brief. One accountable team means faster decisions, consistent branding and results you can measure.
+            , bringing practical technology and creative thinking to every brief. One accountable team means faster decisions, consistent messaging, and progress you can track.
           </motion.p>
         </div>
       </div>

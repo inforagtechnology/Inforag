@@ -40,7 +40,7 @@ export default function Credentials() {
             transition={{ duration: 0.55, delay: 0.16, ease: EASE }}
             className="mt-3 text-base text-neutral-600 sm:text-lg"
           >
-            Process-driven engineering, recognized security practices, and over a decade of consistent delivery.
+            Practical automation, thoughtful marketing, and over a decade of consistent delivery.
           </motion.p>
         </div>
 

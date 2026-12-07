@@ -9,11 +9,22 @@ import HomePage from "./pages/HomePage.jsx";
 
 const CompanyPage = lazy(() => import("./pages/CompanyPage.jsx"));
 const ServicesPage = lazy(() => import("./pages/ServicesPage.jsx"));
+const AIAutomationPage = lazy(() => import("./pages/services/AIAutomationPage.jsx"));
+const DigitalMarketingPage = lazy(() => import("./pages/services/DigitalMarketingPage.jsx"));
+const SEOContentMarketingPage = lazy(() => import("./pages/services/SEOContentMarketingPage.jsx"));
+const BrandingCreativePage = lazy(() => import("./pages/services/BrandingCreativePage.jsx"));
+const ECommerceGrowthPage = lazy(() => import("./pages/services/ECommerceGrowthPage.jsx"));
+const WebsitesLandingPagesPage = lazy(() => import("./pages/services/WebsitesLandingPagesPage.jsx"));
 const WorksPage = lazy(() => import("./pages/WorksPage.jsx"));
 const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
+const BlogPage = lazy(() => import("./pages/BlogPage.jsx"));
+const BlogArticlePage = lazy(() => import("./pages/BlogArticlePage.jsx"));
+const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
+const CareersPage = lazy(() => import("./pages/CareersPage.jsx"));
 
 export default function App() {
   const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith("/admin");
 
   return (
     <MotionConfig reducedMotion="user">
@@ -24,7 +35,7 @@ export default function App() {
       >
         Skip to content
       </a>
-      <Header />
+      {!isAdminRoute && <Header />}
       <main id="main">
         <Suspense fallback={<div className="min-h-screen bg-ink" aria-hidden="true" />}>
           <AnimatePresence mode="wait">
@@ -32,15 +43,25 @@ export default function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/company" element={<CompanyPage />} />
               <Route path="/services" element={<ServicesPage />} />
+              <Route path="/services/ai-automation" element={<AIAutomationPage />} />
+              <Route path="/services/digital-marketing" element={<DigitalMarketingPage />} />
+              <Route path="/services/seo-content-marketing" element={<SEOContentMarketingPage />} />
+              <Route path="/services/branding-creative" element={<BrandingCreativePage />} />
+              <Route path="/services/ecommerce-growth" element={<ECommerceGrowthPage />} />
+              <Route path="/services/websites-landing-pages" element={<WebsitesLandingPagesPage />} />
               <Route path="/works" element={<WorksPage />} />
               <Route path="/contact" element={<ContactPage />} />
+              <Route path="/blog" element={<BlogPage />} />
+              <Route path="/blog/:slug" element={<BlogArticlePage />} />
+              <Route path="/careers" element={<CareersPage />} />
+              <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </AnimatePresence>
         </Suspense>
       </main>
-      <Footer />
-      <WhatsApp />
+      {!isAdminRoute && <Footer />}
+      {!isAdminRoute && <WhatsApp />}
     </MotionConfig>
   );
 }

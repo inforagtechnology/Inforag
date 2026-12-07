@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { SERVICES } from "../data.js";
+import { SERVICES, SERVICE_ROUTES } from "../data.js";
 import { Reveal } from "./Reveal.jsx";
 import SmartImage from "./SmartImage.jsx";
 
@@ -19,7 +19,7 @@ function Swoosh() {
   );
 }
 
-const SHORT_LABELS = ["Websites", "Mobile Apps", "Marketing", "UI/UX", "E-Commerce", "AI & IT"];
+const SHORT_LABELS = ["AI Automation", "Marketing", "SEO & Content", "Branding", "E-Commerce", "Websites"];
 
 const cardVariants = {
   enter: (dir) => ({
@@ -68,7 +68,9 @@ const Detail = forwardRef(function Detail({ s, i, dir }, ref) {
           transition={{ duration: 0.4, delay: 0.08, ease: EASE }}
           className="mt-6 text-4xl font-medium tracking-tight sm:text-5xl"
         >
-          {s.title}
+          <Link to={SERVICE_ROUTES[s.title]} className="transition-colors hover:text-accentDark">
+            {s.title}
+          </Link>
         </motion.h3>
         <motion.p
           initial={{ opacity: 0, y: 12 }}
@@ -84,8 +86,7 @@ const Detail = forwardRef(function Detail({ s, i, dir }, ref) {
           transition={{ duration: 0.4, delay: 0.18, ease: EASE }}
         >
           <Link
-            to="/services"
-            state={{ group: s.group }}
+            to={SERVICE_ROUTES[s.title]}
             className="mt-8 inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 py-2 pl-4 pr-2 text-xs font-bold uppercase tracking-wider transition-all hover:border-ink hover:bg-ink hover:text-white active:scale-95"
           >
             Know more
@@ -296,7 +297,11 @@ export default function ServicesScroll() {
                 <p className="text-xs font-bold uppercase tracking-widest text-neutral-500">{s.group}</p>
                 <span className="text-3xl font-light text-accentDark">{pad(i)}</span>
               </div>
-              <h3 className="mt-4 text-3xl font-medium tracking-tight">{s.title}</h3>
+              <h3 className="mt-4 text-3xl font-medium tracking-tight">
+                <Link to={SERVICE_ROUTES[s.title]} className="transition-colors hover:text-accentDark">
+                  {s.title}
+                </Link>
+              </h3>
               <p className="mt-3 text-neutral-600">{s.text}</p>
               <ul className="mt-5 divide-y divide-neutral-200 text-sm">
                 {s.items.map((it) => (
@@ -306,7 +311,7 @@ export default function ServicesScroll() {
                   </li>
                 ))}
               </ul>
-              <Link to="/services" className="mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 py-2 pl-4 pr-2 text-xs font-bold uppercase tracking-wider transition-colors hover:border-ink hover:bg-ink hover:text-white">
+              <Link to={SERVICE_ROUTES[s.title]} className="mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 py-2 pl-4 pr-2 text-xs font-bold uppercase tracking-wider transition-colors hover:border-ink hover:bg-ink hover:text-white">
                 Know more <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-ink"><ArrowUpRight size={13} /></span>
               </Link>
             </div>

@@ -60,7 +60,7 @@ export default function Contact() {
       <div className="mx-auto grid max-w-[1400px] gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1.12fr] lg:items-start lg:gap-16">
         <Reveal>
           <h2 className="text-[clamp(2.4rem,5.5vw,4.75rem)] font-medium leading-[1.02] tracking-tighter">
-            Let’s build something <span className="text-accent">together.</span>
+            Let’s grow <span className="text-accent">together.</span>
           </h2>
           <p className="mt-5 max-w-md text-base leading-relaxed text-neutral-600 sm:text-lg">
             Share your goals, timeline, or rough idea. Our team replies within one business day with clear next steps.

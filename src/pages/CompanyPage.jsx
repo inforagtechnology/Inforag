@@ -11,10 +11,10 @@ import { PageHero, PageTransition } from "../components/PageShell.jsx";
 const EASE = [0.22, 1, 0.36, 1];
 
 const HIGHLIGHTS = [
-  { icon: Sparkles, value: "10+ Years", label: "Delivering software, apps, and digital growth campaigns" },
+  { icon: Sparkles, value: "10+ Years", label: "Helping businesses automate work and grow online" },
   { icon: Globe2, value: "2 Offices", label: "Headquartered in Indore, India with a branch in Glasgow, UK" },
-  { icon: ShieldCheck, value: "100%", label: "Source code, design files, and IP ownership transferred to you" },
-  { icon: Layers, value: "1 Team", label: "Design, engineering, and marketing working together under one roof" },
+  { icon: ShieldCheck, value: "100%", label: "Your approved campaign assets and automation documentation belong to you" },
+  { icon: Layers, value: "1 Team", label: "Automation, marketing, and creative working together under one roof" },
 ];
 
 export default function CompanyPage() {
@@ -23,8 +23,8 @@ export default function CompanyPage() {
       <PageHero
         label="Company"
         title="One accountable team for"
-        accent="complete digital growth."
-        subtitle="For over a decade, Inforag Technology has helped growing businesses design, build, and market digital products without juggling multiple vendors."
+        accent="smarter work and growth."
+        subtitle="For over a decade, Inforag Technology has helped businesses streamline operations with AI automation and build visibility through digital marketing."
         image="https://images.unsplash.com/photo-1636202493079-22e07050b2ac?auto=format&fit=crop&w=1000&q=85"
         imageLabel="Indore & Glasgow Studio"
       >

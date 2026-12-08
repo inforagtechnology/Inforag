@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { ArrowUpRight, Mail, Menu, Phone, X } from "lucide-react";
-import { COMPANY, NAV } from "../data.js";
+import { ArrowUpRight, ChevronDown, Mail, Menu, Phone, X } from "lucide-react";
+import { COMPANY, NAV, SERVICES, SERVICE_ROUTES } from "../data.js";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
 
@@ -59,6 +60,61 @@ export default function Header() {
 
           <nav aria-label="Main" className="hidden items-center gap-7 lg:flex lg:gap-9">
             {NAV.map(([label, to]) => (
+              label === "Services" ? (
+                <div key={label} className="group relative">
+                  <NavLink
+                    to={to}
+                    className={({ isActive }) =>
+                      `relative inline-flex items-center gap-1 py-1 text-sm font-medium transition-colors ${
+                        isActive ? "text-white" : "text-white/75 hover:text-white"
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        {label}
+                        <ChevronDown size={14} aria-hidden="true" />
+                        <span
+                          aria-hidden="true"
+                          className={`absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-accent transition-transform duration-200 ${
+                            isActive ? "scale-x-100" : "scale-x-0"
+                          }`}
+                        />
+                      </>
+                    )}
+                  </NavLink>
+                  <div className="invisible absolute left-1/2 top-full z-50 w-64 -translate-x-1/2 pt-4 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                    <ul aria-label="Service pages" className="rounded-2xl border border-white/10 bg-ink p-2 shadow-xl shadow-black/30">
+                      <li>
+                        <NavLink
+                          to={to}
+                          className={({ isActive }) =>
+                            `block rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-white/10 hover:text-accent ${
+                              isActive ? "text-accent" : "text-white"
+                            }`
+                          }
+                        >
+                          All Services
+                        </NavLink>
+                      </li>
+                      {SERVICES.map((service) => (
+                        <li key={service.title}>
+                          <NavLink
+                            to={SERVICE_ROUTES[service.title]}
+                            className={({ isActive }) =>
+                              `block rounded-xl px-4 py-2.5 text-sm transition-colors hover:bg-white/10 hover:text-accent ${
+                                isActive ? "text-accent" : "text-white/75"
+                              }`
+                            }
+                          >
+                            {service.title}
+                          </NavLink>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ) : (
               <NavLink
                 key={label}
                 to={to}
@@ -80,6 +136,7 @@ export default function Header() {
                   </>
                 )}
               </NavLink>
+              )
             ))}
             <Link
               to="/contact"
@@ -102,7 +159,10 @@ export default function Header() {
               aria-label="Open menu"
               aria-expanded={open}
               aria-controls="mobile-nav-drawer"
-              onClick={() => setOpen(true)}
+              onClick={() => {
+                setMobileServicesOpen(false);
+                setOpen(true);
+              }}
               className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/25 text-white transition-colors hover:border-accent hover:text-accent active:scale-95"
             >
               <Menu size={20} />
@@ -145,23 +205,79 @@ export default function Header() {
           </div>
 
           <ul className="my-6 space-y-0.5">
-            {NAV.map(([label, to], idx) => (
+            {NAV.map(([label, to]) => (
+              label === "Services" ? (
+                <li key={label} className="border-b border-white/10 py-3.5">
+                  <button
+                    type="button"
+                    aria-expanded={mobileServicesOpen}
+                    aria-controls="mobile-service-links"
+                    onClick={() => setMobileServicesOpen((isOpen) => !isOpen)}
+                    className={`flex w-full items-center justify-between text-left text-xl font-medium tracking-tight transition-colors hover:text-accent sm:text-2xl ${
+                      pathname.startsWith("/services") ? "text-accent" : "text-white"
+                    }`}
+                  >
+                    <span>{label}</span>
+                    <ChevronDown
+                      size={18}
+                      aria-hidden="true"
+                      className={`transition-transform duration-200 ${
+                        mobileServicesOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {mobileServicesOpen && (
+                    <ul
+                      id="mobile-service-links"
+                      aria-label="Service pages"
+                      className="mt-3 space-y-1 border-l border-white/15 pl-4"
+                    >
+                      <li>
+                        <NavLink
+                          to={to}
+                          onClick={() => setOpen(false)}
+                          className={({ isActive }) =>
+                            `block py-2 text-base font-medium transition-colors hover:text-accent ${
+                              isActive ? "text-accent" : "text-white"
+                            }`
+                          }
+                        >
+                          All Services
+                        </NavLink>
+                      </li>
+                      {SERVICES.map((service) => (
+                        <li key={service.title}>
+                          <NavLink
+                            to={SERVICE_ROUTES[service.title]}
+                            onClick={() => setOpen(false)}
+                            className={({ isActive }) =>
+                              `block py-2 text-base transition-colors hover:text-accent ${
+                                isActive ? "text-accent" : "text-white/70"
+                              }`
+                            }
+                          >
+                            {service.title}
+                          </NavLink>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ) : (
               <li key={label}>
                 <NavLink
                   to={to}
                   onClick={() => setOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-baseline justify-between border-b border-white/10 py-3.5 text-xl font-medium tracking-tight transition-colors hover:text-accent sm:text-2xl ${
+                    `block border-b border-white/10 py-3.5 text-xl font-medium tracking-tight transition-colors hover:text-accent sm:text-2xl ${
                       isActive ? "text-accent" : "text-white"
                     }`
                   }
                 >
-                  <span>{label}</span>
-                  <span className="text-xs font-bold text-accent/80">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
+                  {label}
                 </NavLink>
               </li>
+              )
             ))}
           </ul>
 

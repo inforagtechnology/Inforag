@@ -370,7 +370,7 @@ function WipeLine({ index, total, children }) {
         filter: "blur(4px)",
         transition: { duration: 0.45, delay: (total - 1 - index) * 0.08, ease: EASE },
       }}
-      className="flex items-center whitespace-nowrap will-change-[clip-path]"
+      className="block whitespace-normal will-change-[clip-path] sm:whitespace-nowrap"
     >
       {children}
     </motion.span>
@@ -502,7 +502,7 @@ export default function Hero() {
       ref={heroRef}
       id="top"
       onPointerMove={handlePointerMove}
-      className="relative flex min-h-[100dvh] items-center overflow-hidden bg-black pt-24 text-white"
+      className="relative flex min-h-[100dvh] items-center overflow-hidden bg-black pt-20 text-white sm:pt-24"
     >
       {/* ================= LEFT: grid + glows ================= */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -677,7 +677,7 @@ export default function Hero() {
       </div>
 
       {/* ================= CONTENT ================= */}
-      <div className="relative z-10 mx-auto w-full max-w-[1400px] px-5 pb-14 pt-4 sm:px-8 sm:pb-16">
+      <div className="relative z-10 mx-auto w-full max-w-[1400px] px-4 pb-10 pt-2 sm:px-8 sm:pb-16 sm:pt-4">
         <div className="max-w-[1100px] lg:max-w-[56%]">
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -688,7 +688,7 @@ export default function Hero() {
             AI Automation &amp; Digital Marketing Agency in Indore
           </motion.p>
 
-          <h1 className="mt-5 min-h-[3.4em] text-[clamp(2.1rem,4.4vw,4.4rem)] font-medium leading-[1.12] tracking-tighter">
+          <h1 className="mt-4 min-h-[4.5em] text-[clamp(2rem,4.4vw,4.4rem)] font-medium leading-[1.12] tracking-tighter sm:mt-5 sm:min-h-[3.4em]">
             <AnimatePresence mode="wait">
               <motion.span key={idx} className="block">
                 {lines.map((text, i) => (
@@ -701,7 +701,7 @@ export default function Hero() {
             </AnimatePresence>
           </h1>
 
-          <div className="mt-8 min-h-[5.5rem]">
+          <div className="mt-6 min-h-[5.5rem] sm:mt-8">
             <AnimatePresence mode="wait">
               <motion.p
                 key={current.tag}
@@ -744,7 +744,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 24 }}
             animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
             transition={{ duration: 0.6, delay: 0.16, ease: EASE }}
-            className="mt-9 flex flex-wrap items-center gap-4"
+            className="mt-7 flex flex-wrap items-center gap-3 sm:mt-9 sm:gap-4"
           >
             <Link
               to="/contact"
@@ -767,7 +767,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 24 }}
           animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
           transition={{ duration: 0.6, delay: 0.24, ease: EASE }}
-          className="mt-14 flex flex-wrap items-center gap-4 border-t border-white/10 pt-8 sm:gap-5"
+          className="mt-10 flex flex-wrap items-center gap-3 border-t border-white/10 pt-6 sm:mt-14 sm:gap-5 sm:pt-8"
         >
           <div className="group flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3.5 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-white/[0.06]">
             <span className="text-3xl font-semibold tracking-tight text-accent sm:text-4xl">10+</span>

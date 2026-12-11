@@ -309,8 +309,8 @@ import {
 import { Link } from "react-router-dom";
 
 const EASE = [0.22, 1, 0.36, 1];
-const HIDDEN_CLIP = "inset(-12% 100% -12% 0%)"; // text wipe: hidden state
-const SHOWN_CLIP = "inset(-12% -2% -12% 0%)"; // text wipe: shown state
+const HIDDEN_CLIP = "inset(-16% 100% -16% -4%)"; // text wipe: hidden state
+const SHOWN_CLIP = "inset(-16% -8% -16% -4%)"; // text wipe: shown state
 const SLIDE_DURATION = 4500; // ms per slide
 const GLOW = 560; // px, cursor glow size
 const ORBIT_SECONDS = 48; // one full turn of the icon orbit
@@ -370,7 +370,7 @@ function WipeLine({ index, total, children }) {
         filter: "blur(4px)",
         transition: { duration: 0.45, delay: (total - 1 - index) * 0.08, ease: EASE },
       }}
-      className="block whitespace-normal will-change-[clip-path] sm:whitespace-nowrap"
+      className="block whitespace-normal pr-2 will-change-[clip-path] sm:whitespace-nowrap"
     >
       {children}
     </motion.span>
@@ -383,7 +383,7 @@ function Shimmer({ children, still }) {
     <motion.span
       animate={still ? undefined : { backgroundPosition: ["0% 50%", "200% 50%"] }}
       transition={{ duration: 3.2, repeat: Infinity, ease: "linear" }}
-      className="bg-gradient-to-r from-accent via-white to-accent bg-[length:200%_100%] bg-clip-text text-transparent"
+      className="inline-block bg-gradient-to-r from-accent via-white to-accent bg-[length:200%_100%] bg-clip-text pb-[0.06em] pr-[0.08em] text-transparent"
     >
       {children}
     </motion.span>

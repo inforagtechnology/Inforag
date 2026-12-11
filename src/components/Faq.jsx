@@ -35,7 +35,7 @@ export default function Faq() {
                   </button>
                 </h3>
                 <div id={`fp-${i}`} role="region" aria-labelledby={`fq-${i}`} className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-                  <div className="overflow-hidden"><p className="max-w-3xl px-2 pb-6 pl-[2.75rem] leading-relaxed text-neutral-600 sm:pl-[3.75rem]">{f.a}</p></div>
+                  <div><p className="max-w-3xl px-2 pb-6 pl-[2.75rem] leading-relaxed text-neutral-600 sm:pl-[3.75rem]">{f.a}</p></div>
                 </div>
               </div>
             );

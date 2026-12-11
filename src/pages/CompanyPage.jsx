@@ -14,7 +14,7 @@ const HIGHLIGHTS = [
   { icon: Sparkles, value: "10+ Years", label: "Helping businesses automate work and grow online" },
   { icon: Globe2, value: "2 Offices", label: "Headquartered in Indore, India with a branch in Glasgow, UK" },
   { icon: ShieldCheck, value: "100%", label: "Your approved campaign assets and automation documentation belong to you" },
-  { icon: Layers, value: "1 Team", label: "Automation, marketing, and creative working together under one roof" },
+  { icon: Layers, value: "Expert Team", label: "Automation, marketing, and creative working together under one roof" },
 ];
 
 export default function CompanyPage() {

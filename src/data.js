@@ -45,7 +45,7 @@ export const SERVICES = [
   {
     group: "Grow",
     title: "SEO & Content Marketing",
-    image: "https://images.pexels.com/photos/1461008/pexels-photo-1461008.jpeg?auto=compress&cs=tinysrgb&w=1000",
+    image: "https://images.pexels.com/photos/15635401/pexels-photo-15635401.jpeg?auto=compress&cs=tinysrgb&w=1000",
     text: "Build lasting visibility with useful content, search optimization, and clear performance insights.",
     detail: "Build a stronger search presence with technical improvements, thoughtful keyword strategy, and useful content. We focus on attracting relevant visitors and measuring how organic visibility supports your business goals.",
     items: ["Technical & On-Page SEO", "Keyword Research", "Content Strategy", "Blog & Website Content", "Search Performance Reporting"],

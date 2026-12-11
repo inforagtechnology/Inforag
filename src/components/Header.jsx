@@ -66,7 +66,7 @@ export default function Header() {
                     to={to}
                     className={({ isActive }) =>
                       `relative inline-flex items-center gap-1 py-1 text-sm font-medium transition-colors ${
-                        isActive ? "text-white" : "text-white/75 hover:text-white"
+                        isActive ? "text-white" : "text-white/75 hover:text-accent"
                       }`
                     }
                   >
@@ -77,7 +77,7 @@ export default function Header() {
                         <span
                           aria-hidden="true"
                           className={`absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-accent transition-transform duration-200 ${
-                            isActive ? "scale-x-100" : "scale-x-0"
+                            isActive ? "scale-x-100" : "group-hover:scale-x-100 scale-x-0"
                           }`}
                         />
                       </>
@@ -120,7 +120,7 @@ export default function Header() {
                 to={to}
                 className={({ isActive }) =>
                   `relative py-1 text-sm font-medium transition-colors ${
-                    isActive ? "text-white" : "text-white/75 hover:text-white"
+                    isActive ? "text-white" : "text-white/75 hover:text-accent"
                   }`
                 }
               >
@@ -129,9 +129,9 @@ export default function Header() {
                     {label}
                     <span
                       aria-hidden="true"
-                      className={`absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-accent transition-transform duration-200 ${
-                        isActive ? "scale-x-100" : "scale-x-0"
-                      }`}
+className={`absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-accent transition-transform duration-200 ${
+                            isActive ? "scale-x-100" : "group-hover:scale-x-100 scale-x-0"
+                          }`}
                     />
                   </>
                 )}

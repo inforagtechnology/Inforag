@@ -87,7 +87,7 @@ export default function StandOut() {
       offsetRef.current += (targetOffsetRef.current - offsetRef.current) * 0.12;
 
       const isMobile = window.innerWidth < 640;
-      const stepX = isMobile ? 205 : 248;
+      const stepX = isMobile ? 225 : 282;
 
       for (let i = 0; i < N; i++) {
         const el = cardRefs.current[i];
@@ -95,7 +95,7 @@ export default function StandOut() {
         const d = wrapSigned(i - offsetRef.current, N);
         const absD = Math.abs(d);
         const x = d * stepX;
-        const y = absD * absD * 13;
+        const y = absD * absD * 12;
         const rot = d * 5.2;
         const scale = Math.max(0.8, 1 - absD * 0.05);
         const opacity = absD > 2.6 ? 0 : Math.max(0, 1 - Math.max(0, absD - 1.9) * 1.4);
@@ -150,7 +150,7 @@ export default function StandOut() {
         <div className="grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-end">
           <h2 className="text-[clamp(2.8rem,8vw,6.5rem)] font-medium leading-[0.98] tracking-tighter">
             {["Why", "We", "Stand", "Out."].map((word, idx) => (
-              <span key={word} className="mr-[0.22em] inline-block overflow-hidden align-bottom pb-[0.04em] last:mr-0">
+              <span key={word} className="mr-[0.22em] inline-block align-bottom pb-[0.04em] last:mr-0">
                 <motion.span
                   initial={{ y: "110%", opacity: 0 }}
                   animate={headerInView ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }}

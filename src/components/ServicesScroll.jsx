@@ -207,7 +207,7 @@ export default function ServicesScroll() {
             <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="flex items-baseline gap-1.5 text-lg font-medium tracking-tight">
-                  <span className="inline-block w-7 overflow-hidden align-bottom">
+                  <span className="inline-block w-7 align-bottom">
                     <AnimatePresence mode="wait">
                       <motion.span
                         key={idx}

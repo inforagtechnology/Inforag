@@ -22,7 +22,7 @@ export default function Credentials() {
         <div ref={headerRef} className="mx-auto max-w-2xl text-center">
           <h2 className="text-[clamp(2rem,4.5vw,3.5rem)] font-medium leading-[1.08] tracking-tight">
             {["Our", "Credentials."].map((word, idx) => (
-              <span key={word} className="mr-[0.24em] inline-block overflow-hidden align-bottom pb-[0.04em] last:mr-0">
+              <span key={word} className="mr-[0.24em] inline-block align-bottom pb-[0.04em] last:mr-0">
                 <motion.span
                   initial={{ y: "110%", opacity: 0 }}
                   animate={headerInView ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }}

@@ -33,7 +33,7 @@ export default function Clients() {
         <span className="h-px flex-1 bg-neutral-200" aria-hidden="true" />
       </Reveal>
 
-      <div className="relative mx-auto max-w-[1400px] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+      <div className="relative mx-auto max-w-[1400px] overflow-hidden pt-1 [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
         <div
           className="flex w-max animate-marquee gap-5 pr-5 will-change-transform hover:[animation-play-state:paused]"
           aria-hidden="true"
@@ -41,7 +41,7 @@ export default function Clients() {
           {items.map((c, i) => (
             <div
               key={i}
-              className="group flex shrink-0 items-center gap-3 rounded-2xl border border-neutral-200/90 bg-mist/60 px-6 py-3.5 text-lg font-semibold tracking-tight text-neutral-600 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-accent/50 hover:bg-white hover:text-ink hover:shadow-[0_10px_24px_rgba(10,10,10,0.06)]"
+              className="group flex shrink-0 items-center gap-3 rounded-2xl border border-neutral-200/90 bg-mist/60 px-6 py-3.5 text-lg font-semibold tracking-tight text-neutral-600 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-accent hover:bg-white hover:text-ink hover:shadow-[0_10px_24px_rgba(10,10,10,0.06)]"
             >
               <Emblem index={i % CLIENTS.length} />
               <span>{c}</span>

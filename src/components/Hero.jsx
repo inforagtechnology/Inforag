@@ -296,7 +296,7 @@
 // }
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, Bot, Code, Megaphone, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowUpRight, Bot, Code, Megaphone, ShieldCheck, Sparkles } from "lucide-react";
 import {
   AnimatePresence,
   motion,
@@ -502,10 +502,10 @@ export default function Hero() {
       ref={heroRef}
       id="top"
       onPointerMove={handlePointerMove}
-      className="relative flex min-h-[100dvh] items-center overflow-hidden bg-black pt-20 text-white sm:pt-24"
+      className="relative flex min-h-[100dvh] items-center bg-black pt-20 text-white sm:pt-24"
     >
       {/* ================= LEFT: grid + glows ================= */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <div
           className="absolute inset-0 opacity-60"
           style={{
@@ -617,68 +617,71 @@ export default function Hero() {
           </motion.div>
 
           {/* centre portal: spinning gradient edge + circular image reveal */}
-          <motion.div
-            style={{ x: portalX, y: portalY }}
-            className="absolute left-1/2 top-1/2 aspect-square w-[50%] -translate-x-1/2 -translate-y-1/2"
-          >
-            <div className="relative h-full w-full overflow-hidden rounded-full p-[2px] shadow-[0_0_80px_rgba(0,200,255,0.25)]">
-              <motion.div
-                animate={reduceMotion ? undefined : { rotate: 360 }}
-                transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-[-50%]"
-                style={{
-                  background: "conic-gradient(from 0deg, transparent 0 55%, rgba(0,200,255,0.9) 80%, transparent 100%)",
-                }}
-              />
-              <div className="relative h-full w-full overflow-hidden rounded-full bg-black">
-                <AnimatePresence>
-                  <motion.img
-                    key={current.image}
-                    src={current.image}
-                    alt={current.tag}
-                    initial={{ clipPath: "circle(0% at 50% 50%)", scale: 1.3 }}
-                    animate={{
-                      clipPath: "circle(75% at 50% 50%)",
-                      scale: 1,
-                      transition: { duration: 0.9, delay: 0.25, ease: EASE },
-                    }}
-                    exit={{ opacity: 0, transition: { duration: 0.3, delay: 0.7 } }}
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                </AnimatePresence>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+          <div className="absolute left-1/2 top-1/2 aspect-square w-[50%] -translate-x-1/2 -translate-y-1/2">
+            <motion.div
+              style={{ x: portalX, y: portalY }}
+              className="h-full w-full"
+            >
+              <div className="relative h-full w-full overflow-hidden rounded-full p-[2px] shadow-[0_0_80px_rgba(0,200,255,0.25)]">
+                <motion.div
+                  animate={reduceMotion ? undefined : { rotate: 360 }}
+                  transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+                  className="absolute inset-[-50%]"
+                  style={{
+                    background: "conic-gradient(from 0deg, transparent 0 55%, rgba(0,200,255,0.9) 80%, transparent 100%)",
+                  }}
+                />
+                <div className="relative h-full w-full overflow-hidden rounded-full bg-black">
+                  <AnimatePresence>
+                    <motion.img
+                      key={current.image}
+                      src={current.image}
+                      alt={current.tag}
+                      initial={{ clipPath: "circle(0% at 50% 50%)", scale: 1.3 }}
+                      animate={{
+                        clipPath: "circle(75% at 50% 50%)",
+                        scale: 1,
+                        transition: { duration: 0.9, delay: 0.25, ease: EASE },
+                      }}
+                      exit={{ opacity: 0, transition: { duration: 0.3, delay: 0.7 } }}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                  </AnimatePresence>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                </div>
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
 
           {/* floating tag chip */}
-          <motion.div
-            animate={reduceMotion ? undefined : { y: [0, -8, 0] }}
-            transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -bottom-2 left-[-6%]"
-          >
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={current.tag}
-                initial={{ opacity: 0, x: -16 }}
-                animate={{ opacity: 1, x: 0, transition: { duration: 0.45, delay: 0.5, ease: EASE } }}
-                exit={{ opacity: 0, x: 12, transition: { duration: 0.2 } }}
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/70 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-white backdrop-blur-md"
-              >
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-                </span>
-                {current.tag}
-              </motion.span>
-            </AnimatePresence>
-          </motion.div>
+          <div className="absolute -bottom-5 left-1/2 -translate-x-1/2">
+            <motion.div
+              animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={current.tag}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0, transition: { duration: 0.45, delay: 0.5, ease: EASE } }}
+                  exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}
+                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-black/80 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-white backdrop-blur-md"
+                >
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+                  </span>
+                  {current.tag}
+                </motion.span>
+              </AnimatePresence>
+            </motion.div>
+          </div>
         </motion.div>
       </div>
 
       {/* ================= CONTENT ================= */}
       <div className="relative z-10 mx-auto w-full max-w-[1400px] px-4 pb-10 pt-2 sm:px-8 sm:pb-16 sm:pt-4">
-        <div className="max-w-[1100px] lg:max-w-[56%]">
+        <div className="max-w-[1100px] lg:max-w-[58%]">
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
@@ -688,7 +691,7 @@ export default function Hero() {
             AI Automation &amp; Digital Marketing Agency in Indore
           </motion.p>
 
-          <h1 className="mt-4 min-h-[4.5em] text-[clamp(2rem,4.4vw,4.4rem)] font-medium leading-[1.12] tracking-tighter sm:mt-5 sm:min-h-[3.4em]">
+          <h1 className="mt-4 min-h-[4.5em] text-[clamp(1.85rem,3.6vw,3.85rem)] font-medium leading-[1.12] tracking-tighter sm:mt-5 sm:min-h-[3.4em]">
             <AnimatePresence mode="wait">
               <motion.span key={idx} className="block">
                 {lines.map((text, i) => (
@@ -796,23 +799,6 @@ export default function Hero() {
               <p className="mt-1.5 text-xs text-white/55">Recognized &amp; certified</p>
             </div>
           </div>
-
-          <a
-            href="#company"
-            aria-label="Scroll to company section"
-            className="group ml-auto inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.04] py-2 pl-4 pr-2 text-xs font-medium uppercase tracking-widest text-white/70 transition-all hover:border-accent/60 hover:bg-white/[0.08] hover:text-white"
-          >
-            <span>Scroll</span>
-            <span className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/5 text-accent transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-ink">
-              <motion.span
-                animate={{ y: [0, 3, 0] }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-                className="inline-flex"
-              >
-                <ArrowDown size={14} strokeWidth={2.2} aria-hidden="true" />
-              </motion.span>
-            </span>
-          </a>
         </motion.div>
       </div>
     </section>

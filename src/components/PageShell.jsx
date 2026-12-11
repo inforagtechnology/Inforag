@@ -71,7 +71,7 @@ export function PageHero({ label, title, accent, subtitle, image, imageLabel, ch
 
           <h1 className="mt-4 max-w-4xl text-[clamp(2.4rem,6vw,5rem)] font-medium leading-[1.06] tracking-tighter">
             {titleWords.map((w, i) => (
-              <span key={`${w}-${i}`} className="mr-[0.24em] inline-block overflow-hidden align-bottom pb-[0.04em]">
+              <span key={`${w}-${i}`} className="mr-[0.24em] inline-block align-bottom pb-[0.04em]">
                 <motion.span
                   initial={{ y: "110%", opacity: 0 }}
                   animate={inView ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }}
@@ -85,7 +85,7 @@ export function PageHero({ label, title, accent, subtitle, image, imageLabel, ch
             {accentWords.map((w, i) => (
               <span
                 key={`${w}-${i}`}
-                className="mr-[0.24em] inline-block overflow-hidden align-bottom pb-[0.04em] last:mr-0"
+                className="mr-[0.24em] inline-block align-bottom pb-[0.04em] last:mr-0"
               >
                 <motion.span
                   initial={{ y: "110%", opacity: 0 }}

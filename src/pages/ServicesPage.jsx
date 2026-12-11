@@ -107,21 +107,22 @@ export default function ServicesPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 px-7 pb-7 sm:px-8 sm:pb-8">
+                <div className="grid grid-cols-2 gap-2 px-6 pb-7 sm:px-7 sm:pb-8">
                   <Link
                     to={SERVICE_ROUTES[s.title]}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:text-accentDark"
+                    className="inline-flex min-h-[42px] items-center justify-center gap-1 whitespace-nowrap rounded-full border border-neutral-300 bg-white px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-ink transition-all hover:border-ink hover:bg-mist active:scale-95"
                   >
-                    Explore service <ArrowUpRight size={14} aria-hidden="true" />
+                    Explore service
+                    <ArrowUpRight size={13} aria-hidden="true" />
                   </Link>
                   <Link
                     to="/contact"
                     state={{ service: s.title }}
-                    className="inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 py-2 pl-4 pr-2 text-xs font-bold uppercase tracking-wider transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                    className="group/btn inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-ink py-2 pl-3 pr-1.5 text-[11px] font-bold uppercase tracking-wider text-white transition-all hover:bg-accent hover:text-ink active:scale-95"
                   >
-                    Start this project
-                    <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-ink">
-                      <ArrowUpRight size={13} />
+                    Start project
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-ink transition-colors group-hover/btn:bg-ink group-hover/btn:text-white">
+                      <ArrowUpRight size={12} />
                     </span>
                   </Link>
                 </div>

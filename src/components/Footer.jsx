@@ -90,6 +90,12 @@ export default function Footer() {
             </li>
           ))}
         </ul>
+
+        <nav className="flex gap-6 sm:gap-8 text-xs sm:text-sm font-medium text-neutral-600">
+          <Link to="/company" className="hover:text-accent transition-colors">About Us</Link>
+          <Link to="/services" className="hover:text-accent transition-colors">Services</Link>
+          <Link to="/careers" className="hover:text-accent transition-colors">Careers</Link>
+        </nav>
       </div>
 
       <p className="mx-auto mt-8 max-w-[1400px] px-5 text-xs text-neutral-500 sm:px-8">

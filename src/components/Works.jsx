@@ -201,7 +201,7 @@ export default function Works() {
         </motion.p>
         <h2 className="mt-4 max-w-3xl text-[clamp(2.2rem,5vw,4rem)] font-medium leading-[1.08] tracking-tight">
           {["Results", "our", "clients", "can", "measure."].map((word, idx) => (
-            <span key={word} className="mr-[0.24em] inline-block overflow-hidden align-bottom pb-[0.04em] last:mr-0">
+            <span key={word} className="mr-[0.24em] inline-block align-bottom pb-[0.04em] last:mr-0">
               <motion.span
                 initial={{ y: "110%", opacity: 0 }}
                 animate={headingInView ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }}

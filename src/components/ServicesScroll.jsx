@@ -169,19 +169,29 @@ export default function ServicesScroll() {
   }, []);
 
   useEffect(() => {
-    const on = () => {
+    let rafId = 0;
+
+    const update = () => {
+      rafId = 0;
       const el = ref.current;
       if (!el) return;
       const total = el.offsetHeight - window.innerHeight;
+      if (total <= 0) return;
       const next = Math.min(0.9999, Math.max(0, -el.getBoundingClientRect().top / total));
-      setP((prev) => (Math.abs(prev - next) < 0.002 ? prev : next));
+      setP((prev) => (Math.abs(prev - next) < 0.003 ? prev : next));
     };
-    on();
+
+    const on = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+
+    update();
     window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
+    window.addEventListener("resize", on, { passive: true });
     return () => {
       window.removeEventListener("scroll", on);
       window.removeEventListener("resize", on);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
 

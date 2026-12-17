@@ -357,20 +357,18 @@ const SLIDES = [
 function WipeLine({ index, total, children }) {
   return (
     <motion.span
-      initial={{ clipPath: HIDDEN_CLIP, opacity: 0, filter: "blur(6px)" }}
+      initial={{ clipPath: HIDDEN_CLIP, opacity: 0 }}
       animate={{
         clipPath: SHOWN_CLIP,
         opacity: 1,
-        filter: "blur(0px)",
-        transition: { duration: 0.75, delay: 0.1 + index * 0.14, ease: EASE },
+        transition: { duration: 0.7, delay: 0.1 + index * 0.14, ease: EASE },
       }}
       exit={{
         clipPath: HIDDEN_CLIP,
         opacity: 0,
-        filter: "blur(4px)",
-        transition: { duration: 0.45, delay: (total - 1 - index) * 0.08, ease: EASE },
+        transition: { duration: 0.4, delay: (total - 1 - index) * 0.08, ease: EASE },
       }}
-      className="block whitespace-normal pr-2 will-change-[clip-path] sm:whitespace-nowrap"
+      className="block whitespace-normal pr-2 will-change-[clip-path,opacity] sm:whitespace-nowrap"
     >
       {children}
     </motion.span>
@@ -516,12 +514,12 @@ export default function Hero() {
           }}
         />
         <motion.div
-          animate={reduceMotion ? undefined : { x: [0, 90, -30, 0], y: [0, 30, -10, 0] }}
+          animate={reduceMotion || !inView ? undefined : { x: [0, 90, -30, 0], y: [0, 30, -10, 0] }}
           transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
           className="absolute -top-40 left-[10%] h-[420px] w-[420px] rounded-full bg-accent/30 blur-[120px] will-change-transform"
         />
         <motion.div
-          animate={reduceMotion ? undefined : { x: [0, -60, 40, 0], y: [0, 40, 0, 0] }}
+          animate={reduceMotion || !inView ? undefined : { x: [0, -60, 40, 0], y: [0, 40, 0, 0] }}
           transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
           className="absolute -top-48 left-[34%] h-[460px] w-[460px] rounded-full bg-violet-600/35 blur-[130px] will-change-transform"
         />
@@ -588,7 +586,7 @@ export default function Hero() {
           {/* decorative rings */}
           <div className="absolute inset-0 rounded-full border border-accent/20" />
           <motion.div
-            animate={reduceMotion ? undefined : { rotate: -360 }}
+            animate={reduceMotion || !inView ? undefined : { rotate: -360 }}
             transition={{ duration: 70, repeat: Infinity, ease: "linear" }}
             className="absolute inset-[13%] rounded-full border border-dashed border-white/15"
           >
@@ -599,7 +597,7 @@ export default function Hero() {
 
           {/* icon orbit */}
           <motion.div
-            animate={reduceMotion ? undefined : { rotate: 360 }}
+            animate={reduceMotion || !inView ? undefined : { rotate: 360 }}
             transition={{ duration: ORBIT_SECONDS, repeat: Infinity, ease: "linear" }}
             className="absolute inset-0"
           >
@@ -610,7 +608,7 @@ export default function Hero() {
                 Icon={Icon}
                 label={`Show ${SLIDES[i].tag}`}
                 active={i === idx}
-                still={reduceMotion}
+                still={reduceMotion || !inView}
                 onClick={() => setIdx(i)}
               />
             ))}
@@ -624,7 +622,7 @@ export default function Hero() {
             >
               <div className="relative h-full w-full overflow-hidden rounded-full p-[2px] shadow-[0_0_80px_rgba(0,200,255,0.25)]">
                 <motion.div
-                  animate={reduceMotion ? undefined : { rotate: 360 }}
+                  animate={reduceMotion || !inView ? undefined : { rotate: 360 }}
                   transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
                   className="absolute inset-[-50%]"
                   style={{

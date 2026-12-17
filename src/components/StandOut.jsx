@@ -64,30 +64,23 @@ export default function StandOut() {
   const lastXRef = useRef(0);
   const hoverLastXRef = useRef(null);
   const lastScrollYRef = useRef(typeof window !== "undefined" ? window.scrollY : 0);
+  const rafRef = useRef(0);
+  const stepXRef = useRef(typeof window !== "undefined" && window.innerWidth < 640 ? 225 : 282);
   const [dragging, setDragging] = useState(false);
 
-  useEffect(() => {
-    const onScroll = () => {
-      const sy = window.scrollY;
-      const dy = sy - lastScrollYRef.current;
-      lastScrollYRef.current = sy;
-      if (!draggingRef.current) {
-        targetOffsetRef.current += dy * 0.0028;
-      }
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const scheduleRender = useRef(null);
 
   useEffect(() => {
-    let rafId = 0;
-
     const render = () => {
-      offsetRef.current += (targetOffsetRef.current - offsetRef.current) * 0.12;
+      rafRef.current = 0;
+      const diff = targetOffsetRef.current - offsetRef.current;
+      if (Math.abs(diff) <= 0.0003) {
+        offsetRef.current = targetOffsetRef.current;
+      } else {
+        offsetRef.current += diff * 0.12;
+      }
 
-      const isMobile = window.innerWidth < 640;
-      const stepX = isMobile ? 225 : 282;
+      const stepX = stepXRef.current;
 
       for (let i = 0; i < N; i++) {
         const el = cardRefs.current[i];
@@ -105,11 +98,42 @@ export default function StandOut() {
         el.style.zIndex = String(20 - Math.round(absD * 4));
       }
 
-      rafId = requestAnimationFrame(render);
+      if (Math.abs(targetOffsetRef.current - offsetRef.current) > 0.0003) {
+        rafRef.current = requestAnimationFrame(render);
+      }
     };
 
-    rafId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(rafId);
+    const kick = () => {
+      if (!rafRef.current) {
+        rafRef.current = requestAnimationFrame(render);
+      }
+    };
+    scheduleRender.current = kick;
+
+    const onScroll = () => {
+      const sy = window.scrollY;
+      const dy = sy - lastScrollYRef.current;
+      lastScrollYRef.current = sy;
+      if (!draggingRef.current) {
+        targetOffsetRef.current += dy * 0.0028;
+        kick();
+      }
+    };
+
+    const onResize = () => {
+      stepXRef.current = window.innerWidth < 640 ? 225 : 282;
+      kick();
+    };
+
+    kick();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    };
   }, []);
 
   const onPointerDown = (e) => {
@@ -125,6 +149,7 @@ export default function StandOut() {
         if (hoverLastXRef.current !== null) {
           const dx = e.clientX - hoverLastXRef.current;
           targetOffsetRef.current += dx / 260;
+          scheduleRender.current?.();
         }
         hoverLastXRef.current = e.clientX;
       }
@@ -135,6 +160,7 @@ export default function StandOut() {
     hoverLastXRef.current = e.clientX;
     // Opposite direction: moving/dragging left (dx < 0) moves cards right (+x)
     targetOffsetRef.current += dx / 220;
+    scheduleRender.current?.();
   };
 
   const onPointerUp = (e) => {

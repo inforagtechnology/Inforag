@@ -149,8 +149,104 @@ export default function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-neutral-200 bg-paper pt-6 sm:pt-10">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
-        {/* Swiss Bento Architectural Card */}
-        <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_20px_60px_rgba(10,10,10,0.04)] sm:rounded-3xl">
+        {/* Dedicated Mobile-First Dark Studio Card (< lg) */}
+        <div className="overflow-hidden rounded-3xl bg-ink p-5 text-white shadow-[0_24px_60px_rgba(10,10,10,0.18)] lg:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <Link to="/" aria-label={`${COMPANY.name}, back to home`} className="inline-block">
+              <img src="/logo-light.png" alt={COMPANY.name} className="h-8 w-auto object-contain" />
+            </Link>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-white/80">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+              Available
+            </span>
+          </div>
+
+          <h2 className="mt-4 text-xl font-medium leading-snug tracking-tight text-white">
+            Have an idea worth <span className="text-accent">building?</span>
+          </h2>
+
+          <Link
+            to="/contact"
+            className="mt-4 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-ink transition-transform active:scale-[0.98]"
+          >
+            Start a project
+            <ArrowUpRight size={15} strokeWidth={2.5} aria-hidden="true" />
+          </Link>
+
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
+            <a
+              href={`mailto:${COMPANY.email}`}
+              className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-semibold text-white/90 transition-colors hover:border-accent/60 hover:text-accent"
+            >
+              <Mail size={13} className="shrink-0 text-accent" aria-hidden="true" />
+              <span className="truncate">Email Us</span>
+            </a>
+            <a
+              href={COMPANY.phoneHref}
+              className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-semibold text-white/90 transition-colors hover:border-accent/60 hover:text-accent"
+            >
+              <Phone size={13} className="shrink-0 text-accent" aria-hidden="true" />
+              <span className="truncate">Call Now</span>
+            </a>
+          </div>
+
+          {/* Compact 5x2 Social Icon Dock */}
+          <div className="mt-5 border-t border-white/10 pt-4">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
+              Connect with us
+            </p>
+            <ul className="mt-2.5 grid grid-cols-5 gap-2" aria-label="Social media links">
+              {SOCIAL.map(([Icon, label, href]) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={label}
+                    title={label}
+                    className="grid h-10 w-full place-items-center rounded-2xl border border-white/10 bg-white/5 text-white/85 transition-colors hover:border-accent hover:bg-accent hover:text-ink"
+                  >
+                    <Icon size={16} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Quick Nav Pills */}
+          <nav aria-label="Footer navigation" className="mt-4 flex flex-wrap gap-1.5 border-t border-white/10 pt-4">
+            {COMPANY_LINKS.map(([label, to]) => (
+              <Link
+                key={to}
+                to={to}
+                className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-white/80 transition-colors hover:border-accent/60 hover:text-accent"
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+
+          {/* Compact Indore Studio */}
+          {indoreOffice && (
+            <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white">
+                  <MapPin size={12} className="text-accent" aria-hidden="true" />
+                  {indoreOffice.city}
+                </span>
+                <span className="text-[10px] font-medium text-white/50">
+                  {indoreOffice.hours}
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] leading-relaxed text-white/60">
+                {indoreOffice.address}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Swiss Bento Architectural Card (>= lg) */}
+        <div className="hidden overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-[0_20px_60px_rgba(10,10,10,0.04)] lg:block">
           {/* Top Split: Expressive Statement + Quick Contact Actions */}
           <div className="grid divide-y divide-neutral-200 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
             <div className="flex flex-col justify-between gap-3 p-4 sm:gap-4 sm:p-6 lg:col-span-6">

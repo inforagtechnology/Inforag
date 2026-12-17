@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, CalendarDays, Clock, Search, Sparkles } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarDays, Clock, Search, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { getPublishedPosts } from "../lib/blogs.js";
 import BlogContent, { htmlToText } from "../components/BlogContent.jsx";
@@ -51,6 +51,10 @@ export default function BlogPage() {
     });
   }, [posts, query]);
 
+  const showFeatured = !query.trim() && filtered.length > 1;
+  const featuredPost = showFeatured ? filtered[0] : null;
+  const gridPosts = showFeatured ? filtered.slice(1) : filtered;
+
   return (
     <PageTransition>
       {/* Dark editorial header */}
@@ -96,7 +100,7 @@ export default function BlogPage() {
               transition={{ duration: 0.55, delay: 0.12, ease: EASE }}
               className="max-w-md text-base leading-relaxed text-white/70 sm:text-lg"
             >
-              Practical perspectives on AI automation, digital marketing, and building products that convert.
+              Deep-dive playbooks on AI automation, digital marketing, and building products that convert.
             </motion.p>
           </div>
 
@@ -123,7 +127,8 @@ export default function BlogPage() {
             </div>
 
             {!loading && !error && (
-              <p className="text-xs font-bold uppercase tracking-widest text-white/50">
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white/70">
+                <BookOpen size={13} className="text-accent" aria-hidden="true" />
                 {filtered.length} {filtered.length === 1 ? "Article" : "Articles"}
               </p>
             )}
@@ -131,7 +136,7 @@ export default function BlogPage() {
         </div>
       </section>
 
-      {/* Articles grid */}
+      {/* Articles area */}
       <section className="min-h-[60vh] bg-mist py-16 sm:py-24">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
           {loading && (
@@ -179,9 +184,74 @@ export default function BlogPage() {
             </div>
           )}
 
-          {!loading && !error && filtered.length > 0 && (
+          {/* Featured latest post */}
+          {!loading && !error && featuredPost && (
+            <motion.article
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: false, amount: "some" }}
+              transition={{ duration: 0.55, ease: EASE }}
+              className="group relative mb-10 overflow-hidden rounded-3xl border border-neutral-200/90 bg-white shadow-[0_20px_50px_rgba(10,10,10,0.05)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_28px_65px_rgba(10,10,10,0.09)]"
+            >
+              <Link to={`/blog/${featuredPost.slug}`} className="grid items-stretch lg:grid-cols-[1.15fr_0.85fr]">
+                <div className="relative aspect-[16/10] overflow-hidden bg-ink lg:aspect-auto lg:min-h-[380px]">
+                  <img
+                    src={featuredPost.image_url}
+                    alt={htmlToText(featuredPost.title)}
+                    loading="eager"
+                    className="h-full w-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent"
+                  />
+                  <span className="absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-ink shadow">
+                    <Sparkles size={12} aria-hidden="true" />
+                    Featured Article
+                  </span>
+                </div>
+
+                <div className="flex flex-col justify-between p-7 sm:p-10">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                      <span className="inline-flex items-center gap-1.5 text-accentDark">
+                        <CalendarDays size={13} aria-hidden="true" />
+                        {formatDate(featuredPost.created_at)}
+                      </span>
+                      <span className="h-1 w-1 rounded-full bg-neutral-300" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock size={13} aria-hidden="true" />
+                        {estimateReadTime(featuredPost)}
+                      </span>
+                    </div>
+
+                    <h2 className="mt-5 text-2xl font-medium leading-tight tracking-tight text-ink transition-colors duration-300 group-hover:text-accentDark sm:text-4xl">
+                      {htmlToText(featuredPost.title)}
+                    </h2>
+
+                    <BlogContent
+                      content={featuredPost.excerpt}
+                      className="mt-4 line-clamp-4 text-sm leading-relaxed text-neutral-600 sm:text-base"
+                    />
+                  </div>
+
+                  <div className="mt-8 flex items-center justify-between border-t border-neutral-100 pt-5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-ink transition-colors group-hover:text-accentDark">
+                      Read full article
+                    </span>
+                    <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-white transition-all duration-300 group-hover:scale-110 group-hover:bg-accent group-hover:text-ink">
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            </motion.article>
+          )}
+
+          {/* Articles grid */}
+          {!loading && !error && gridPosts.length > 0 && (
             <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((post, i) => (
+              {gridPosts.map((post, i) => (
                 <motion.article
                   key={post.id}
                   initial={{ opacity: 0, y: 28, scale: 0.97 }}
@@ -208,7 +278,7 @@ export default function BlogPage() {
                           {estimateReadTime(post)}
                         </span>
                         <span className="rounded-full border border-white/15 bg-ink/70 px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-white/80 backdrop-blur-md">
-                          {String(i + 1).padStart(2, "0")}
+                          {String((showFeatured ? i + 2 : i + 1)).padStart(2, "0")}
                         </span>
                       </div>
                     </div>

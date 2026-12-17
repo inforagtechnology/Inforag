@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { ArrowLeft, ArrowUpRight, CalendarDays, Check, Clock, Share2 } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CalendarDays, Check, Clock, ListOrdered, Share2, Sparkles, UserCheck } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-import { getPublishedPost } from "../lib/blogs.js";
-import BlogContent, { htmlToText } from "../components/BlogContent.jsx";
+import { getPublishedPost, getPublishedPosts } from "../lib/blogs.js";
+import BlogContent, { extractHeadings, htmlToText } from "../components/BlogContent.jsx";
 import { PageTransition } from "../components/PageShell.jsx";
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -17,9 +17,11 @@ function estimateReadTime(post) {
 export default function BlogArticlePage() {
   const { slug } = useParams();
   const [post, setPost] = useState(null);
+  const [related, setRelated] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [activeId, setActiveId] = useState("");
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
@@ -28,9 +30,13 @@ export default function BlogArticlePage() {
     let active = true;
     setLoading(true);
     setError("");
-    getPublishedPost(slug)
-      .then((item) => {
-        if (active) setPost(item);
+    Promise.all([getPublishedPost(slug), getPublishedPosts().catch(() => [])])
+      .then(([item, all]) => {
+        if (!active) return;
+        setPost(item);
+        if (item && Array.isArray(all)) {
+          setRelated(all.filter((p) => p.slug !== slug).slice(0, 3));
+        }
       })
       .catch((cause) => {
         if (active) setError(cause.message || "Unable to load this article.");
@@ -43,6 +49,27 @@ export default function BlogArticlePage() {
       active = false;
     };
   }, [slug]);
+
+  const headings = useMemo(() => (post ? extractHeadings(post.content) : []), [post]);
+
+  useEffect(() => {
+    if (!headings.length) return undefined;
+    setActiveId(headings[0].id);
+
+    const els = headings.map((h) => document.getElementById(h.id)).filter(Boolean);
+    if (!els.length) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((e) => e.isIntersecting);
+        if (visible) setActiveId(visible.target.id);
+      },
+      { rootMargin: "-22% 0px -65% 0px", threshold: 0.1 }
+    );
+
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [headings]);
 
   const copyLink = async () => {
     try {
@@ -115,7 +142,7 @@ export default function BlogArticlePage() {
               className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-accent/15 blur-3xl"
               aria-hidden="true"
             />
-            <div className="relative mx-auto max-w-4xl px-5 sm:px-8">
+            <div className="relative mx-auto max-w-5xl px-5 sm:px-8">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <Link
                   to="/blog"
@@ -135,7 +162,7 @@ export default function BlogArticlePage() {
                     </>
                   ) : (
                     <>
-                      <Share2 size={14} /> Share
+                      <Share2 size={14} /> Share article
                     </>
                   )}
                 </button>
@@ -148,14 +175,14 @@ export default function BlogArticlePage() {
                 className="mt-10 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-accent"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                Inforag Insights
+                Inforag Editorial Guide
               </motion.p>
 
               <motion.h1
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.06, ease: EASE }}
-                className="mt-4 text-[clamp(2rem,4.8vw,3.75rem)] font-medium leading-[1.08] tracking-tighter text-white"
+                className="mt-4 max-w-4xl text-[clamp(2rem,4.8vw,3.85rem)] font-medium leading-[1.08] tracking-tighter text-white"
               >
                 {htmlToText(post.title)}
               </motion.h1>
@@ -164,8 +191,13 @@ export default function BlogArticlePage() {
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.14, ease: EASE }}
-                className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium uppercase tracking-wider text-white/60 sm:text-sm"
+                className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-medium uppercase tracking-wider text-white/65 sm:text-sm"
               >
+                <span className="inline-flex items-center gap-2">
+                  <UserCheck size={15} className="text-accent" aria-hidden="true" />
+                  Inforag Editorial Team
+                </span>
+                <span className="h-1 w-1 rounded-full bg-white/30" aria-hidden="true" />
                 <span className="inline-flex items-center gap-2">
                   <CalendarDays size={15} className="text-accent" aria-hidden="true" />
                   {new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(new Date(post.created_at))}
@@ -179,8 +211,8 @@ export default function BlogArticlePage() {
             </div>
           </header>
 
-          {/* Overlapping cover image + reading body */}
-          <div className="mx-auto max-w-4xl px-5 pb-24 sm:px-8">
+          {/* Overlapping cover image + 2-col editorial body */}
+          <div className="mx-auto max-w-5xl px-5 pb-24 sm:px-8">
             <motion.div
               initial={{ opacity: 0, y: 24, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -194,47 +226,137 @@ export default function BlogArticlePage() {
               />
             </motion.div>
 
-            <div className="mx-auto max-w-3xl">
-              {post.excerpt && (
-                <div className="mt-12 rounded-2xl border-l-4 border-accent bg-mist/70 p-6 sm:p-7">
-                  <BlogContent
-                    content={post.excerpt}
-                    className="text-lg font-medium leading-relaxed text-ink/85 sm:text-xl"
-                  />
-                </div>
+            <div className={`mt-12 ${headings.length > 0 ? "grid gap-12 lg:grid-cols-[260px_1fr] lg:items-start" : ""}`}>
+              {/* Sticky Table of Contents & Quick CTA Sidebar */}
+              {headings.length > 0 && (
+                <aside className="lg:sticky lg:top-28">
+                  <div className="rounded-3xl border border-neutral-200 bg-mist/70 p-6">
+                    <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
+                      <ListOrdered size={15} className="text-accentDark" aria-hidden="true" />
+                      Table of Contents
+                    </p>
+                    <nav aria-label="Table of contents" className="mt-4 space-y-1">
+                      {headings.map((h) => {
+                        const active = activeId === h.id;
+                        return (
+                          <a
+                            key={h.id}
+                            href={`#${h.id}`}
+                            className={`block rounded-xl px-3 py-2 text-xs leading-snug transition-all ${
+                              h.level === 3 ? "pl-6" : ""
+                            } ${
+                              active
+                                ? "bg-ink font-semibold text-white shadow-sm"
+                                : "text-neutral-600 hover:bg-white hover:text-ink"
+                            }`}
+                          >
+                            {h.text}
+                          </a>
+                        );
+                      })}
+                    </nav>
+                  </div>
+
+                  <div className="mt-5 hidden rounded-3xl bg-ink p-6 text-white lg:block">
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-accent">
+                      Need Expert Help?
+                    </p>
+                    <p className="mt-2 text-base font-medium leading-snug">
+                      Turn insights into measurable business growth.
+                    </p>
+                    <Link
+                      to="/contact"
+                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-white"
+                    >
+                      Book a call <ArrowUpRight size={14} strokeWidth={2.5} />
+                    </Link>
+                  </div>
+                </aside>
               )}
 
-              <BlogContent
-                content={post.content}
-                className="mt-10 text-base leading-[1.9] text-neutral-700 sm:text-[17px]"
-              />
+              {/* Main editorial content */}
+              <div className={headings.length > 0 ? "min-w-0" : "mx-auto max-w-3xl"}>
+                {post.excerpt && (
+                  <div className="rounded-3xl border border-accent/25 bg-gradient-to-br from-mist to-white p-6 shadow-sm sm:p-8">
+                    <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-accentDark">
+                      <Sparkles size={14} aria-hidden="true" />
+                      Key Takeaway
+                    </p>
+                    <BlogContent
+                      content={post.excerpt}
+                      className="mt-3 text-lg font-medium leading-relaxed text-ink/90 sm:text-xl"
+                    />
+                  </div>
+                )}
 
-              {/* Bottom editorial CTA */}
-              <div className="mt-16 flex flex-col items-start justify-between gap-6 rounded-3xl bg-ink p-8 text-white sm:flex-row sm:items-center sm:p-10">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-                    Work with Inforag
-                  </p>
-                  <h2 className="mt-2 text-2xl font-medium tracking-tight">
-                    Want to apply these ideas to your business?
-                  </h2>
+                <div className="mt-8">
+                  <BlogContent content={post.content} rich />
                 </div>
-                <div className="flex flex-wrap gap-3">
+
+                {/* Author / Editorial Card */}
+                <div className="mt-14 flex flex-col gap-4 rounded-3xl border border-neutral-200 bg-mist/60 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-widest text-accentDark">
+                      Published by
+                    </p>
+                    <p className="mt-1 text-lg font-semibold text-ink">Inforag Technology</p>
+                    <p className="mt-1 max-w-md text-sm text-neutral-600">
+                      AI automation, digital marketing, SEO, and high-converting websites from one accountable team.
+                    </p>
+                  </div>
                   <Link
                     to="/contact"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-white"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full bg-ink px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-accent hover:text-ink"
                   >
-                    Start a project <ArrowUpRight size={14} strokeWidth={2.5} />
-                  </Link>
-                  <Link
-                    to="/blog"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-white hover:bg-white/10"
-                  >
-                    More articles
+                    Work with us <ArrowUpRight size={14} strokeWidth={2.5} />
                   </Link>
                 </div>
               </div>
             </div>
+
+            {/* More articles */}
+            {related.length > 0 && (
+              <section className="mt-20 border-t border-neutral-200 pt-14" aria-label="More articles">
+                <div className="flex items-center justify-between gap-4">
+                  <h2 className="text-2xl font-medium tracking-tight text-ink sm:text-3xl">
+                    Continue reading
+                  </h2>
+                  <Link
+                    to="/blog"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:text-accentDark"
+                  >
+                    View all <ArrowUpRight size={14} />
+                  </Link>
+                </div>
+
+                <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {related.map((item) => (
+                    <Link
+                      key={item.id}
+                      to={`/blog/${item.slug}`}
+                      className="group overflow-hidden rounded-3xl border border-neutral-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                    >
+                      <div className="aspect-[16/10] overflow-hidden bg-ink">
+                        <img
+                          src={item.image_url}
+                          alt={htmlToText(item.title)}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="p-5">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-accentDark">
+                          {new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(item.created_at))}
+                        </p>
+                        <h3 className="mt-2 line-clamp-2 text-lg font-medium leading-snug text-ink transition-colors group-hover:text-accentDark">
+                          {htmlToText(item.title)}
+                        </h3>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         </article>
       )}

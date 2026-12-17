@@ -2,12 +2,12 @@ import { htmlToText } from "../components/BlogContent.jsx";
 
 export const BLOG_CATEGORIES = [
   { slug: "all", label: "All Articles" },
+  { slug: "ai-automation", label: "AI Automation" },
   { slug: "digital-marketing", label: "Digital Marketing" },
   { slug: "local-seo", label: "Local SEO" },
   { slug: "seo", label: "SEO" },
   { slug: "social-media", label: "Social Media" },
   { slug: "web-design-dev", label: "Web Design & Dev" },
-  { slug: "ai-automation", label: "AI Automation" },
 ];
 
 const CATEGORY_RULES = [

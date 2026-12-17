@@ -51,6 +51,14 @@ function SubstackIcon({ size = 15 }) {
   );
 }
 
+function StackOverflowIcon({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M18.986 21.865v-6.404h2.134V24H1.844v-8.539h2.13v6.404h15.012zM6.111 19.731H16.85v-2.137H6.111v2.137zm.259-4.852l10.48 2.189.451-2.07-10.478-2.187-.453 2.068zm1.359-5.056l9.705 4.53.903-1.95-9.706-4.53-.902 1.95zm2.715-4.785l8.217 6.855 1.359-1.62-8.216-6.853-1.36 1.618zM15.751 0l-1.746 1.294 6.405 8.604 1.746-1.294L15.749 0z" />
+    </svg>
+  );
+}
+
 const SOCIAL = [
   [Instagram, "Instagram", "https://www.instagram.com/info_rag/"],
   [Facebook, "Facebook", "https://www.facebook.com/inforagtechnology"],
@@ -61,6 +69,7 @@ const SOCIAL = [
   [RedditIcon, "Reddit", "https://www.reddit.com/user/Inforag_technology/"],
   [MediumIcon, "Medium", "https://medium.com/@inforag_technology"],
   [SubstackIcon, "Substack", "https://substack.com/@inforagtechnology"],
+  [StackOverflowIcon, "Stack Overflow", "https://stackoverflow.com/users/33383767/inforag-technology"],
 ];
 
 export default function Footer() {

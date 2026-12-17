@@ -244,9 +244,9 @@ export default function Footer() {
           </div>
 
           {/* Bottom Hairline Cells: Explore · Indore Studio */}
-          <div className="grid divide-y divide-neutral-200 border-t border-neutral-200 md:grid-cols-12 md:divide-x md:divide-y-0">
+          <div className="grid divide-y divide-neutral-200 border-t border-neutral-200 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
             {/* Explore */}
-            <div className="p-4 sm:p-5 md:col-span-7">
+            <div className="p-4 sm:p-5 lg:col-span-6">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400">
                 Explore
               </p>
@@ -271,7 +271,7 @@ export default function Footer() {
 
             {/* Studio (Indore only) */}
             {indoreOffice && (
-              <div className="p-4 sm:p-5 md:col-span-5">
+              <div className="p-4 sm:p-5 lg:col-span-6">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400">
                   Studio
                 </p>

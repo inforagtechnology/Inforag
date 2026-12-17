@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Facebook, Instagram, Linkedin, Send } from "lucide-react";
-import { COMPANY } from "../data.js";
+import { ArrowUpRight, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Send } from "lucide-react";
+import { COMPANY, SERVICES, SERVICE_ROUTES } from "../data.js";
 
 function XIcon({ size = 16 }) {
   return (
@@ -72,6 +72,14 @@ const SOCIAL = [
   [StackOverflowIcon, "Stack Overflow", "https://stackoverflow.com/users/33383767/inforag-technology"],
 ];
 
+const COMPANY_LINKS = [
+  ["About Us", "/company"],
+  ["Works", "/works"],
+  ["Blog", "/blog"],
+  ["Careers", "/careers"],
+  ["Contact Us", "/contact"],
+];
+
 export default function Footer() {
   const areaRef = useRef(null);
   const circleRef = useRef(null);
@@ -133,47 +141,140 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative overflow-hidden border-t border-neutral-200 bg-paper pt-12">
-      <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-5 sm:px-8 md:flex-row md:items-center md:justify-between">
-        <Link to="/" aria-label={`${COMPANY.name}, back to home`} className="self-start">
-          <img src="/logo.png" alt={COMPANY.name} className="h-12 w-auto object-contain" />
-        </Link>
-        <ul className="flex flex-wrap items-center gap-2.5 sm:gap-3" aria-label="Social media links">
-          {SOCIAL.map(([Icon, l, h]) => (
-            <li key={l}>
-              <a
-                href={h}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={l}
-                title={l}
-                className="grid h-10 w-10 place-items-center rounded-full border border-neutral-300 text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-accent hover:text-ink"
-              >
-                <Icon size={17} />
-              </a>
-            </li>
-          ))}
-        </ul>
+    <footer className="relative overflow-hidden border-t border-neutral-200 bg-paper pt-14 sm:pt-16">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+        {/* Top Editorial Grid */}
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Brand + Socials */}
+          <div className="lg:col-span-5">
+            <Link to="/" aria-label={`${COMPANY.name}, back to home`} className="inline-block">
+              <img src="/logo.png" alt={COMPANY.name} className="h-11 w-auto object-contain sm:h-12" />
+            </Link>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-neutral-600">
+              AI automation, digital marketing, and high-converting digital products built for measurable business growth.
+            </p>
 
-        <nav className="flex flex-wrap gap-6 sm:gap-8 text-xs sm:text-sm font-medium text-neutral-600">
-          <Link to="/company" className="hover:text-accent transition-colors">About Us</Link>
-          <Link to="/services" className="hover:text-accent transition-colors">Services</Link>
-          <Link to="/careers" className="hover:text-accent transition-colors">Careers</Link>
-        </nav>
+            <div className="mt-6">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-400">
+                Follow us
+              </p>
+              <ul
+                className="mt-3 grid w-fit grid-cols-5 gap-2.5 sm:flex sm:flex-wrap"
+                aria-label="Social media links"
+              >
+                {SOCIAL.map(([Icon, l, h]) => (
+                  <li key={l}>
+                    <a
+                      href={h}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={l}
+                      title={l}
+                      className="grid h-10 w-10 place-items-center rounded-full border border-neutral-200 bg-white text-ink shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-accent hover:text-ink hover:shadow-sm"
+                    >
+                      <Icon size={16} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Navigation + Services + Contact */}
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-400">
+                Company
+              </p>
+              <ul className="mt-4 space-y-2.5 text-sm font-medium text-neutral-700">
+                {COMPANY_LINKS.map(([label, to]) => (
+                  <li key={to}>
+                    <Link to={to} className="transition-colors hover:text-accentDark">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-400">
+                Services
+              </p>
+              <ul className="mt-4 space-y-2.5 text-sm font-medium text-neutral-700">
+                {SERVICES.map((service) => (
+                  <li key={service.title}>
+                    <Link
+                      to={SERVICE_ROUTES[service.title] || "/services"}
+                      className="transition-colors hover:text-accentDark"
+                    >
+                      {service.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="col-span-2 sm:col-span-1">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-400">
+                Get in touch
+              </p>
+              <div className="mt-4 space-y-3 text-sm text-neutral-700">
+                <a
+                  href={`mailto:${COMPANY.email}`}
+                  className="flex items-center gap-2.5 font-medium transition-colors hover:text-accentDark"
+                >
+                  <Mail size={15} className="shrink-0 text-accentDark" aria-hidden="true" />
+                  <span className="truncate">{COMPANY.email}</span>
+                </a>
+                <a
+                  href={COMPANY.phoneHref}
+                  className="flex items-center gap-2.5 font-medium transition-colors hover:text-accentDark"
+                >
+                  <Phone size={15} className="shrink-0 text-accentDark" aria-hidden="true" />
+                  <span>{COMPANY.phone}</span>
+                </a>
+                <div className="flex items-start gap-2.5 text-xs leading-relaxed text-neutral-500">
+                  <MapPin size={15} className="mt-0.5 shrink-0 text-accentDark" aria-hidden="true" />
+                  <span>Indore, India &amp; Glasgow, Scotland</span>
+                </div>
+              </div>
+
+              <Link
+                to="/contact"
+                className="mt-5 inline-flex min-h-[40px] items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-all hover:bg-accent hover:text-ink"
+              >
+                Start a project
+                <ArrowUpRight size={14} strokeWidth={2.5} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Copyright & Legal Bar */}
+        <div className="mt-12 flex flex-col gap-3 border-t border-neutral-200/80 pt-6 text-xs text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {new Date().getFullYear()} All rights reserved to {COMPANY.name}.
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to="/contact" className="transition-colors hover:text-ink">
+              Terms &amp; Conditions
+            </Link>
+            <span className="text-neutral-300" aria-hidden="true">|</span>
+            <Link to="/contact" className="transition-colors hover:text-ink">
+              Privacy Policy
+            </Link>
+          </div>
+        </div>
       </div>
 
-      <p className="mx-auto mt-8 max-w-[1400px] px-5 text-xs text-neutral-500 sm:px-8">
-        © {new Date().getFullYear()} All rights reserved to {COMPANY.name} &nbsp;|&nbsp;{" "}
-        <Link to="/contact" className="hover:text-ink">Terms &amp; Conditions</Link> &nbsp;|&nbsp;{" "}
-        <Link to="/contact" className="hover:text-ink">Privacy Policy</Link>
-      </p>
-
+      {/* Subtle Interactive Watermark */}
       <div
         ref={areaRef}
         onMouseEnter={handleMouseEnter}
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setHovered(false)}
-        className="relative mt-6 w-full cursor-none overflow-hidden pb-16 pt-6 sm:pb-20"
+        className="relative mt-4 w-full overflow-hidden pb-10 pt-4 sm:pb-16 md:cursor-none"
       >
         <div
           aria-hidden="true"
@@ -181,7 +282,7 @@ export default function Footer() {
         >
           <span className="block text-[#f3f4f6]">inforag</span>
           <span
-            className={`pointer-events-none absolute inset-0 block bg-clip-text text-transparent transition-opacity duration-300 ${
+            className={`pointer-events-none absolute inset-0 hidden bg-clip-text text-transparent transition-opacity duration-300 md:block ${
               hovered ? "opacity-100" : "opacity-0"
             }`}
             style={{
@@ -197,7 +298,7 @@ export default function Footer() {
           ref={circleRef}
           to="/contact"
           aria-label="Connect with us"
-          className={`group absolute left-0 top-0 z-10 grid h-28 w-28 cursor-none place-items-center rounded-full transition-opacity duration-300 will-change-transform sm:h-36 sm:w-36 ${
+          className={`group absolute left-0 top-0 z-10 hidden h-28 w-28 cursor-none place-items-center rounded-full transition-opacity duration-300 will-change-transform md:grid sm:h-36 sm:w-36 ${
             hovered ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
           }`}
         >

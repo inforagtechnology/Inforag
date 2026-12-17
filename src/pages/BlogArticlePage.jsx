@@ -1,17 +1,34 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { ArrowLeft, ArrowUpRight, CalendarDays, Check, Clock, ListOrdered, Share2, Sparkles, UserCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  BookOpen,
+  CalendarDays,
+  Check,
+  Clock,
+  FileText,
+  Layers,
+  ListOrdered,
+  Mail,
+  Phone,
+  Share2,
+  Sparkles,
+  UserCheck,
+} from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import { COMPANY, SERVICES, SERVICE_ROUTES } from "../data.js";
 import { getPublishedPost, getPublishedPosts } from "../lib/blogs.js";
 import BlogContent, { extractHeadings, htmlToText } from "../components/BlogContent.jsx";
 import { PageTransition } from "../components/PageShell.jsx";
 
 const EASE = [0.22, 1, 0.36, 1];
 
-function estimateReadTime(post) {
+function getArticleStats(post) {
   const text = `${htmlToText(post.title)} ${htmlToText(post.excerpt)} ${htmlToText(post.content || "")}`;
   const words = text.trim().split(/\s+/).filter(Boolean).length;
-  return `${Math.max(1, Math.round(words / 180))} min read`;
+  const minutes = Math.max(1, Math.round(words / 180));
+  return { words, readTime: `${minutes} min read` };
 }
 
 export default function BlogArticlePage() {
@@ -51,6 +68,7 @@ export default function BlogArticlePage() {
   }, [slug]);
 
   const headings = useMemo(() => (post ? extractHeadings(post.content) : []), [post]);
+  const stats = useMemo(() => (post ? getArticleStats(post) : { words: 0, readTime: "1 min read" }), [post]);
 
   useEffect(() => {
     if (!headings.length) return undefined;
@@ -93,18 +111,20 @@ export default function BlogArticlePage() {
       )}
 
       {loading && (
-        <section className="min-h-screen bg-ink pb-24 pt-36 text-white sm:pt-44" role="status">
-          <div className="mx-auto max-w-4xl px-5 sm:px-8">
-            <div className="h-4 w-28 animate-pulse rounded bg-white/15" />
-            <div className="mt-8 h-12 w-full animate-pulse rounded-xl bg-white/15" />
-            <div className="mt-3 h-12 w-2/3 animate-pulse rounded-xl bg-white/10" />
-            <div className="mt-10 aspect-[16/9] animate-pulse rounded-3xl bg-white/10" />
+        <section className="min-h-screen bg-paper pb-24 pt-28 sm:pt-32" role="status">
+          <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
+            <div className="h-4 w-28 animate-pulse rounded bg-neutral-200" />
+            <div className="mt-6 h-12 w-3/4 animate-pulse rounded-xl bg-neutral-200" />
+            <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_320px]">
+              <div className="aspect-[16/9] animate-pulse rounded-3xl bg-neutral-200" />
+              <div className="h-80 animate-pulse rounded-3xl bg-neutral-100" />
+            </div>
           </div>
         </section>
       )}
 
       {!loading && error && (
-        <section className="min-h-screen bg-paper pb-24 pt-36 sm:pt-44">
+        <section className="min-h-screen bg-paper pb-24 pt-32 sm:pt-36">
           <div className="mx-auto max-w-3xl px-5 sm:px-8">
             <Link
               to="/blog"
@@ -120,7 +140,7 @@ export default function BlogArticlePage() {
       )}
 
       {!loading && !error && !post && (
-        <section className="min-h-screen bg-paper pb-24 pt-36 sm:pt-44">
+        <section className="min-h-screen bg-paper pb-24 pt-32 sm:pt-36">
           <div className="mx-auto max-w-3xl px-5 sm:px-8">
             <Link
               to="/blog"
@@ -135,18 +155,14 @@ export default function BlogArticlePage() {
       )}
 
       {!loading && !error && post && (
-        <article className="bg-paper">
-          {/* Dark editorial hero */}
-          <header className="relative overflow-hidden bg-ink pb-32 pt-28 text-white sm:pb-40 sm:pt-36">
-            <div
-              className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-accent/15 blur-3xl"
-              aria-hidden="true"
-            />
-            <div className="relative mx-auto max-w-5xl px-5 sm:px-8">
+        <article className="bg-paper pb-24 pt-24 sm:pt-28">
+          {/* Clean light editorial header — no oversized dark gap */}
+          <header className="border-b border-neutral-200 bg-paper pb-8 pt-4 sm:pb-10">
+            <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <Link
                   to="/blog"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white/80 transition-colors hover:border-accent hover:text-white"
+                  className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-mist/70 px-4 py-2 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
                 >
                   <ArrowLeft size={14} aria-hidden="true" /> All articles
                 </Link>
@@ -154,11 +170,11 @@ export default function BlogArticlePage() {
                 <button
                   type="button"
                   onClick={copyLink}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white/80 transition-colors hover:border-accent hover:text-white"
+                  className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-mist/70 px-4 py-2 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:border-accent hover:bg-accent"
                 >
                   {copied ? (
                     <>
-                      <Check size={14} className="text-accent" /> Link copied
+                      <Check size={14} className="text-ink" /> Link copied
                     </>
                   ) : (
                     <>
@@ -169,72 +185,138 @@ export default function BlogArticlePage() {
               </div>
 
               <motion.p
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, ease: EASE }}
-                className="mt-10 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-accent"
+                className="mt-7 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-accentDark"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
                 Inforag Editorial Guide
               </motion.p>
 
               <motion.h1
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.06, ease: EASE }}
-                className="mt-4 max-w-4xl text-[clamp(2rem,4.8vw,3.85rem)] font-medium leading-[1.08] tracking-tighter text-white"
+                transition={{ duration: 0.5, delay: 0.05, ease: EASE }}
+                className="mt-3 max-w-4xl text-[clamp(2rem,4.4vw,3.5rem)] font-medium leading-[1.08] tracking-tighter text-ink"
               >
                 {htmlToText(post.title)}
               </motion.h1>
 
               <motion.div
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.14, ease: EASE }}
-                className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-medium uppercase tracking-wider text-white/65 sm:text-sm"
+                transition={{ duration: 0.45, delay: 0.12, ease: EASE }}
+                className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold uppercase tracking-wider text-neutral-500"
               >
-                <span className="inline-flex items-center gap-2">
-                  <UserCheck size={15} className="text-accent" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2 text-ink">
+                  <UserCheck size={15} className="text-accentDark" aria-hidden="true" />
                   Inforag Editorial Team
                 </span>
-                <span className="h-1 w-1 rounded-full bg-white/30" aria-hidden="true" />
+                <span className="h-1 w-1 rounded-full bg-neutral-300" aria-hidden="true" />
                 <span className="inline-flex items-center gap-2">
-                  <CalendarDays size={15} className="text-accent" aria-hidden="true" />
+                  <CalendarDays size={15} className="text-accentDark" aria-hidden="true" />
                   {new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(new Date(post.created_at))}
                 </span>
-                <span className="h-1 w-1 rounded-full bg-white/30" aria-hidden="true" />
+                <span className="h-1 w-1 rounded-full bg-neutral-300" aria-hidden="true" />
                 <span className="inline-flex items-center gap-2">
-                  <Clock size={15} className="text-accent" aria-hidden="true" />
-                  {estimateReadTime(post)}
+                  <Clock size={15} className="text-accentDark" aria-hidden="true" />
+                  {stats.readTime}
                 </span>
               </motion.div>
             </div>
           </header>
 
-          {/* Overlapping cover image + 2-col editorial body */}
-          <div className="mx-auto max-w-5xl px-5 pb-24 sm:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 24, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.18, ease: EASE }}
-              className="-mt-20 overflow-hidden rounded-3xl border border-black/10 bg-ink shadow-[0_30px_70px_rgba(10,10,10,0.2)] sm:-mt-28"
-            >
-              <img
-                src={post.image_url}
-                alt={htmlToText(post.title)}
-                className="aspect-[16/9] max-h-[540px] w-full object-cover object-center"
-              />
-            </motion.div>
+          {/* 2-Column Editorial Layout: Main Article + Right Sticky Sidebar */}
+          <div className="mx-auto mt-10 max-w-[1320px] px-5 sm:px-8">
+            <div className="grid gap-10 lg:grid-cols-[1fr_320px] lg:items-start lg:gap-12">
+              {/* Main Reading Column */}
+              <div className="min-w-0">
+                <motion.div
+                  initial={{ opacity: 0, y: 20, scale: 0.99 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.55, delay: 0.1, ease: EASE }}
+                  className="overflow-hidden rounded-3xl border border-neutral-200 bg-ink shadow-[0_20px_50px_rgba(10,10,10,0.08)]"
+                >
+                  <img
+                    src={post.image_url}
+                    alt={htmlToText(post.title)}
+                    className="max-h-[500px] w-full object-cover object-center"
+                  />
+                </motion.div>
 
-            <div className={`mt-12 ${headings.length > 0 ? "grid gap-12 lg:grid-cols-[260px_1fr] lg:items-start" : ""}`}>
-              {/* Sticky Table of Contents & Quick CTA Sidebar */}
-              {headings.length > 0 && (
-                <aside className="lg:sticky lg:top-28">
-                  <div className="rounded-3xl border border-neutral-200 bg-mist/70 p-6">
-                    <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
-                      <ListOrdered size={15} className="text-accentDark" aria-hidden="true" />
-                      Table of Contents
+                {/* Key Takeaways / Executive Summary */}
+                {post.excerpt && (
+                  <div className="mt-8 rounded-3xl border border-accent/30 bg-mist/70 p-6 sm:p-7">
+                    <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-accentDark">
+                      <Sparkles size={14} aria-hidden="true" />
+                      Quick Summary &amp; Key Takeaway
                     </p>
+                    <BlogContent
+                      content={post.excerpt}
+                      className="mt-3 text-base font-medium leading-relaxed text-ink/90 sm:text-lg"
+                    />
+                  </div>
+                )}
+
+                {/* 3-Card Article Snapshot Strip */}
+                <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
+                  {[
+                    { icon: BookOpen, label: "Read Time", value: stats.readTime },
+                    { icon: FileText, label: "Word Count", value: `${stats.words} words` },
+                    {
+                      icon: Layers,
+                      label: "Sections",
+                      value: headings.length ? `${headings.length} topics` : "Full Guide",
+                    },
+                  ].map(({ icon: Icon, label, value }) => (
+                    <div
+                      key={label}
+                      className="rounded-2xl border border-neutral-200 bg-white p-3.5 text-center sm:p-4"
+                    >
+                      <Icon size={16} className="mx-auto text-accentDark" aria-hidden="true" />
+                      <p className="mt-1.5 text-sm font-semibold text-ink sm:text-base">{value}</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                        {label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Rich Article Body (supports headings, tables, lists, blockquotes) */}
+                <div className="mt-8">
+                  <BlogContent content={post.content} rich />
+                </div>
+
+                {/* Publisher / Editorial Card */}
+                <div className="mt-14 flex flex-col gap-4 rounded-3xl border border-neutral-200 bg-mist/60 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-widest text-accentDark">
+                      Published by
+                    </p>
+                    <p className="mt-1 text-lg font-semibold text-ink">{COMPANY.name}</p>
+                    <p className="mt-1 max-w-md text-sm text-neutral-600">
+                      AI automation, digital marketing, SEO, and high-converting websites from one accountable team.
+                    </p>
+                  </div>
+                  <Link
+                    to="/contact"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full bg-ink px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-accent hover:text-ink"
+                  >
+                    Work with us <ArrowUpRight size={14} strokeWidth={2.5} />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Right Sticky Sidebar */}
+              <aside className="space-y-5 lg:sticky lg:top-24">
+                {/* Table of Contents (always shows nicely) */}
+                <div className="rounded-3xl border border-neutral-200 bg-mist/60 p-6">
+                  <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
+                    <ListOrdered size={15} className="text-accentDark" aria-hidden="true" />
+                    Table of Contents
+                  </p>
+                  {headings.length > 0 ? (
                     <nav aria-label="Table of contents" className="mt-4 space-y-1">
                       {headings.map((h) => {
                         const active = activeId === h.id;
@@ -255,66 +337,69 @@ export default function BlogArticlePage() {
                         );
                       })}
                     </nav>
-                  </div>
-
-                  <div className="mt-5 hidden rounded-3xl bg-ink p-6 text-white lg:block">
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-accent">
-                      Need Expert Help?
+                  ) : (
+                    <p className="mt-3 text-xs leading-relaxed text-neutral-600">
+                      Complete {stats.readTime} guide covering practical strategies, takeaways, and implementation steps.
                     </p>
-                    <p className="mt-2 text-base font-medium leading-snug">
-                      Turn insights into measurable business growth.
-                    </p>
-                    <Link
-                      to="/contact"
-                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-white"
-                    >
-                      Book a call <ArrowUpRight size={14} strokeWidth={2.5} />
-                    </Link>
-                  </div>
-                </aside>
-              )}
-
-              {/* Main editorial content */}
-              <div className={headings.length > 0 ? "min-w-0" : "mx-auto max-w-3xl"}>
-                {post.excerpt && (
-                  <div className="rounded-3xl border border-accent/25 bg-gradient-to-br from-mist to-white p-6 shadow-sm sm:p-8">
-                    <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-accentDark">
-                      <Sparkles size={14} aria-hidden="true" />
-                      Key Takeaway
-                    </p>
-                    <BlogContent
-                      content={post.excerpt}
-                      className="mt-3 text-lg font-medium leading-relaxed text-ink/90 sm:text-xl"
-                    />
-                  </div>
-                )}
-
-                <div className="mt-8">
-                  <BlogContent content={post.content} rich />
+                  )}
                 </div>
 
-                {/* Author / Editorial Card */}
-                <div className="mt-14 flex flex-col gap-4 rounded-3xl border border-neutral-200 bg-mist/60 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-accentDark">
-                      Published by
-                    </p>
-                    <p className="mt-1 text-lg font-semibold text-ink">Inforag Technology</p>
-                    <p className="mt-1 max-w-md text-sm text-neutral-600">
-                      AI automation, digital marketing, SEO, and high-converting websites from one accountable team.
-                    </p>
+                {/* Growth Services Links */}
+                <div className="rounded-3xl border border-neutral-200 bg-white p-6">
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink">
+                    Growth Solutions
+                  </p>
+                  <ul className="mt-4 divide-y divide-neutral-100">
+                    {SERVICES.map((s) => (
+                      <li key={s.title}>
+                        <Link
+                          to={SERVICE_ROUTES[s.title]}
+                          className="group flex items-center justify-between py-2.5 text-xs font-medium text-neutral-700 transition-colors hover:text-accentDark"
+                        >
+                          <span>{s.title}</span>
+                          <ArrowUpRight
+                            size={13}
+                            className="text-neutral-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accentDark"
+                          />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Talk to an Expert Dark Card */}
+                <div className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-xl">
+                  <div
+                    className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-accent/20 blur-2xl"
+                    aria-hidden="true"
+                  />
+                  <p className="relative text-[11px] font-bold uppercase tracking-widest text-accent">
+                    Talk to an Expert
+                  </p>
+                  <p className="relative mt-2 text-lg font-medium leading-snug">
+                    Ready to scale with AI &amp; digital marketing?
+                  </p>
+                  <div className="relative mt-4 space-y-2 text-xs text-white/70">
+                    <a href={`mailto:${COMPANY.email}`} className="flex items-center gap-2 hover:text-white">
+                      <Mail size={13} className="text-accent" />
+                      {COMPANY.email}
+                    </a>
+                    <a href={COMPANY.phoneHref} className="flex items-center gap-2 hover:text-white">
+                      <Phone size={13} className="text-accent" />
+                      {COMPANY.phone}
+                    </a>
                   </div>
                   <Link
                     to="/contact"
-                    className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full bg-ink px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-accent hover:text-ink"
+                    className="relative mt-5 inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-white"
                   >
-                    Work with us <ArrowUpRight size={14} strokeWidth={2.5} />
+                    Book a free call <ArrowUpRight size={14} strokeWidth={2.5} />
                   </Link>
                 </div>
-              </div>
+              </aside>
             </div>
 
-            {/* More articles */}
+            {/* Related / Continue Reading (3 cards in 1 row) */}
             {related.length > 0 && (
               <section className="mt-20 border-t border-neutral-200 pt-14" aria-label="More articles">
                 <div className="flex items-center justify-between gap-4">
@@ -329,12 +414,12 @@ export default function BlogArticlePage() {
                   </Link>
                 </div>
 
-                <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                   {related.map((item) => (
                     <Link
                       key={item.id}
                       to={`/blog/${item.slug}`}
-                      className="group overflow-hidden rounded-3xl border border-neutral-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                      className="group flex flex-col overflow-hidden rounded-3xl border border-neutral-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                     >
                       <div className="aspect-[16/10] overflow-hidden bg-ink">
                         <img
@@ -344,19 +429,50 @@ export default function BlogArticlePage() {
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                       </div>
-                      <div className="p-5">
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-accentDark">
-                          {new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(item.created_at))}
-                        </p>
-                        <h3 className="mt-2 line-clamp-2 text-lg font-medium leading-snug text-ink transition-colors group-hover:text-accentDark">
-                          {htmlToText(item.title)}
-                        </h3>
+                      <div className="flex flex-1 flex-col justify-between p-5">
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-accentDark">
+                            {new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(item.created_at))}
+                          </p>
+                          <h3 className="mt-2 line-clamp-2 text-lg font-medium leading-snug text-ink transition-colors group-hover:text-accentDark">
+                            {htmlToText(item.title)}
+                          </h3>
+                        </div>
+                        <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink group-hover:text-accentDark">
+                          Read article <ArrowUpRight size={13} />
+                        </span>
                       </div>
                     </Link>
                   ))}
                 </div>
               </section>
             )}
+
+            {/* Bottom Scale CTA */}
+            <div className="mt-16 flex flex-col items-start justify-between gap-6 rounded-3xl bg-ink p-8 text-white sm:flex-row sm:items-center sm:p-12">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+                  Ready to Grow?
+                </p>
+                <h2 className="mt-2 text-2xl font-medium tracking-tight sm:text-3xl">
+                  Scale your business with {COMPANY.name}.
+                </h2>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  to="/contact"
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-accent px-6 py-3 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-white"
+                >
+                  Start a project <ArrowUpRight size={14} strokeWidth={2.5} />
+                </Link>
+                <Link
+                  to="/services"
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/20 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-white hover:bg-white/10"
+                >
+                  Explore services
+                </Link>
+              </div>
+            </div>
           </div>
         </article>
       )}

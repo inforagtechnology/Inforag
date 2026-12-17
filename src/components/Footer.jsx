@@ -1,12 +1,66 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Facebook, Instagram, Linkedin, Send } from "lucide-react";
+import { Facebook, Instagram, Linkedin } from "lucide-react";
 import { COMPANY } from "../data.js";
 
+function XIcon({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+function PinterestIcon({ size = 17 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12.017 2C6.486 2 2 6.486 2 12.017c0 4.242 2.64 7.868 6.37 9.317-.088-.792-.167-2.008.035-2.873.182-.78 1.172-4.97 1.172-4.97s-.299-.599-.299-1.484c0-1.39.806-2.428 1.81-2.428.853 0 1.265.64 1.265 1.408 0 .858-.546 2.14-.828 3.329-.236.996.5 1.808 1.48 1.808 1.778 0 3.144-1.874 3.144-4.58 0-2.393-1.72-4.068-4.176-4.068-2.845 0-4.515 2.134-4.515 4.34 0 .859.331 1.781.744 2.281.082.1.094.188.069.29-.075.313-.245.996-.278 1.135-.044.183-.145.222-.335.134-1.249-.581-2.03-2.407-2.03-3.874 0-3.154 2.292-6.052 6.608-6.052 3.469 0 6.165 2.473 6.165 5.776 0 3.447-2.173 6.22-5.19 6.22-1.013 0-1.965-.527-2.291-1.148l-.623 2.378c-.226.869-.835 1.958-1.244 2.621.937.29 1.931.446 2.962.446 5.531 0 10.017-4.486 10.017-10.017C22.034 6.486 17.548 2 12.017 2z" />
+    </svg>
+  );
+}
+
+function QuoraIcon({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12.071 2C6.47 2 2.4 5.915 2.4 11.464c0 5.55 4.07 9.464 9.671 9.464 1.334 0 2.58-.23 3.704-.647.826 1.212 1.883 1.955 3.428 1.955 1.073 0 1.933-.443 2.397-1.102l-.687-.913c-.292.256-.67.386-1.08.386-.808 0-1.366-.49-1.93-1.295 2.28-1.662 3.697-4.502 3.697-7.848C21.6 5.915 17.672 2 12.071 2zm0 16.05c-3.035 0-5.158-2.616-5.158-6.586 0-3.97 2.123-6.586 5.158-6.586 3.035 0 5.015 2.616 5.015 6.586 0 2.607-.944 4.655-2.467 5.74-.72-.892-1.564-1.454-2.704-1.454-.95 0-1.744.444-2.203 1.132l.69.92c.313-.265.69-.4 1.116-.4.544 0 .995.21 1.43.635-.285.01-.576.013-.877.013z" />
+    </svg>
+  );
+}
+
+function RedditIcon({ size = 17 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5.8 11.33c.02.14.03.29.03.44 0 2.24-2.61 4.06-5.83 4.06s-5.83-1.82-5.83-4.06c0-.15.01-.3.03-.44a1.45 1.45 0 0 1-.57-1.15c0-.8.65-1.45 1.45-1.45.39 0 .74.15 1 .4.99-.71 2.34-1.17 3.84-1.22l.73-3.42a.36.36 0 0 1 .43-.28l2.4.51a1.02 1.02 0 1 1-.14.7l-2.06-.44-.64 2.98c1.46.06 2.77.52 3.74 1.22.26-.24.61-.39.99-.39.8 0 1.45.65 1.45 1.45 0 .47-.22.89-.57 1.15zM9.67 12.6a1.02 1.02 0 1 0 0 2.04 1.02 1.02 0 0 0 0-2.04zm4.66 0a1.02 1.02 0 1 0 0 2.04 1.02 1.02 0 0 0 0-2.04zm-.35 3.31c-.69.69-1.99.74-2.02.74s-1.33-.05-2.02-.74a.36.36 0 0 0-.51.51c.9.9 2.34.96 2.53.96s1.63-.06 2.53-.96a.36.36 0 0 0-.51-.51z" />
+    </svg>
+  );
+}
+
+function MediumIcon({ size = 17 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zm7.42 0c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42zm2.94 0c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75c.66 0 1.19 2.58 1.19 5.75z" />
+    </svg>
+  );
+}
+
+function SubstackIcon({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z" />
+    </svg>
+  );
+}
+
 const SOCIAL = [
-  [Linkedin, "LinkedIn", "https://www.linkedin.com/company/inforag-technology/posts/"],
   [Instagram, "Instagram", "https://www.instagram.com/info_rag/"],
   [Facebook, "Facebook", "https://www.facebook.com/inforagtechnology"],
+  [XIcon, "X (Twitter)", "https://x.com/Inforag01"],
+  [Linkedin, "LinkedIn", "https://www.linkedin.com/company/inforag-technology/posts/?feedView=all"],
+  [PinterestIcon, "Pinterest", "https://in.pinterest.com/inforag/"],
+  [QuoraIcon, "Quora", "https://www.quora.com/profile/Inforag-Technology"],
+  [RedditIcon, "Reddit", "https://www.reddit.com/user/Inforag_technology/"],
+  [MediumIcon, "Medium", "https://medium.com/@inforag_technology"],
+  [SubstackIcon, "Substack", "https://substack.com/@inforagtechnology"],
 ];
 
 export default function Footer() {
@@ -75,7 +129,7 @@ export default function Footer() {
         <Link to="/" aria-label={`${COMPANY.name}, back to home`} className="self-start">
           <img src="/logo.png" alt={COMPANY.name} className="h-12 w-auto object-contain" />
         </Link>
-        <ul className="flex gap-3">
+        <ul className="flex flex-wrap items-center gap-2.5 sm:gap-3" aria-label="Social media links">
           {SOCIAL.map(([Icon, l, h]) => (
             <li key={l}>
               <a
@@ -83,7 +137,8 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={l}
-                className="grid h-10 w-10 place-items-center rounded-full border border-neutral-300 transition-colors hover:border-accent hover:bg-accent hover:text-ink"
+                title={l}
+                className="grid h-10 w-10 place-items-center rounded-full border border-neutral-300 text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-accent hover:text-ink"
               >
                 <Icon size={17} />
               </a>
@@ -91,7 +146,7 @@ export default function Footer() {
           ))}
         </ul>
 
-        <nav className="flex gap-6 sm:gap-8 text-xs sm:text-sm font-medium text-neutral-600">
+        <nav className="flex flex-wrap gap-6 sm:gap-8 text-xs sm:text-sm font-medium text-neutral-600">
           <Link to="/company" className="hover:text-accent transition-colors">About Us</Link>
           <Link to="/services" className="hover:text-accent transition-colors">Services</Link>
           <Link to="/careers" className="hover:text-accent transition-colors">Careers</Link>

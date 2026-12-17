@@ -199,7 +199,7 @@ export default function ServicesScroll() {
   };
 
   return (
-    <section id="services" aria-label="Services" className="bg-mist">
+    <section id="services" aria-label="Services" className="overflow-x-clip bg-mist">
       {/* Desktop: pinned, scroll-driven */}
       <div ref={ref} className="relative hidden md:block" style={{ height: `${n * 85}vh` }}>
         <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col justify-center px-8">

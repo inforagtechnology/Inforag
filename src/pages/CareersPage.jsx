@@ -73,6 +73,18 @@ export default function CareersPage() {
     const formElement = event.currentTarget;
     setError("");
 
+    if (!application.name.trim()) {
+      setError("Please enter your full name.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(application.email.trim())) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (!application.phone.trim() || !application.city.trim() || !application.department.trim() || !application.experience.trim() || !application.role.trim() || !application.address.trim()) {
+      setError("Please fill in all required fields marked with *.");
+      return;
+    }
     if (!isSupabaseConfigured || !supabase) {
       setError("Career applications are not configured yet. Please email your resume to the address shown on our Contact page.");
       return;

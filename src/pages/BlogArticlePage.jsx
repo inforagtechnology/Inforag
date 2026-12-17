@@ -263,7 +263,11 @@ export default function BlogArticlePage() {
                 <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
                   {[
                     { icon: BookOpen, label: "Read Time", value: stats.readTime },
-                    { icon: FileText, label: "Word Count", value: `${stats.words} words` },
+                    {
+                      icon: FileText,
+                      label: "Format",
+                      value: stats.words >= 800 ? "Deep-Dive Guide" : "Practical Guide",
+                    },
                     {
                       icon: Layers,
                       label: "Sections",

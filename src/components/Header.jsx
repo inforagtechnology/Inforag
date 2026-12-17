@@ -41,7 +41,7 @@ export default function Header() {
         className={`fixed inset-x-0 top-0 z-50 border-b text-white backdrop-blur-md transition-colors duration-300 ${
           scrolled
             ? "border-white/15 bg-ink/95 shadow-lg shadow-black/25"
-            : "border-white/10 bg-ink/75"
+            : pathname.startsWith("/blog") ? "border-white/15 bg-ink shadow-sm shadow-black/15" : "border-white/10 bg-ink/75"
         }`}
       >
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5 sm:h-[72px] sm:px-8">

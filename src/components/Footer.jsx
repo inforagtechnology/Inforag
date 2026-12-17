@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Facebook, Instagram, Linkedin } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Send } from "lucide-react";
 import { COMPANY } from "../data.js";
 
 function XIcon({ size = 16 }) {

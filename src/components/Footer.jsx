@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUp, ArrowUpRight, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Send } from "lucide-react";
-import { COMPANY, SERVICES, SERVICE_ROUTES } from "../data.js";
+import { COMPANY } from "../data.js";
 
 function XIcon({ size = 15 }) {
   return (
@@ -144,73 +144,75 @@ export default function Footer() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const indoreOffice = COMPANY.offices[0];
+
   return (
-    <footer className="relative overflow-hidden border-t border-neutral-200 bg-paper pt-12 sm:pt-16">
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+    <footer className="relative overflow-hidden border-t border-neutral-200 bg-paper pt-8 sm:pt-14">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         {/* Swiss Bento Architectural Card */}
-        <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-[0_20px_60px_rgba(10,10,10,0.04)]">
+        <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_20px_60px_rgba(10,10,10,0.04)] sm:rounded-3xl">
           {/* Top Split: Expressive Statement + Quick Contact Actions */}
           <div className="grid divide-y divide-neutral-200 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-            <div className="flex flex-col justify-between gap-6 p-6 sm:p-9 lg:col-span-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-col justify-between gap-4 p-4 sm:gap-6 sm:p-8 lg:col-span-6">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <Link to="/" aria-label={`${COMPANY.name}, back to home`} className="inline-block">
-                  <img src="/logo.png" alt={COMPANY.name} className="h-10 w-auto object-contain sm:h-11" />
+                  <img src="/logo.png" alt={COMPANY.name} className="h-9 w-auto object-contain sm:h-11" />
                 </Link>
-                <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-mist/70 px-3 py-1 text-[11px] font-semibold text-neutral-600">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-mist/70 px-2.5 py-1 text-[10px] font-semibold text-neutral-600 sm:px-3 sm:text-[11px]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 sm:h-2 sm:w-2" aria-hidden="true" />
                   Open for new projects
                 </span>
               </div>
 
               <div>
-                <h2 className="text-2xl font-medium leading-tight tracking-tight text-ink sm:text-3xl">
+                <h2 className="text-xl font-medium leading-tight tracking-tight text-ink sm:text-3xl">
                   Have an idea worth{" "}
                   <span className="text-accentDark">building?</span>
                 </h2>
-                <p className="mt-2.5 max-w-md text-sm leading-relaxed text-neutral-600">
+                <p className="mt-1.5 max-w-md text-xs leading-relaxed text-neutral-600 sm:mt-2.5 sm:text-sm">
                   Partner with one accountable team for AI automation, digital marketing, and high-converting web products.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <Link
                   to="/contact"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-all hover:bg-accent hover:text-ink"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-white transition-all hover:bg-accent hover:text-ink sm:min-h-[44px] sm:px-5 sm:py-2.5 sm:text-xs"
                 >
                   Start a project
-                  <ArrowUpRight size={15} strokeWidth={2.5} aria-hidden="true" />
+                  <ArrowUpRight size={14} strokeWidth={2.5} aria-hidden="true" />
                 </Link>
                 <a
                   href={`mailto:${COMPANY.email}`}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-neutral-200 bg-paper px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accentDark"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-neutral-200 bg-paper px-3 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:border-accent hover:text-accentDark sm:min-h-[44px] sm:px-4 sm:py-2.5 sm:text-xs"
                 >
-                  <Mail size={14} className="text-accentDark" aria-hidden="true" />
+                  <Mail size={13} className="text-accentDark" aria-hidden="true" />
                   {COMPANY.email}
                 </a>
                 <a
                   href={COMPANY.phoneHref}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-neutral-200 bg-paper px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accentDark"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-neutral-200 bg-paper px-3 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:border-accent hover:text-accentDark sm:min-h-[44px] sm:px-4 sm:py-2.5 sm:text-xs"
                 >
-                  <Phone size={14} className="text-accentDark" aria-hidden="true" />
+                  <Phone size={13} className="text-accentDark" aria-hidden="true" />
                   {COMPANY.phone}
                 </a>
               </div>
             </div>
 
             {/* Right Split: Interactive Social Directory Pills */}
-            <div className="flex flex-col justify-between bg-mist/40 p-6 sm:p-9 lg:col-span-6">
+            <div className="flex flex-col justify-between bg-mist/40 p-4 sm:p-8 lg:col-span-6">
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-400">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400 sm:text-[11px]">
                     Connect across platforms
                   </p>
-                  <span className="text-[11px] font-medium text-neutral-400">
+                  <span className="text-[10px] font-medium text-neutral-400 sm:text-[11px]">
                     Inforag Social
                   </span>
                 </div>
 
                 <ul
-                  className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3"
+                  className="mt-3 grid grid-cols-2 gap-2 sm:mt-4 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-2 xl:grid-cols-3"
                   aria-label="Social media links"
                 >
                   {SOCIAL.map(([Icon, label, href]) => (
@@ -220,16 +222,16 @@ export default function Footer() {
                         target="_blank"
                         rel="noreferrer"
                         aria-label={label}
-                        className="group flex items-center justify-between gap-2 rounded-2xl border border-neutral-200/90 bg-white px-3.5 py-2.5 text-xs font-semibold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-accent/10 hover:text-accentDark"
+                        className="group flex items-center justify-between gap-1.5 rounded-xl border border-neutral-200/90 bg-white px-2.5 py-2 text-[11px] font-semibold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-accent/10 hover:text-accentDark sm:rounded-2xl sm:px-3.5 sm:py-2.5 sm:text-xs"
                       >
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-mist text-ink transition-colors group-hover:bg-accent group-hover:text-ink">
-                            <Icon size={14} />
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-mist text-ink transition-colors group-hover:bg-accent group-hover:text-ink sm:h-7 sm:w-7">
+                            <Icon size={13} />
                           </span>
                           <span className="truncate">{label}</span>
                         </span>
                         <ArrowUpRight
-                          size={13}
+                          size={12}
                           className="shrink-0 text-neutral-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accentDark"
                           aria-hidden="true"
                         />
@@ -241,48 +243,24 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Bottom Hairline Cells: Explore · Capabilities · Studios */}
+          {/* Bottom Hairline Cells: Explore · Indore Studio */}
           <div className="grid divide-y divide-neutral-200 border-t border-neutral-200 md:grid-cols-12 md:divide-x md:divide-y-0">
             {/* Explore */}
-            <div className="p-6 sm:p-8 md:col-span-3">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-400">
+            <div className="p-4 sm:p-7 md:col-span-7">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400 sm:text-[11px]">
                 Explore
               </p>
-              <ul className="mt-4 space-y-2">
+              <ul className="mt-3 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:gap-2.5">
                 {COMPANY_LINKS.map(([label, to]) => (
                   <li key={to}>
                     <Link
                       to={to}
-                      className="group flex items-center justify-between rounded-xl px-2 py-1.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-mist/70 hover:text-ink"
+                      className="group inline-flex w-full items-center justify-between gap-2 rounded-xl border border-neutral-200/70 bg-mist/40 px-3 py-2 text-xs font-medium text-neutral-700 transition-colors hover:border-accent/50 hover:bg-mist hover:text-ink sm:w-auto sm:px-4 sm:text-sm"
                     >
                       <span>{label}</span>
                       <ArrowUpRight
-                        size={14}
-                        className="text-neutral-300 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accentDark"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Capabilities */}
-            <div className="p-6 sm:p-8 md:col-span-5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-400">
-                Capabilities
-              </p>
-              <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {SERVICES.map((service) => (
-                  <li key={service.title}>
-                    <Link
-                      to={SERVICE_ROUTES[service.title] || "/services"}
-                      className="group flex items-center justify-between rounded-xl border border-transparent px-2.5 py-2 text-sm font-medium text-neutral-700 transition-all hover:border-neutral-200 hover:bg-mist/60 hover:text-ink"
-                    >
-                      <span className="truncate">{service.title}</span>
-                      <ArrowUpRight
                         size={13}
-                        className="shrink-0 text-neutral-300 transition-colors group-hover:text-accentDark"
+                        className="text-neutral-400 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accentDark"
                         aria-hidden="true"
                       />
                     </Link>
@@ -291,39 +269,37 @@ export default function Footer() {
               </ul>
             </div>
 
-            {/* Studios */}
-            <div className="p-6 sm:p-8 md:col-span-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-400">
-                Studios
-              </p>
-              <div className="mt-4 space-y-4">
-                {COMPANY.offices.map((office) => (
-                  <div key={office.city} className="rounded-2xl border border-neutral-200/80 bg-mist/40 p-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
-                        <MapPin size={13} className="text-accentDark" aria-hidden="true" />
-                        {office.city}
-                      </span>
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
-                        {office.hours}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-neutral-500">
-                      {office.address}
-                    </p>
+            {/* Studio (Indore only) */}
+            {indoreOffice && (
+              <div className="p-4 sm:p-7 md:col-span-5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400 sm:text-[11px]">
+                  Studio
+                </p>
+                <div className="mt-3 rounded-xl border border-neutral-200/80 bg-mist/40 p-3 sm:rounded-2xl sm:p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
+                      <MapPin size={13} className="text-accentDark" aria-hidden="true" />
+                      {indoreOffice.city}
+                    </span>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
+                      {indoreOffice.hours}
+                    </span>
                   </div>
-                ))}
+                  <p className="mt-1.5 text-xs leading-relaxed text-neutral-500">
+                    {indoreOffice.address}
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
         {/* Legal & Back-to-top Strip */}
-        <div className="mt-8 flex flex-col gap-4 text-xs text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-5 flex flex-col gap-3 text-[11px] text-neutral-500 sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:text-xs">
           <p>
             © {new Date().getFullYear()} {COMPANY.name}. All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <Link to="/contact" className="transition-colors hover:text-ink">
               Terms &amp; Conditions
             </Link>
@@ -334,9 +310,9 @@ export default function Footer() {
             <button
               type="button"
               onClick={scrollToTop}
-              className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-ink transition-colors hover:border-accent hover:bg-accent"
+              className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-ink transition-colors hover:border-accent hover:bg-accent sm:px-3 sm:py-1.5 sm:text-[11px]"
             >
-              Top <ArrowUp size={12} aria-hidden="true" />
+              Top <ArrowUp size={11} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -348,11 +324,11 @@ export default function Footer() {
         onMouseEnter={handleMouseEnter}
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setHovered(false)}
-        className="relative mt-4 w-full overflow-hidden pb-10 pt-4 sm:pb-16 md:cursor-none"
+        className="relative mt-4 w-full overflow-hidden pb-6 pt-2 sm:pb-10 sm:pt-4 md:cursor-none"
       >
         <div
           aria-hidden="true"
-          className="relative w-full select-none text-center text-[27.5vw] font-extrabold leading-[0.8] tracking-[-0.04em]"
+          className="relative w-full select-none text-center text-[16vw] font-extrabold leading-[0.85] tracking-[-0.04em] sm:text-[12vw] lg:text-[10.5vw]"
         >
           <span className="block text-[#f3f4f6]">inforag</span>
           <span

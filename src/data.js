@@ -127,4 +127,4 @@ export const FAQS = [
   { q: "Where are you based?", a: "Our head office is in Vijay Nagar, Indore, India, with a branch office in Glasgow, Scotland. We work with clients across time zones." },
 ];
 
-export const BUDGETS = ["Under $5k", "$5k – $15k", "$15k – $40k", "$40k+"];
+export const BUDGETS = ["Under ₹5k", "₹5k – ₹15k", "₹15k – ₹40k", "₹40k+"];

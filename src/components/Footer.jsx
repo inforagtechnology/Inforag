@@ -88,18 +88,27 @@ export default function Footer() {
   const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
-    if (!hovered) return;
     let rafId = 0;
-    const ease = 0.09;
+    const ease = 0.08;
+    const start = performance.now();
 
-    const tick = () => {
+    const tick = (now) => {
+      const rect = areaRef.current?.getBoundingClientRect();
+      if (rect && !hovered) {
+        const t = (now - start) / 1000;
+        targetRef.current = {
+          x: rect.width * (0.5 + 0.32 * Math.sin(t * 0.75)),
+          y: rect.height * (0.42 + 0.14 * Math.cos(t * 1.15)),
+        };
+      }
+
       const cur = currentRef.current;
       const tgt = targetRef.current;
       cur.x += (tgt.x - cur.x) * ease;
       cur.y += (tgt.y - cur.y) * ease;
 
       if (circleRef.current) {
-        circleRef.current.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0) translate(-50%, -15%)`;
+        circleRef.current.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0) translate(-50%, -25%)`;
       }
       if (areaRef.current) {
         areaRef.current.style.setProperty("--x", `${cur.x}px`);
@@ -147,7 +156,64 @@ export default function Footer() {
   const indoreOffice = COMPANY.offices[0];
 
   return (
-    <footer className="relative overflow-hidden border-t border-neutral-200 bg-paper pt-6 sm:pt-10">
+    <footer className="relative overflow-hidden border-t border-neutral-200 bg-paper pb-8 pt-2 sm:pb-10 sm:pt-4">
+      {/* Top Interactive Watermark (Auto-moves, follows cursor on hover) */}
+      <div
+        ref={areaRef}
+        onMouseEnter={handleMouseEnter}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => setHovered(false)}
+        className="relative mb-6 w-full overflow-hidden pb-12 pt-4 sm:mb-8 sm:pb-16 sm:pt-6 md:cursor-none"
+      >
+        <div
+          aria-hidden="true"
+          className="relative w-full select-none text-center text-[27.5vw] font-extrabold leading-[0.8] tracking-[-0.04em]"
+        >
+          <span className="block text-[#f3f4f6]">inforag</span>
+          <span
+            className="pointer-events-none absolute inset-0 block bg-clip-text text-transparent transition-opacity duration-300 opacity-100"
+            style={{
+              backgroundImage:
+                "radial-gradient(280px circle at var(--x, 50%) var(--y, 50%), #DA7844 0%, #B2531F 45%, transparent 78%)",
+            }}
+          >
+            inforag
+          </span>
+        </div>
+
+        <Link
+          ref={circleRef}
+          to="/contact"
+          aria-label="Connect with us"
+          className="group absolute left-0 top-0 z-10 grid h-28 w-28 place-items-center rounded-full transition-opacity duration-300 will-change-transform sm:h-36 sm:w-36 md:cursor-none"
+        >
+          <svg
+            viewBox="0 0 140 140"
+            className="h-full w-full animate-spinSlow will-change-transform"
+            aria-hidden="true"
+          >
+            <defs>
+              <path
+                id="footer-connect-circle"
+                d="M 70, 70 m -52, 0 a 52,52 0 1,1 104,0 a 52,52 0 1,1 -104,0"
+              />
+            </defs>
+            <text className="fill-ink text-[10.8px] font-bold uppercase tracking-[0.22em]">
+              <textPath href="#footer-connect-circle" startOffset="0%">
+                CONNECT WITH US • CONNECT WITH US •
+              </textPath>
+            </text>
+          </svg>
+          <span className="absolute grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#FF8C42] via-[#DA7844] to-[#9A3F14] text-white shadow-[0_12px_32px_rgba(218,120,68,0.45)] ring-4 ring-accent/20 transition-transform duration-300 group-hover:scale-105 group-active:scale-95 sm:h-20 sm:w-20">
+            <Send
+              size={22}
+              strokeWidth={2}
+              className="-translate-x-0.5 translate-y-0.5 transition-transform duration-300 group-hover:translate-x-0 group-hover:translate-y-0"
+            />
+          </span>
+        </Link>
+      </div>
+
       <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         {/* Unified Dark Studio Card (Mobile & Desktop) */}
         <div className="overflow-hidden rounded-3xl border border-white/10 bg-ink text-white shadow-[0_24px_60px_rgba(10,10,10,0.18)]">
@@ -336,67 +402,6 @@ export default function Footer() {
             </button>
           </div>
         </div>
-      </div>
-
-      {/* Subtle Interactive Watermark */}
-      <div
-        ref={areaRef}
-        onMouseEnter={handleMouseEnter}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={() => setHovered(false)}
-        className="relative mt-2 w-full overflow-hidden pb-4 pt-1 sm:pb-6 sm:pt-2 md:cursor-none"
-      >
-        <div
-          aria-hidden="true"
-          className="relative w-full select-none text-center text-[14vw] font-extrabold leading-[0.85] tracking-[-0.04em] sm:text-[10vw] lg:text-[8.5vw]"
-        >
-          <span className="block text-[#f3f4f6]">inforag</span>
-          <span
-            className={`pointer-events-none absolute inset-0 hidden bg-clip-text text-transparent transition-opacity duration-300 md:block ${
-              hovered ? "opacity-100" : "opacity-0"
-            }`}
-            style={{
-              backgroundImage:
-                "radial-gradient(220px circle at var(--x, 50%) var(--y, 50%), #DA7844 0%, #B2531F 45%, transparent 78%)",
-            }}
-          >
-            inforag
-          </span>
-        </div>
-
-        <Link
-          ref={circleRef}
-          to="/contact"
-          aria-label="Connect with us"
-          className={`group absolute left-0 top-0 z-10 hidden h-20 w-20 cursor-none place-items-center rounded-full transition-opacity duration-300 will-change-transform md:grid sm:h-24 sm:w-24 ${
-            hovered ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
-          }`}
-        >
-          <svg
-            viewBox="0 0 140 140"
-            className="h-full w-full animate-spinSlow will-change-transform"
-            aria-hidden="true"
-          >
-            <defs>
-              <path
-                id="footer-connect-circle"
-                d="M 70, 70 m -52, 0 a 52,52 0 1,1 104,0 a 52,52 0 1,1 -104,0"
-              />
-            </defs>
-            <text className="fill-ink text-[10.8px] font-bold uppercase tracking-[0.22em]">
-              <textPath href="#footer-connect-circle" startOffset="0%">
-                CONNECT WITH US • CONNECT WITH US •
-              </textPath>
-            </text>
-          </svg>
-          <span className="absolute grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-[#FF8C42] via-[#DA7844] to-[#9A3F14] text-white shadow-[0_8px_24px_rgba(218,120,68,0.45)] ring-2 ring-accent/20 transition-transform duration-300 group-hover:scale-105 group-active:scale-95 sm:h-12 sm:w-12">
-            <Send
-              size={16}
-              strokeWidth={2}
-              className="-translate-x-0.5 translate-y-0.5 transition-transform duration-300 group-hover:translate-x-0 group-hover:translate-y-0"
-            />
-          </span>
-        </Link>
       </div>
     </footer>
   );

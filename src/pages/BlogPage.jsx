@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, BookOpen, CalendarDays, Clock, Search, Sparkles } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock, Search, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { getPublishedPosts } from "../lib/blogs.js";
 import BlogContent, { htmlToText } from "../components/BlogContent.jsx";
@@ -96,13 +96,6 @@ export default function BlogPage() {
                   className="w-full rounded-full border border-neutral-300 bg-mist/60 py-2.5 pl-10 pr-4 text-sm text-ink placeholder-neutral-400 transition-colors focus:border-accent focus:bg-white focus:outline-none"
                 />
               </div>
-
-              {!loading && !error && (
-                <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-mist/70 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-neutral-600">
-                  <BookOpen size={13} className="text-accentDark" aria-hidden="true" />
-                  {filtered.length} {filtered.length === 1 ? "Article" : "Articles"}
-                </span>
-              )}
             </div>
           </div>
         </div>
@@ -179,13 +172,10 @@ export default function BlogPage() {
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/65 via-transparent to-transparent"
                       />
-                      <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2">
+                      <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-start gap-2">
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-ink/80 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
                           <Clock size={12} className="text-accent" aria-hidden="true" />
                           {estimateReadTime(post)}
-                        </span>
-                        <span className="rounded-full border border-white/15 bg-ink/70 px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-white/80 backdrop-blur-md">
-                          {String(i + 1).padStart(2, "0")}
                         </span>
                       </div>
                     </div>

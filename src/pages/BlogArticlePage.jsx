@@ -19,6 +19,7 @@ import {
 import { Link, useParams } from "react-router-dom";
 import { COMPANY, SERVICES, SERVICE_ROUTES } from "../data.js";
 import { getPublishedPost, getPublishedPosts } from "../lib/blogs.js";
+import { getArticlePath, getCategoryPath, getPostCategory } from "../lib/blogCategories.js";
 import BlogContent, { extractHeadings, htmlToText } from "../components/BlogContent.jsx";
 import { PageTransition } from "../components/PageShell.jsx";
 
@@ -69,6 +70,7 @@ export default function BlogArticlePage() {
 
   const headings = useMemo(() => (post ? extractHeadings(post.content) : []), [post]);
   const stats = useMemo(() => (post ? getArticleStats(post) : { words: 0, readTime: "1 min read" }), [post]);
+  const postCategory = useMemo(() => (post ? getPostCategory(post) : null), [post]);
 
   useEffect(() => {
     if (!headings.length) return undefined;
@@ -184,15 +186,25 @@ export default function BlogArticlePage() {
                 </button>
               </div>
 
-              <motion.p
+              <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, ease: EASE }}
-                className="mt-7 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-accentDark"
+                className="mt-7 flex flex-wrap items-center gap-3"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                Inforag Editorial Guide
-              </motion.p>
+                {postCategory && (
+                  <Link
+                    to={getCategoryPath(postCategory.slug)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-accentDark transition-colors hover:bg-accent hover:text-ink"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-accentDark" aria-hidden="true" />
+                    {postCategory.label}
+                  </Link>
+                )}
+                <span className="text-xs font-bold uppercase tracking-[0.2em] text-neutral-500">
+                  Inforag Editorial Guide
+                </span>
+              </motion.div>
 
               <motion.h1
                 initial={{ opacity: 0, y: 18 }}
@@ -419,10 +431,12 @@ export default function BlogArticlePage() {
                 </div>
 
                 <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                  {related.map((item) => (
+                  {related.map((item) => {
+                    const itemCategory = getPostCategory(item);
+                    return (
                     <Link
                       key={item.id}
-                      to={`/blog/${item.slug}`}
+                      to={getArticlePath(item)}
                       className="group flex flex-col overflow-hidden rounded-3xl border border-neutral-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                     >
                       <div className="aspect-[16/10] overflow-hidden bg-ink">
@@ -435,10 +449,15 @@ export default function BlogArticlePage() {
                       </div>
                       <div className="flex flex-1 flex-col justify-between p-5">
                         <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-accentDark">
-                            {new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(item.created_at))}
-                          </p>
-                          <h3 className="mt-2 line-clamp-2 text-lg font-medium leading-snug text-ink transition-colors group-hover:text-accentDark">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accentDark">
+                              {itemCategory.label}
+                            </span>
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                              {new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(item.created_at))}
+                            </p>
+                          </div>
+                          <h3 className="mt-2.5 line-clamp-2 text-lg font-medium leading-snug text-ink transition-colors group-hover:text-accentDark">
                             {htmlToText(item.title)}
                           </h3>
                         </div>
@@ -447,7 +466,8 @@ export default function BlogArticlePage() {
                         </span>
                       </div>
                     </Link>
-                  ))}
+                    );
+                  })}
                 </div>
               </section>
             )}

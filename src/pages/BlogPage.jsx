@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, CalendarDays, Clock, Search, Sparkles } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { getPublishedPosts } from "../lib/blogs.js";
+import {
+  BLOG_CATEGORIES,
+  getArticlePath,
+  getCategoryBySlug,
+  getCategoryPath,
+  getPostCategory,
+} from "../lib/blogCategories.js";
 import BlogContent, { htmlToText } from "../components/BlogContent.jsx";
 import { PageTransition } from "../components/PageShell.jsx";
 
@@ -19,6 +26,8 @@ function estimateReadTime(post) {
 }
 
 export default function BlogPage() {
+  const { category: categoryParam } = useParams();
+  const activeCategory = getCategoryBySlug(categoryParam || "all");
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -44,12 +53,15 @@ export default function BlogPage() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return posts;
     return posts.filter((p) => {
-      const hay = `${htmlToText(p.title)} ${htmlToText(p.excerpt)}`.toLowerCase();
+      if (activeCategory.slug !== "all" && getPostCategory(p).slug !== activeCategory.slug) {
+        return false;
+      }
+      if (!q) return true;
+      const hay = `${htmlToText(p.title)} ${htmlToText(p.excerpt)} ${getPostCategory(p).label}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [posts, query]);
+  }, [posts, query, activeCategory.slug]);
 
   return (
     <PageTransition>
@@ -101,9 +113,31 @@ export default function BlogPage() {
         </div>
       </section>
 
-      {/* 3-column articles grid */}
-      <section className="min-h-[60vh] bg-mist py-12 sm:py-16">
+      {/* Category filter bar & 3-column articles grid */}
+      <section className="min-h-[60vh] bg-mist py-10 sm:py-14">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+          <nav
+            aria-label="Blog categories"
+            className="mb-10 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
+          >
+            {BLOG_CATEGORIES.map((cat) => {
+              const isActive = activeCategory.slug === cat.slug;
+              return (
+                <Link
+                  key={cat.slug}
+                  to={getCategoryPath(cat.slug)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-200 sm:px-5 sm:py-2.5 sm:text-sm ${
+                    isActive
+                      ? "border-accent bg-accent text-ink shadow-sm shadow-accent/25"
+                      : "border-neutral-200 bg-white text-neutral-700 hover:border-accent/50 hover:text-ink"
+                  }`}
+                >
+                  {cat.label}
+                </Link>
+              );
+            })}
+          </nav>
           {loading && (
             <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading articles">
               {[0, 1, 2].map((n) => (
@@ -138,20 +172,38 @@ export default function BlogPage() {
 
           {!loading && !error && posts.length > 0 && filtered.length === 0 && (
             <div className="rounded-3xl border border-neutral-200 bg-white p-12 text-center">
-              <p className="text-lg font-medium text-ink">No articles match “{query}”.</p>
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                className="mt-5 rounded-full border border-neutral-300 px-5 py-2 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
-              >
-                Clear search
-              </button>
+              <p className="text-lg font-medium text-ink">
+                {query
+                  ? `No articles match “${query}”${activeCategory.slug !== "all" ? ` in ${activeCategory.label}` : ""}.`
+                  : `No articles published in ${activeCategory.label} yet.`}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    className="rounded-full border border-neutral-300 px-5 py-2 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                  >
+                    Clear search
+                  </button>
+                )}
+                {activeCategory.slug !== "all" && (
+                  <Link
+                    to="/blog"
+                    className="rounded-full bg-accent px-5 py-2 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-accentDark hover:text-white"
+                  >
+                    View all articles
+                  </Link>
+                )}
+              </div>
             </div>
           )}
 
           {!loading && !error && filtered.length > 0 && (
             <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((post, i) => (
+              {filtered.map((post, i) => {
+                const postCategory = getPostCategory(post);
+                return (
                 <motion.article
                   key={post.id}
                   initial={{ opacity: 0, y: 24, scale: 0.98 }}
@@ -160,7 +212,7 @@ export default function BlogPage() {
                   transition={{ duration: 0.48, delay: (i % 3) * 0.07, ease: EASE }}
                   className="group relative flex flex-col overflow-hidden rounded-3xl border border-neutral-200/90 bg-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-neutral-300 hover:shadow-[0_24px_55px_rgba(10,10,10,0.08)]"
                 >
-                  <Link to={`/blog/${post.slug}`} className="flex h-full flex-col">
+                  <Link to={getArticlePath(post)} className="flex h-full flex-col">
                     <div className="relative aspect-[16/10] overflow-hidden bg-ink">
                       <img
                         src={post.image_url}
@@ -182,10 +234,15 @@ export default function BlogPage() {
 
                     <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
                       <div>
-                        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accentDark">
-                          <CalendarDays size={13} aria-hidden="true" />
-                          {formatDate(post.created_at)}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="rounded-full bg-accent/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-accentDark">
+                            {postCategory.label}
+                          </span>
+                          <span className="flex items-center gap-1.5 text-xs font-medium text-neutral-500">
+                            <CalendarDays size={13} aria-hidden="true" />
+                            {formatDate(post.created_at)}
+                          </span>
+                        </div>
                         <h2 className="mt-3 line-clamp-2 text-xl font-medium leading-snug tracking-tight text-ink transition-colors duration-300 group-hover:text-accentDark sm:text-2xl">
                           {htmlToText(post.title)}
                         </h2>
@@ -215,7 +272,8 @@ export default function BlogPage() {
                     className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-accent transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
                   />
                 </motion.article>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

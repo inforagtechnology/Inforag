@@ -1,0 +1,61 @@
+# robots.txt for https://www.inforag.com
+
+# Anthropic (Claude)
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+
+# OpenAI (ChatGPT)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+
+# Perplexity
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+
+# Google (Search, AI Overviews, Gemini)
+User-agent: Googlebot
+User-agent: Googlebot-Image
+User-agent: Google-Extended
+User-agent: GoogleOther
+
+# Microsoft (Bing, Copilot)
+User-agent: Bingbot
+
+# Apple
+User-agent: Applebot
+User-agent: Applebot-Extended
+
+# Meta
+User-agent: meta-externalagent
+User-agent: meta-externalfetcher
+User-agent: FacebookBot
+
+# Amazon
+User-agent: Amazonbot
+# DuckDuckGo, Mistral, Cohere, You.com
+User-agent: DuckAssistBot
+User-agent: MistralAI-User
+User-agent: cohere-ai
+User-agent: YouBot
+
+# Common Crawl, ByteDance, Diffbot
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Diffbot
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /draft/
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+Disallow: /cdn-cgi/
+
+# All other bots
+User-agent: *
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /draft/
+Disallow: /cdn-cgi/
+
+Sitemap: https://www.inforag.com/sitemap.xml

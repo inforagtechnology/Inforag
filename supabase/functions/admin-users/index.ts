@@ -103,15 +103,40 @@ Deno.serve(async (req) => {
       return reply(400, { error: error?.message || "Failed to create user." });
     }
 
-    await adminClient.from("admin_profiles").upsert({
-      user_id: targetUserId,
-      email,
-      full_name: fullName,
-      role,
-      updated_at: new Date().toISOString(),
+    const { error: profileErr } = await adminClient.from("admin_profiles").upsert(
+      {
+        user_id: targetUserId,
+        email,
+        full_name: fullName,
+        role,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id" }
+    );
+    if (profileErr) {
+      return reply(500, { error: `Auth user ready, but saving to admin_profiles failed: ${profileErr.message}` });
+    }
+
+    const { error: legacyErr } = await adminClient.from("blog_admins").upsert(
+      { user_id: targetUserId },
+      { onConflict: "user_id" }
+    );
+    if (legacyErr) {
+      console.error("blog_admins upsert warning:", legacyErr.message);
+    }
+
+    const { data: usersList, error: fetchErr } = await adminClient
+      .from("admin_profiles")
+      .select("user_id, email, full_name, role, created_at, updated_at")
+      .order("created_at", { ascending: true });
+    if (fetchErr) {
+      return reply(500, { error: `Saved user, but failed to reload team list: ${fetchErr.message}` });
+    }
+
+    return reply(201, {
+      user: { user_id: targetUserId, email, full_name: fullName, role },
+      users: usersList || [],
     });
-    await adminClient.from("blog_admins").upsert({ user_id: targetUserId });
-    return reply(201, { user: { user_id: targetUserId, email, full_name: fullName, role } });
   }
 
   if (action === "update_role") {
@@ -123,7 +148,11 @@ Deno.serve(async (req) => {
       .update({ role, updated_at: new Date().toISOString() })
       .eq("user_id", userId);
     if (error) return reply(400, { error: error.message });
-    return reply(200, { ok: true });
+    const { data: usersList } = await adminClient
+      .from("admin_profiles")
+      .select("user_id, email, full_name, role, created_at, updated_at")
+      .order("created_at", { ascending: true });
+    return reply(200, { ok: true, users: usersList || [] });
   }
 
   if (action === "delete_user") {
@@ -134,7 +163,11 @@ Deno.serve(async (req) => {
     await adminClient.from("blog_admins").delete().eq("user_id", userId);
     const { error } = await adminClient.auth.admin.deleteUser(userId);
     if (error) return reply(400, { error: error.message });
-    return reply(200, { ok: true });
+    const { data: usersList } = await adminClient
+      .from("admin_profiles")
+      .select("user_id, email, full_name, role, created_at, updated_at")
+      .order("created_at", { ascending: true });
+    return reply(200, { ok: true, users: usersList || [] });
   }
 
   return reply(400, { error: "Unknown action." });

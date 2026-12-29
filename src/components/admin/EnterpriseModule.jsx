@@ -106,11 +106,16 @@ export default function EnterpriseModule({
     e.preventDefault();
     setBusy(true);
     setError("");
+    setNotice("");
     try {
-      await invokeAdminUsers("POST", { action: "create_user", ...newUser });
-      await loadUsers();
+      const res = await invokeAdminUsers("POST", { action: "create_user", ...newUser });
+      if (Array.isArray(res?.users)) {
+        setUsers(res.users);
+      } else {
+        await loadUsers();
+      }
       setNewUser({ email: "", password: "", fullName: "", role: "editor" });
-      setNotice("Team account created.");
+      setNotice("Team account created & saved.");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -393,8 +398,9 @@ export default function EnterpriseModule({
                           onChange={async (e) => {
                             setError("");
                             try {
-                              await invokeAdminUsers("POST", { action: "update_role", userId: u.user_id, role: e.target.value });
-                              await loadUsers();
+                              const res = await invokeAdminUsers("POST", { action: "update_role", userId: u.user_id, role: e.target.value });
+                              if (Array.isArray(res?.users)) setUsers(res.users);
+                              else await loadUsers();
                               setNotice(`Updated role for ${u.email}.`);
                             } catch (err) {
                               setError(err.message);
@@ -411,8 +417,9 @@ export default function EnterpriseModule({
                             if (!window.confirm(`Delete ${u.email}?`)) return;
                             setError("");
                             try {
-                              await invokeAdminUsers("POST", { action: "delete_user", userId: u.user_id });
-                              await loadUsers();
+                              const res = await invokeAdminUsers("POST", { action: "delete_user", userId: u.user_id });
+                              if (Array.isArray(res?.users)) setUsers(res.users);
+                              else await loadUsers();
                               setNotice(`Deleted ${u.email}.`);
                             } catch (err) {
                               setError(err.message);

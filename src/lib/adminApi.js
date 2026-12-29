@@ -70,6 +70,16 @@ export async function getAdminAccess(user) {
   return { allowed: false, role: null, profile: null };
 }
 
+export async function fetchAdminProfiles() {
+  const client = reqClient();
+  const { data, error } = await client
+    .from("admin_profiles")
+    .select("user_id, email, full_name, role, created_at, updated_at")
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+
 export async function invokeAdminUsers(method, body) {
   const client = reqClient();
   const { data: { session } } = await client.auth.getSession();

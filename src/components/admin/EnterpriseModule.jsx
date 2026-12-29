@@ -14,6 +14,7 @@ import {
 import {
   deleteMediaItem,
   exportFullBackup,
+  fetchAdminProfiles,
   invokeAdminUsers,
   saveSiteSettings,
   uploadMediaFile,
@@ -41,12 +42,26 @@ export default function EnterpriseModule({
     setForm(settings);
   }, [settings]);
 
-  useEffect(() => {
-    if (sub === "users") {
-      invokeAdminUsers("GET")
-        .then((res) => setUsers(res.users || []))
-        .catch(() => setUsers([]));
+  const loadUsers = async () => {
+    try {
+      const list = await fetchAdminProfiles();
+      setUsers(list);
+      return;
+    } catch {
+      // Fallback to Edge Function if direct RLS query fails
     }
+    try {
+      const res = await invokeAdminUsers("GET");
+      setUsers(res.users || []);
+    } catch (err) {
+      setError(err.message || "Unable to load team members.");
+      setUsers([]);
+    }
+  };
+
+  useEffect(() => {
+    if (sub === "users") loadUsers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sub]);
 
   const cardCls = darkMode ? "border-white/10 bg-[#141414] text-white" : "border-neutral-200 bg-white text-ink";
@@ -93,8 +108,7 @@ export default function EnterpriseModule({
     setError("");
     try {
       await invokeAdminUsers("POST", { action: "create_user", ...newUser });
-      const res = await invokeAdminUsers("GET");
-      setUsers(res.users || []);
+      await loadUsers();
       setNewUser({ email: "", password: "", fullName: "", role: "editor" });
       setNotice("Team account created.");
     } catch (err) {
@@ -348,27 +362,67 @@ export default function EnterpriseModule({
             )}
             <div className="space-y-2">
               {users.length === 0 ? (
-                <p className={`text-xs ${mutedCls}`}>Deploy the `admin-users` Edge Function to manage team accounts.</p>
+                <p className={`text-xs ${mutedCls}`}>
+                  No team profiles found in <code>admin_profiles</code> yet.
+                </p>
               ) : (
                 users.map((u) => (
-                  <div key={u.user_id} className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs ${softBg}`}>
-                    <div>
-                      <p className="font-semibold">{u.full_name || u.email}</p>
-                      <p className={`text-[10px] ${mutedCls}`}>{u.email} · {u.role}</p>
+                  <div key={u.user_id} className={`flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs ${softBg}`}>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="truncate font-semibold">{u.full_name || u.email}</p>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                            u.role === "super_admin"
+                              ? "bg-accent/20 text-accent"
+                              : "bg-sky-500/15 text-sky-500"
+                          }`}
+                        >
+                          {u.role === "super_admin" ? "Super Admin" : "Editor"}
+                        </span>
+                      </div>
+                      <p className={`truncate text-[10px] ${mutedCls}`}>
+                        {u.email}
+                        {u.created_at ? ` · Added ${new Date(u.created_at).toLocaleDateString()}` : ""}
+                      </p>
                     </div>
                     {userRole === "super_admin" && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          if (!window.confirm(`Delete ${u.email}?`)) return;
-                          await invokeAdminUsers("POST", { action: "delete_user", userId: u.user_id });
-                          const res = await invokeAdminUsers("GET");
-                          setUsers(res.users || []);
-                        }}
-                        className="text-xs font-semibold text-red-500"
-                      >
-                        Delete
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={u.role}
+                          onChange={async (e) => {
+                            setError("");
+                            try {
+                              await invokeAdminUsers("POST", { action: "update_role", userId: u.user_id, role: e.target.value });
+                              await loadUsers();
+                              setNotice(`Updated role for ${u.email}.`);
+                            } catch (err) {
+                              setError(err.message);
+                            }
+                          }}
+                          className={`rounded-lg border px-2 py-1 text-[10px] font-semibold focus:outline-none ${inputCls}`}
+                        >
+                          <option value="editor">Editor</option>
+                          <option value="super_admin">Super Admin</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!window.confirm(`Delete ${u.email}?`)) return;
+                            setError("");
+                            try {
+                              await invokeAdminUsers("POST", { action: "delete_user", userId: u.user_id });
+                              await loadUsers();
+                              setNotice(`Deleted ${u.email}.`);
+                            } catch (err) {
+                              setError(err.message);
+                            }
+                          }}
+                          className="text-[11px] font-semibold text-red-500 hover:underline"
+                        >
+                          Delete
+                        </button>
+                      </div>
                     )}
                   </div>
                 ))

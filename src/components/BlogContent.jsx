@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 const BLOCK_TAGS = new Set([
   "ADDRESS",
@@ -204,19 +205,61 @@ function renderDomNode(node, key, headingCounter) {
     case "a": {
       const safeHref = sanitizeHref(node.getAttribute("href"));
       if (!safeHref) return <span key={key}>{children}</span>;
-      const isExternal = /^https?:/i.test(safeHref);
+      const isInternal = safeHref.startsWith("/") && !safeHref.startsWith("//");
+      const linkCls =
+        "font-medium text-accentDark underline decoration-accent/60 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink";
+      if (isInternal) {
+        return (
+          <Link key={key} to={safeHref} className={linkCls}>
+            {children}
+          </Link>
+        );
+      }
       return (
         <a
           key={key}
           href={safeHref}
-          target={isExternal ? "_blank" : undefined}
-          rel={isExternal ? "noreferrer noopener" : undefined}
-          className="font-medium text-accentDark underline decoration-accent/60 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
+          target="_blank"
+          rel="noreferrer noopener"
+          className={linkCls}
         >
           {children}
         </a>
       );
     }
+    case "img": {
+      const rawSrc = (node.getAttribute("src") || "").trim();
+      const safeSrc = sanitizeHref(rawSrc);
+      if (!safeSrc) return null;
+      const alt = (node.getAttribute("alt") || "").trim();
+      return (
+        <img
+          key={key}
+          src={safeSrc}
+          alt={alt}
+          loading="lazy"
+          className="my-6 w-full rounded-2xl border border-neutral-200 bg-mist object-cover shadow-sm"
+        />
+      );
+    }
+    case "figure":
+      return (
+        <figure
+          key={key}
+          className="my-8 overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm [&_img]:my-0 [&_img]:rounded-none [&_img]:border-0 [&_img]:shadow-none"
+        >
+          {children}
+        </figure>
+      );
+    case "figcaption":
+      return (
+        <figcaption
+          key={key}
+          className="border-t border-neutral-100 bg-mist/60 px-4 py-2.5 text-center text-xs font-medium text-neutral-500"
+        >
+          {children}
+        </figcaption>
+      );
     case "ul":
       return (
         <ul

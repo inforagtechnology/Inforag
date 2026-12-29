@@ -1,32 +1,44 @@
 import { htmlToText } from "../components/BlogContent.jsx";
 
-export const GPT_BLOG_PROMPT = `Write a comprehensive, SEO-optimized blog article for Inforag Technology (AI Automation, Digital Marketing, Local SEO, SEO, Social Media, Web Design & Dev).
+export const GPT_BLOG_PROMPT = `Write a comprehensive, SEO-friendly blog article for Inforag Technology (AI Automation, Digital Marketing, Local SEO, SEO, Social Media, Web Design & Dev).
 
-IMPORTANT: Return ONLY ONE valid JSON code block. Do NOT add any explanation before or after the JSON. Do NOT wrap HTML inside extra markdown fences. Escape quotes inside JSON strings properly.
+IMPORTANT: Return ONLY ONE valid JSON code block. Do NOT add any text before or after the JSON. Escape quotes inside JSON strings properly.
+
+Internal pages you SHOULD naturally link inside "content" where relevant (using clean anchor text):
+- /services/ai-automation (AI Automation)
+- /services/digital-marketing (Digital Marketing)
+- /services/seo-content-marketing (SEO & Content Marketing)
+- /services/branding-creative (Branding & Creative)
+- /services/ecommerce-growth (E-Commerce Growth)
+- /services/websites-landing-pages (Websites & Landing Pages)
+- /works (Our Work / Case Studies)
+- /blog (Inforag Blog)
+- /contact (Contact / Free Strategy Call)
 
 {
   "title": "Clear, compelling headline (45-65 characters)",
   "slug": "lowercase-hyphen-slug",
   "category": "ai-automation",
-  "excerpt": "Concise 2-sentence executive summary of the article.",
-  "keywords": ["keyword 1", "keyword 2", "keyword 3", "keyword 4", "keyword 5"],
+  "excerpt": "Concise 2-sentence executive summary for Quick Summary & Key Takeaway box.",
+  "keywords": ["primary keyword", "secondary keyword 1", "secondary keyword 2", "long tail keyword", "related term"],
   "meta_title": "SEO title (50-60 characters)",
   "meta_description": "SEO description (140-158 characters)",
-  "cover_alt": "Descriptive alt text for cover image",
+  "cover_alt": "Descriptive alt text for cover image including primary keyword",
   "cta": {
     "heading": "Short closing call-to-action heading",
     "text": "One supporting sentence explaining the next step.",
     "buttonLabel": "Book a free call",
     "buttonLink": "/contact"
   },
-  "content": "<p>Engaging opening paragraph...</p><h2>Main Section Heading</h2><p>Detailed practical guidance with examples...</p><h3>Sub-section Heading</h3><ul><li>Actionable bullet point</li><li>Second actionable point</li></ul><table><thead><tr><th>Option</th><th>Best For</th><th>Impact</th></tr></thead><tbody><tr><td>Option A</td><td>Growing teams</td><td>High ROI</td></tr></tbody></table><h2>Conclusion</h2><p>Clear wrap-up and next step.</p>",
+  "content": "<p>Engaging opening paragraph with the primary keyword...</p><h2>Main Section Heading</h2><p>Detailed practical guidance with natural internal links like <a href='/services/ai-automation'>AI automation solutions</a>.</p><h3>Sub-section Heading</h3><ul><li>Actionable bullet point</li><li>Second actionable point</li></ul><table><thead><tr><th>Option</th><th>Best For</th><th>Impact</th></tr></thead><tbody><tr><td>Option A</td><td>Growing teams</td><td>High ROI</td></tr></tbody></table><blockquote>Short memorable takeaway or insight quote.</blockquote><h2>Conclusion</h2><p>Clear summary and next step pointing to <a href='/contact'>our team</a>.</p>",
   "faqs": [
     { "question": "First common question?", "answer": "Clear, helpful answer." },
     { "question": "Second common question?", "answer": "Clear, helpful answer." }
   ]
 }
 
-Allowed values for "category": "ai-automation", "digital-marketing", "local-seo", "seo", "social-media", "web-design-dev".`;
+Allowed values for "category": "ai-automation", "digital-marketing", "local-seo", "seo", "social-media", "web-design-dev".
+Note: Always end "content" with <h2>Conclusion</h2> (it automatically renders as a dark closing highlight band on the live page).`;
 
 const STOP_WORDS = new Set([
   "the", "and", "for", "with", "that", "this", "from", "your", "into", "how", "what", "why",

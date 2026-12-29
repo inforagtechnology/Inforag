@@ -151,6 +151,7 @@ export default function BlogCmsModule({
   });
   const [linkMenuOpen, setLinkMenuOpen] = useState(false);
   const [linkUrlInput, setLinkUrlInput] = useState("https://");
+  const [linkSearch, setLinkSearch] = useState("");
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [savedRange, setSavedRange] = useState(null);
 
@@ -319,10 +320,18 @@ export default function BlogCmsModule({
 
   const handleInlineImageUpload = async (file) => {
     if (!file) return;
+    const altInput = window.prompt("SEO Alt text for this image:", file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "));
+    const captionInput = window.prompt("Optional image caption (leave blank for none):", "");
+    const safeAlt = (altInput || file.name).replace(/"/g, "&quot;");
+    const safeCaption = (captionInput || "").trim();
     setBusy(true);
     try {
-      const { publicUrl } = await uploadMediaFile(file, file.name);
-      exec("insertHTML", `<p><img src="${publicUrl}" alt="${file.name}" /></p>`);
+      const { publicUrl } = await uploadMediaFile(file, safeAlt);
+      const figHtml = safeCaption
+        ? `<figure><img src="${publicUrl}" alt="${safeAlt}" /><figcaption>${safeCaption}</figcaption></figure><p></p>`
+        : `<figure><img src="${publicUrl}" alt="${safeAlt}" /></figure><p></p>`;
+      exec("insertHTML", figHtml);
+      setNotice("Image inserted into article body.");
     } catch (e) {
       setError(e.message);
     } finally {
@@ -1145,12 +1154,13 @@ export default function BlogCmsModule({
                     </div>
 
                     {linkMenuOpen && (
-                      <div className={`absolute right-0 top-14 z-20 w-72 rounded-2xl border p-3 shadow-2xl ${cardCls}`}>
+                      <div className={`absolute right-0 top-14 z-20 w-80 rounded-2xl border p-3 shadow-2xl ${cardCls}`}>
                         <p className="text-[11px] font-bold uppercase tracking-wider text-accent">Insert Link</p>
                         <div className="mt-2 flex gap-1.5">
                           <input
                             value={linkUrlInput}
                             onChange={(e) => setLinkUrlInput(e.target.value)}
+                            placeholder="https:// or /services/..."
                             className={`flex-1 rounded-lg border px-2 py-1 text-xs focus:outline-none ${inputCls}`}
                           />
                           <button
@@ -1161,32 +1171,43 @@ export default function BlogCmsModule({
                             Apply
                           </button>
                         </div>
-                        <p className={`mt-2.5 text-[10px] font-bold uppercase ${mutedCls}`}>Quick-pick site page</p>
-                        <div className="mt-1 max-h-32 overflow-y-auto space-y-1">
-                          {INTERNAL_LINKS.map((item) => (
+                        <input
+                          value={linkSearch}
+                          onChange={(e) => setLinkSearch(e.target.value)}
+                          placeholder="Search site pages or blogs..."
+                          className={`mt-2.5 w-full rounded-lg border px-2.5 py-1 text-xs focus:outline-none ${inputCls}`}
+                        />
+                        <p className={`mt-2 text-[10px] font-bold uppercase ${mutedCls}`}>Internal pages &amp; blogs</p>
+                        <div className="mt-1 max-h-40 overflow-y-auto space-y-1">
+                          {INTERNAL_LINKS.filter((item) =>
+                            !linkSearch.trim() || `${item.label} ${item.path}`.toLowerCase().includes(linkSearch.toLowerCase())
+                          ).map((item) => (
                             <button
                               key={item.path}
                               type="button"
                               onClick={() => insertLink(item.path)}
-                              className={`block w-full rounded-lg px-2 py-1 text-left text-xs ${
+                              className={`block w-full rounded-lg px-2 py-1.5 text-left text-xs ${
                                 darkMode ? "hover:bg-white/10" : "hover:bg-mist"
                               }`}
                             >
                               {item.label} <span className={mutedCls}>({item.path})</span>
                             </button>
                           ))}
-                          {blogs.slice(0, 6).map((b) => (
-                            <button
-                              key={b.id}
-                              type="button"
-                              onClick={() => insertLink(`/blog/${b.category || "ai-automation"}/${b.slug}`)}
-                              className={`block w-full truncate rounded-lg px-2 py-1 text-left text-xs ${
-                                darkMode ? "hover:bg-white/10" : "hover:bg-mist"
-                              }`}
-                            >
-                              Blog: {b.title}
-                            </button>
-                          ))}
+                          {blogs
+                            .filter((b) => !linkSearch.trim() || `${b.title} ${b.slug}`.toLowerCase().includes(linkSearch.toLowerCase()))
+                            .slice(0, 12)
+                            .map((b) => (
+                              <button
+                                key={b.id}
+                                type="button"
+                                onClick={() => insertLink(`/blog/${b.category || "ai-automation"}/${b.slug}`)}
+                                className={`block w-full truncate rounded-lg px-2 py-1.5 text-left text-xs ${
+                                  darkMode ? "hover:bg-white/10" : "hover:bg-mist"
+                                }`}
+                              >
+                                Blog: {b.title}
+                              </button>
+                            ))}
                         </div>
                       </div>
                     )}

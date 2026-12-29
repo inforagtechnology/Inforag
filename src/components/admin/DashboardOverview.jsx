@@ -287,11 +287,11 @@ export default function DashboardOverview({
         <div className={`rounded-2xl border p-5 ${cardCls}`}>
           <h3 className="flex items-center gap-2 text-sm font-semibold">
             <MousePointerClick size={15} className="text-accent" />
-            Top Clicked CTAs &amp; Chatbot Questions
+            Top Clicked CTAs
           </h3>
           <div className="mt-4 space-y-2.5">
             {stats.topCtas.length === 0 ? (
-              <p className={`text-xs ${mutedCls}`}>No CTA or chatbot clicks tracked yet.</p>
+              <p className={`text-xs ${mutedCls}`}>No CTA clicks tracked yet.</p>
             ) : (
               stats.topCtas.map(([label, count]) => (
                 <div key={label} className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs ${softBg}`}>

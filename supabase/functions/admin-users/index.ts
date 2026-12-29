@@ -71,28 +71,47 @@ Deno.serve(async (req) => {
   if (!isSuper) return reply(403, { error: "Super Admin permission required." });
 
   if (action === "create_user") {
-    const email = String(body.email || "").trim();
+    const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
     const fullName = String(body.fullName || "").trim();
     const role = body.role === "super_admin" ? "super_admin" : "editor";
     if (!email || password.length < 8) return reply(400, { error: "Valid email and password (min 8 chars) required." });
 
+    let targetUserId = "";
     const { data: created, error } = await adminClient.auth.admin.createUser({
       email,
       password,
       email_confirm: true,
       user_metadata: { full_name: fullName },
     });
-    if (error || !created?.user) return reply(400, { error: error?.message || "Failed to create user." });
+
+    if (created?.user) {
+      targetUserId = created.user.id;
+    } else if (error && /already been registered|already exists/i.test(error.message)) {
+      // User exists in auth.users (e.g. removed from admin_profiles earlier or created in Dashboard) -> relink cleanly
+      const { data: listData, error: listErr } = await adminClient.auth.admin.listUsers({ perPage: 1000 });
+      if (listErr) return reply(400, { error: listErr.message });
+      const existing = (listData?.users || []).find((u) => (u.email || "").toLowerCase() === email);
+      if (!existing) return reply(400, { error: error.message });
+      targetUserId = existing.id;
+      await adminClient.auth.admin.updateUserById(existing.id, {
+        password,
+        email_confirm: true,
+        user_metadata: { ...(existing.user_metadata || {}), full_name: fullName || existing.user_metadata?.full_name || "" },
+      });
+    } else {
+      return reply(400, { error: error?.message || "Failed to create user." });
+    }
 
     await adminClient.from("admin_profiles").upsert({
-      user_id: created.user.id,
+      user_id: targetUserId,
       email,
       full_name: fullName,
       role,
+      updated_at: new Date().toISOString(),
     });
-    await adminClient.from("blog_admins").upsert({ user_id: created.user.id });
-    return reply(201, { user: { user_id: created.user.id, email, full_name: fullName, role } });
+    await adminClient.from("blog_admins").upsert({ user_id: targetUserId });
+    return reply(201, { user: { user_id: targetUserId, email, full_name: fullName, role } });
   }
 
   if (action === "update_role") {

@@ -17,6 +17,7 @@ create table if not exists public.admin_profiles (
 );
 
 alter table public.admin_profiles enable row level security;
+grant select, insert, update, delete on public.admin_profiles to authenticated;
 
 -- Helper: true if caller is in admin_profiles OR legacy blog_admins
 create or replace function public.is_admin_member()

@@ -1,0 +1,233 @@
+import { useMemo, useState } from "react";
+import { Download, Mail, Phone, Search, Trash2 } from "lucide-react";
+import { deleteLead, exportCsv, updateLead } from "../../lib/adminApi.js";
+
+const STATUSES = ["new", "contacted", "qualified", "closed"];
+const STATUS_STYLES = {
+  new: "bg-accent/15 text-accent border-accent/30",
+  contacted: "bg-sky-500/15 text-sky-500 border-sky-500/30",
+  qualified: "bg-emerald-500/15 text-emerald-500 border-emerald-500/30",
+  closed: "bg-neutral-500/15 text-neutral-400 border-neutral-500/30",
+};
+
+export default function LeadsModule({ darkMode, leads = [], onRefresh }) {
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState(null);
+  const [notesDraft, setNotesDraft] = useState("");
+  const [busyId, setBusyId] = useState(null);
+
+  const cardCls = darkMode
+    ? "border-white/10 bg-[#141414] text-white"
+    : "border-neutral-200 bg-white text-ink";
+  const mutedCls = darkMode ? "text-white/55" : "text-neutral-500";
+  const inputCls = darkMode
+    ? "border-white/15 bg-white/5 text-white placeholder-white/40 focus:border-accent"
+    : "border-neutral-300 bg-white text-ink placeholder-neutral-400 focus:border-accent";
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return leads.filter((l) => {
+      if (statusFilter !== "all" && l.status !== statusFilter) return false;
+      if (q) {
+        const hay = `${l.name} ${l.email} ${l.phone} ${l.service} ${l.source_page} ${l.message}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [leads, statusFilter, query]);
+
+  const handleStatus = async (lead, status) => {
+    setBusyId(lead.id);
+    try {
+      await updateLead(lead.id, { status });
+      await onRefresh();
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleSaveNotes = async (lead) => {
+    setBusyId(lead.id);
+    try {
+      await updateLead(lead.id, { internal_notes: notesDraft });
+      await onRefresh();
+      setSelectedId(null);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDelete = async (lead) => {
+    if (!window.confirm(`Delete lead from ${lead.name}?`)) return;
+    setBusyId(lead.id);
+    try {
+      await deleteLead(lead.id);
+      await onRefresh();
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Leads &amp; Forms CRM</h2>
+          <p className={`text-xs sm:text-sm ${mutedCls}`}>
+            Unified inbox of every inquiry submitted across the website.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => exportCsv("inforag-leads.csv", filtered)}
+          className="inline-flex h-9 w-fit items-center gap-1.5 rounded-xl border border-accent/40 bg-accent/15 px-3.5 text-xs font-bold text-accent transition-colors hover:bg-accent hover:text-ink"
+        >
+          <Download size={13} /> Export CSV
+        </button>
+      </div>
+
+      {/* Filters */}
+      <div className={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between ${cardCls}`}>
+        <div className="flex flex-wrap gap-1.5">
+          {["all", ...STATUSES].map((st) => (
+            <button
+              key={st}
+              type="button"
+              onClick={() => setStatusFilter(st)}
+              className={`rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${
+                statusFilter === st
+                  ? "bg-accent text-ink"
+                  : darkMode
+                    ? "bg-white/5 text-white/65 hover:text-white"
+                    : "bg-mist text-neutral-600 hover:text-ink"
+              }`}
+            >
+              {st}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full sm:w-64">
+          <Search size={14} className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 ${mutedCls}`} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search leads..."
+            className={`w-full rounded-full border py-1.5 pl-9 pr-3 text-xs focus:outline-none ${inputCls}`}
+          />
+        </div>
+      </div>
+
+      {/* Inbox List */}
+      {filtered.length === 0 ? (
+        <div className={`rounded-2xl border p-12 text-center text-xs ${cardCls} ${mutedCls}`}>
+          No form leads found yet. Submissions from your Contact form will appear here automatically.
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((lead) => {
+            const isEditing = selectedId === lead.id;
+            return (
+              <div key={lead.id} className={`rounded-2xl border p-5 ${cardCls}`}>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base font-semibold">{lead.name}</h3>
+                      <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${STATUS_STYLES[lead.status] || STATUS_STYLES.new}`}>
+                        {lead.status}
+                      </span>
+                      <span className={`text-[11px] ${mutedCls}`}>{lead.source_page}</span>
+                    </div>
+                    <div className={`mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs ${mutedCls}`}>
+                      <a href={`mailto:${lead.email}`} className="inline-flex items-center gap-1 hover:text-accent">
+                        <Mail size={12} /> {lead.email}
+                      </a>
+                      {lead.phone && (
+                        <a href={`tel:${lead.phone}`} className="inline-flex items-center gap-1 hover:text-accent">
+                          <Phone size={12} /> {lead.phone}
+                        </a>
+                      )}
+                      {lead.service && <span>Service: {lead.service}</span>}
+                      {lead.budget && <span>Budget: {lead.budget}</span>}
+                      <span>{new Date(lead.created_at).toLocaleString()}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={lead.status}
+                      disabled={busyId === lead.id}
+                      onChange={(e) => handleStatus(lead, e.target.value)}
+                      className={`rounded-xl border px-3 py-1.5 text-xs font-semibold focus:outline-none ${inputCls}`}
+                    >
+                      {STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {s.toUpperCase()}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(lead)}
+                      disabled={busyId === lead.id}
+                      aria-label="Delete lead"
+                      className="grid h-8 w-8 place-items-center rounded-xl border border-red-500/30 text-red-500 hover:bg-red-500/10"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+
+                {lead.message && (
+                  <p className={`mt-3 whitespace-pre-wrap rounded-xl p-3 text-xs leading-relaxed ${darkMode ? "bg-white/5 text-white/85" : "bg-mist text-neutral-700"}`}>
+                    {lead.message}
+                  </p>
+                )}
+
+                <div className="mt-3">
+                  {isEditing ? (
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <input
+                        value={notesDraft}
+                        onChange={(e) => setNotesDraft(e.target.value)}
+                        placeholder="Add internal follow-up notes..."
+                        className={`flex-1 rounded-xl border px-3 py-2 text-xs focus:outline-none ${inputCls}`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleSaveNotes(lead)}
+                        className="rounded-xl bg-accent px-4 py-2 text-xs font-bold text-ink hover:bg-accentDark hover:text-white"
+                      >
+                        Save Note
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(null)}
+                        className={`rounded-xl border px-3 py-2 text-xs font-semibold ${darkMode ? "border-white/15" : "border-neutral-300"}`}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedId(lead.id);
+                        setNotesDraft(lead.internal_notes || "");
+                      }}
+                      className={`text-[11px] font-semibold hover:text-accent ${mutedCls}`}
+                    >
+                      {lead.internal_notes ? `Note: ${lead.internal_notes} (Edit)` : "+ Add internal note"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,6 +1,8 @@
 import { isSupabaseConfigured, supabase } from "./supabase.js";
 
-const POST_FIELDS = "id, title, slug, excerpt, content, image_url, created_at, published";
+const LEGACY_POST_FIELDS = "id, title, slug, excerpt, content, image_url, created_at, published";
+const EXTENDED_POST_FIELDS =
+  "id, title, slug, excerpt, content, image_url, created_at, updated_at, published, status, scheduled_at, published_at, category, author, featured, cover_alt, keywords, faqs, schema_json, cta, meta_title, meta_description, canonical_url, reading_time_override";
 
 function requireSupabase() {
   if (!isSupabaseConfigured || !supabase) {
@@ -18,25 +20,44 @@ export async function getCurrentUserBlogAdminStatus() {
 
 export async function getPublishedPosts() {
   const client = requireSupabase();
-  const { data, error } = await client
+  let { data, error } = await client
     .from("blog_posts")
-    .select(POST_FIELDS)
+    .select(EXTENDED_POST_FIELDS)
     .eq("published", true)
     .order("created_at", { ascending: false });
 
+  if (error && /column .* does not exist/i.test(error.message)) {
+    const legacy = await client
+      .from("blog_posts")
+      .select(LEGACY_POST_FIELDS)
+      .eq("published", true)
+      .order("created_at", { ascending: false });
+    if (legacy.error) throw legacy.error;
+    return legacy.data || [];
+  }
   if (error) throw error;
-  return data;
+  return data || [];
 }
 
 export async function getPublishedPost(slug) {
   const client = requireSupabase();
-  const { data, error } = await client
+  let { data, error } = await client
     .from("blog_posts")
-    .select(POST_FIELDS)
+    .select(EXTENDED_POST_FIELDS)
     .eq("slug", slug)
     .eq("published", true)
     .maybeSingle();
 
+  if (error && /column .* does not exist/i.test(error.message)) {
+    const legacy = await client
+      .from("blog_posts")
+      .select(LEGACY_POST_FIELDS)
+      .eq("slug", slug)
+      .eq("published", true)
+      .maybeSingle();
+    if (legacy.error) throw legacy.error;
+    return legacy.data;
+  }
   if (error) throw error;
   return data;
 }
@@ -45,11 +66,10 @@ export async function getAllPosts() {
   const client = requireSupabase();
   const { data, error } = await client
     .from("blog_posts")
-    .select(POST_FIELDS)
+    .select(LEGACY_POST_FIELDS)
     .order("created_at", { ascending: false });
-
   if (error) throw error;
-  return data;
+  return data || [];
 }
 
 export async function createPost({ title, slug, excerpt, content, image, published }) {
@@ -74,17 +94,13 @@ export async function createPost({ title, slug, excerpt, content, image, publish
       image_path: imagePath,
       published,
     })
-    .select(POST_FIELDS)
+    .select(LEGACY_POST_FIELDS)
     .single();
 
   if (error) {
-    const { error: cleanupError } = await client.storage.from("blog-images").remove([imagePath]);
-    if (cleanupError) {
-      throw new Error(`Saving the post failed: ${error.message} Image cleanup also failed: ${cleanupError.message}`);
-    }
+    await client.storage.from("blog-images").remove([imagePath]);
     throw new Error(`Saving the post failed: ${error.message}`);
   }
-
   return data;
 }
 

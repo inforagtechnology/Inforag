@@ -1,0 +1,151 @@
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { Check, ClipboardPaste, Copy, Sparkles, X } from "lucide-react";
+import { GPT_BLOG_PROMPT, parseSmartPaste } from "../../lib/blogSeo.js";
+
+export default function SmartPasteModal({ open, onClose, onApply, darkMode }) {
+  const [rawText, setRawText] = useState("");
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
+
+  const parsed = useMemo(() => parseSmartPaste(rawText), [rawText]);
+
+  if (!open) return null;
+
+  const panelCls = darkMode
+    ? "border-white/15 bg-[#141414] text-white"
+    : "border-neutral-200 bg-white text-ink";
+  const mutedCls = darkMode ? "text-white/55" : "text-neutral-500";
+  const areaCls = darkMode
+    ? "border-white/15 bg-[#0A0A0A] text-white placeholder-white/35 focus:border-accent"
+    : "border-neutral-300 bg-mist/40 text-ink placeholder-neutral-400 focus:border-accent focus:bg-white";
+
+  const copyPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(GPT_BLOG_PROMPT);
+      setCopiedPrompt(true);
+      setTimeout(() => setCopiedPrompt(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
+
+  const pasteClipboard = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) setRawText(text);
+    } catch {
+      // ignore
+    }
+  };
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Smart Paste and Auto-Fill"
+    >
+      <div className={`flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border shadow-2xl ${panelCls}`}>
+        <div className="flex items-center justify-between border-b border-inherit px-6 py-4">
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent/15 text-accent">
+              <Sparkles size={18} />
+            </span>
+            <div>
+              <h2 className="text-base font-semibold">Smart Paste &amp; Auto-Fill</h2>
+              <p className={`text-xs ${mutedCls}`}>
+                Paste raw HTML, Markdown, or ChatGPT / Gemini output to auto-fill your article.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close modal"
+            className="grid h-9 w-9 place-items-center rounded-xl border border-inherit hover:border-accent"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        <div className="flex-1 space-y-4 overflow-y-auto p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={pasteClipboard}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-inherit px-3 py-1.5 text-xs font-semibold hover:border-accent hover:text-accent"
+              >
+                <ClipboardPaste size={13} /> Paste from Clipboard
+              </button>
+              <button
+                type="button"
+                onClick={copyPrompt}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/40 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent hover:text-ink"
+              >
+                {copiedPrompt ? <Check size={13} /> : <Copy size={13} />}
+                {copiedPrompt ? "Prompt Copied!" : "Copy Exact GPT Prompt"}
+              </button>
+            </div>
+
+            {parsed.detected.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {parsed.detected.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-500"
+                  >
+                    Detected: {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <textarea
+            value={rawText}
+            onChange={(e) => setRawText(e.target.value)}
+            rows={12}
+            placeholder="Paste HTML, Markdown, or structured ChatGPT/Gemini article here..."
+            className={`w-full rounded-2xl border p-4 font-mono text-xs leading-relaxed focus:outline-none ${areaCls}`}
+          />
+        </div>
+
+        <div className="flex items-center justify-end gap-2 border-t border-inherit px-6 py-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-inherit px-4 py-2 text-xs font-semibold hover:border-accent"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={!parsed.detected.length}
+            onClick={() => {
+              onApply(parsed.data);
+              setRawText("");
+              onClose();
+            }}
+            className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-accentDark hover:text-white disabled:opacity-40"
+          >
+            <Sparkles size={14} /> Apply to Article
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}

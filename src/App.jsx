@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Header from "./components/Header.jsx";
@@ -6,6 +6,7 @@ import Footer from "./components/Footer.jsx";
 import WhatsApp from "./components/WhatsApp.jsx";
 import ScrollControl from "./components/ScrollControl.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import { sendTelemetry, trackCtaClick } from "./lib/tracker.js";
 
 const CompanyPage = lazy(() => import("./pages/CompanyPage.jsx"));
 const ServicesPage = lazy(() => import("./pages/ServicesPage.jsx"));
@@ -21,10 +22,66 @@ const BlogPage = lazy(() => import("./pages/BlogPage.jsx"));
 const BlogArticlePage = lazy(() => import("./pages/BlogArticlePage.jsx"));
 const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 const CareersPage = lazy(() => import("./pages/CareersPage.jsx"));
+const CustomPage = lazy(() => import("./pages/CustomPage.jsx"));
 
 export default function App() {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith("/admin");
+  const enteredAtRef = useRef(Date.now());
+  const maxScrollRef = useRef(0);
+  const clickCountRef = useRef(0);
+
+  // First-party telemetry: pageview, scroll depth, duration, and CTA clicks
+  useEffect(() => {
+    if (isAdminRoute) return undefined;
+    enteredAtRef.current = Date.now();
+    maxScrollRef.current = 0;
+    clickCountRef.current = 0;
+    sendTelemetry({ eventType: "pageview", path: location.pathname });
+
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      if (h > 0) {
+        const pct = Math.min(100, Math.round((window.scrollY / h) * 100));
+        if (pct > maxScrollRef.current) maxScrollRef.current = pct;
+      }
+    };
+    const onClick = (e) => {
+      clickCountRef.current += 1;
+      const el = e.target?.closest?.("a, button");
+      const label = el?.getAttribute?.("aria-label") || el?.textContent?.trim()?.slice(0, 60);
+      if (el && label && el.matches('a[href="/contact"], button[type="submit"], a[href^="https://wa.me"]')) {
+        trackCtaClick(label);
+      }
+    };
+    const sendExitPing = () => {
+      sendTelemetry(
+        {
+          eventType: "ping",
+          path: location.pathname,
+          durationMs: Date.now() - enteredAtRef.current,
+          scrollDepthPct: maxScrollRef.current,
+          clickCount: clickCountRef.current,
+        },
+        true
+      );
+    };
+    const onVisChange = () => {
+      if (document.visibilityState === "hidden") sendExitPing();
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("click", onClick);
+    document.addEventListener("visibilitychange", onVisChange);
+    window.addEventListener("beforeunload", sendExitPing);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("visibilitychange", onVisChange);
+      window.removeEventListener("beforeunload", sendExitPing);
+    };
+  }, [location.pathname, isAdminRoute]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -56,6 +113,7 @@ export default function App() {
               <Route path="/blog/:category/:slug" element={<BlogArticlePage />} />
               <Route path="/blog/:slug" element={<BlogArticlePage />} />
               <Route path="/careers" element={<CareersPage />} />
+              <Route path="/p/:slug" element={<CustomPage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

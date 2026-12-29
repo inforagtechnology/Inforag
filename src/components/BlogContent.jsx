@@ -131,7 +131,24 @@ function renderDomNode(node, key, headingCounter) {
       return <hr key={key} className="my-10 border-neutral-200" />;
     case "h1":
     case "h2": {
-      const id = slugifyHeading(node.textContent || "", headingCounter.current++);
+      const headingText = (node.textContent || "").trim();
+      const id = slugifyHeading(headingText, headingCounter.current++);
+      if (headingText.toLowerCase() === "conclusion") {
+        return (
+          <div
+            key={key}
+            id={id}
+            className="mt-12 scroll-mt-28 rounded-3xl border border-accent/30 bg-ink px-6 py-5 text-white shadow-lg"
+          >
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-accent">
+              Key Wrap-Up
+            </p>
+            <h2 className="mt-1 text-2xl font-medium tracking-tight text-white sm:text-3xl">
+              {children}
+            </h2>
+          </div>
+        );
+      }
       return (
         <h2
           key={key}

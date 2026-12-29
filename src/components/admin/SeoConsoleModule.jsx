@@ -1,0 +1,317 @@
+import { useMemo, useState } from "react";
+import { AlertTriangle, Bot, CheckCircle2, Copy, Download, FileCode2, SearchCheck } from "lucide-react";
+import { computeSeoScore } from "../../lib/blogSeo.js";
+
+const STATIC_PATHS = [
+  "/",
+  "/company",
+  "/services",
+  "/services/ai-automation",
+  "/services/digital-marketing",
+  "/services/seo-content-marketing",
+  "/services/branding-creative",
+  "/services/ecommerce-growth",
+  "/services/websites-landing-pages",
+  "/works",
+  "/blog",
+  "/careers",
+  "/contact",
+];
+
+export default function SeoConsoleModule({
+  darkMode,
+  blogs = [],
+  pages = [],
+  events = [],
+  crawlers = [],
+  settings,
+}) {
+  const [sub, setSub] = useState("audit"); // 'audit' | 'inspector' | '404' | 'crawlers' | 'sitemap'
+  const [inspectPath, setInspectPath] = useState("/");
+  const [copied, setCopied] = useState(false);
+
+  const cardCls = darkMode ? "border-white/10 bg-[#141414] text-white" : "border-neutral-200 bg-white text-ink";
+  const mutedCls = darkMode ? "text-white/55" : "text-neutral-500";
+  const softBg = darkMode ? "bg-white/5" : "bg-mist";
+  const inputCls = darkMode
+    ? "border-white/15 bg-[#0A0A0A] text-white focus:border-accent"
+    : "border-neutral-300 bg-white text-ink focus:border-accent";
+
+  const auditRows = useMemo(() => {
+    const blogAudits = blogs.map((b) => {
+      const res = computeSeoScore(b);
+      const missing = res.checks.filter((c) => !c.ok).map((c) => c.label);
+      return {
+        id: b.id,
+        path: `/blog/${b.category || "ai-automation"}/${b.slug}`,
+        title: b.meta_title || b.title,
+        desc: b.meta_description || b.excerpt || "",
+        score: res.score,
+        missing,
+        type: "Blog",
+      };
+    });
+    const pageAudits = pages.map((p) => {
+      const missing = [];
+      let score = 100;
+      if (!p.meta_title) { score -= 25; missing.push("Missing meta title"); }
+      if (!p.meta_description) { score -= 25; missing.push("Missing meta description"); }
+      return {
+        id: p.id,
+        path: `/p/${p.slug}`,
+        title: p.meta_title || p.title,
+        desc: p.meta_description || "",
+        score,
+        missing,
+        type: "Page",
+      };
+    });
+    return [...blogAudits, ...pageAudits];
+  }, [blogs, pages]);
+
+  const duplicates = useMemo(() => {
+    const seen = new Map();
+    auditRows.forEach((r) => {
+      const key = String(r.title || "").trim().toLowerCase();
+      if (!key) return;
+      if (!seen.has(key)) seen.set(key, []);
+      seen.get(key).push(r.path);
+    });
+    return [...seen.entries()].filter(([, paths]) => paths.length > 1);
+  }, [auditRows]);
+
+  const avgScore = auditRows.length
+    ? Math.round(auditRows.reduce((s, r) => s + r.score, 0) / auditRows.length)
+    : 0;
+
+  const hits404 = useMemo(
+    () => events.filter((e) => e.event_type === "404").slice(0, 60),
+    [events]
+  );
+
+  const sitemapXml = useMemo(() => {
+    const origin = "https://inforag.com";
+    const urls = [
+      ...STATIC_PATHS.map((p) => ({ loc: `${origin}${p}`, lastmod: new Date().toISOString().split("T")[0], priority: p === "/" ? "1.0" : "0.8" })),
+      ...pages.filter((p) => p.is_visible).map((p) => ({ loc: `${origin}/p/${p.slug}`, lastmod: String(p.updated_at || new Date().toISOString()).split("T")[0], priority: "0.7" })),
+      ...blogs.filter((b) => b.published || b.status === "published").map((b) => ({
+        loc: `${origin}/blog/${b.category || "ai-automation"}/${b.slug}`,
+        lastmod: String(b.updated_at || b.created_at || new Date().toISOString()).split("T")[0],
+        priority: "0.8",
+      })),
+    ];
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+      .map((u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`)
+      .join("\n")}\n</urlset>`;
+  }, [blogs, pages]);
+
+  const robotsTxt =
+    settings?.robotsTxt ||
+    `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://inforag.com/sitemap.xml\n`;
+
+  const inspected = auditRows.find((r) => r.path === inspectPath) || {
+    path: inspectPath,
+    title: "Inforag Technology | AI Automation & Digital Marketing",
+    desc: "Inforag Technology helps businesses automate workflows with AI and grow online through digital marketing, SEO, and content.",
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Built-in SEO Console</h2>
+          <p className={`text-xs sm:text-sm ${mutedCls}`}>
+            Automated audit, Google SERP preview, duplicate detector, 404 monitor, crawler hits, and live sitemap.xml.
+          </p>
+        </div>
+        <div className={`rounded-2xl border px-4 py-2 text-center ${cardCls}`}>
+          <p className={`text-[10px] font-bold uppercase tracking-wider ${mutedCls}`}>Avg SEO Score</p>
+          <p className={`text-xl font-bold ${avgScore >= 80 ? "text-emerald-500" : avgScore >= 50 ? "text-amber-500" : "text-rose-500"}`}>
+            {avgScore}/100
+          </p>
+        </div>
+      </div>
+
+      <div className={`flex flex-wrap gap-1.5 rounded-2xl border p-1.5 ${cardCls}`}>
+        {[
+          ["audit", "SEO Audit", SearchCheck],
+          ["inspector", "SERP Inspector", SearchCheck],
+          ["404", "404 Monitor", AlertTriangle],
+          ["crawlers", "Crawler / Bot Hits", Bot],
+          ["sitemap", "sitemap.xml & robots.txt", FileCode2],
+        ].map(([id, label, Icon]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setSub(id)}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold ${
+              sub === id ? "bg-accent text-ink" : mutedCls
+            }`}
+          >
+            <Icon size={13} /> {label}
+          </button>
+        ))}
+      </div>
+
+      {sub === "audit" && (
+        <div className="space-y-4">
+          {duplicates.length > 0 && (
+            <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-500">
+              <strong>Duplicate Titles Detected:</strong>{" "}
+              {duplicates.map(([t, ps]) => `"${t}" (${ps.join(", ")})`).join(" | ")}
+            </div>
+          )}
+
+          <div className={`rounded-2xl border p-5 ${cardCls}`}>
+            {auditRows.length === 0 ? (
+              <p className={`text-xs ${mutedCls}`}>No blogs or custom pages to audit yet.</p>
+            ) : (
+              <div className="space-y-3">
+                {auditRows.map((row) => (
+                  <div key={row.id} className={`flex flex-col gap-2 rounded-xl border border-inherit p-4 sm:flex-row sm:items-center sm:justify-between ${softBg}`}>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold uppercase text-accent">
+                          {row.type}
+                        </span>
+                        <p className="truncate text-sm font-semibold">{row.title}</p>
+                      </div>
+                      <p className={`truncate text-[11px] ${mutedCls}`}>{row.path}</p>
+                      {row.missing.length > 0 ? (
+                        <p className="mt-1 text-[11px] text-amber-500">Needs fix: {row.missing.slice(0, 3).join(" · ")}</p>
+                      ) : (
+                        <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-emerald-500">
+                          <CheckCircle2 size={12} /> All checks passing
+                        </p>
+                      )}
+                    </div>
+                    <span className={`text-lg font-bold ${row.score >= 80 ? "text-emerald-500" : row.score >= 50 ? "text-amber-500" : "text-rose-500"}`}>
+                      {row.score}/100
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {sub === "inspector" && (
+        <div className={`space-y-4 rounded-2xl border p-5 ${cardCls}`}>
+          <select
+            value={inspectPath}
+            onChange={(e) => setInspectPath(e.target.value)}
+            className={`w-full rounded-xl border px-3 py-2 text-xs focus:outline-none sm:w-96 ${inputCls}`}
+          >
+            {STATIC_PATHS.map((p) => (
+              <option key={p} value={p}>{p}</option>
+            ))}
+            {auditRows.map((r) => (
+              <option key={r.path} value={r.path}>{r.path}</option>
+            ))}
+          </select>
+
+          <div className="max-w-2xl rounded-2xl border border-neutral-200 bg-white p-5 text-left">
+            <p className="text-xs text-[#202124]">https://inforag.com{inspected.path}</p>
+            <p className="mt-1 text-xl font-medium text-[#1a0dab]">{inspected.title}</p>
+            <p className="mt-1 text-sm leading-relaxed text-[#4d5156]">{inspected.desc || "No meta description set."}</p>
+          </div>
+        </div>
+      )}
+
+      {sub === "404" && (
+        <div className={`rounded-2xl border p-5 ${cardCls}`}>
+          {hits404.length === 0 ? (
+            <p className={`text-xs ${mutedCls}`}>Zero 404 hits recorded. Clean site health!</p>
+          ) : (
+            <div className="space-y-2">
+              {hits404.map((h) => (
+                <div key={h.id} className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs ${softBg}`}>
+                  <span className="font-mono">{h.path}</span>
+                  <span className={mutedCls}>{new Date(h.created_at).toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {sub === "crawlers" && (
+        <div className={`rounded-2xl border p-5 ${cardCls}`}>
+          {crawlers.length === 0 ? (
+            <p className={`text-xs ${mutedCls}`}>No crawler/bot hits logged yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[600px] text-left text-xs">
+                <thead className={`border-b border-inherit text-[10px] uppercase tracking-wider ${mutedCls}`}>
+                  <tr>
+                    <th className="py-2 pr-3">Time</th>
+                    <th className="py-2 pr-3">Bot</th>
+                    <th className="py-2 pr-3">Path</th>
+                    <th className="py-2">Country</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-inherit">
+                  {crawlers.slice(0, 60).map((c) => (
+                    <tr key={c.id}>
+                      <td className={`py-2 pr-3 whitespace-nowrap ${mutedCls}`}>{new Date(c.created_at).toLocaleString()}</td>
+                      <td className="py-2 pr-3 font-semibold text-accent">{c.bot_name}</td>
+                      <td className="py-2 pr-3 font-mono">{c.path}</td>
+                      <td className="py-2">{c.country || "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {sub === "sitemap" && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className={`rounded-2xl border p-5 ${cardCls}`}>
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold">Dynamic sitemap.xml</h3>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(sitemapXml);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 1800);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-inherit px-2.5 py-1 text-[11px] font-semibold"
+                >
+                  <Copy size={12} /> {copied ? "Copied" : "Copy"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const blob = new Blob([sitemapXml], { type: "application/xml" });
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(blob);
+                    a.download = "sitemap.xml";
+                    a.click();
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[11px] font-bold text-ink"
+                >
+                  <Download size={12} /> Download
+                </button>
+              </div>
+            </div>
+            <pre className={`mt-3 max-h-80 overflow-auto rounded-xl p-3 font-mono text-[11px] ${softBg}`}>
+              {sitemapXml}
+            </pre>
+          </div>
+
+          <div className={`rounded-2xl border p-5 ${cardCls}`}>
+            <h3 className="text-sm font-semibold">robots.txt</h3>
+            <pre className={`mt-3 max-h-80 overflow-auto rounded-xl p-3 font-mono text-[11px] ${softBg}`}>
+              {robotsTxt}
+            </pre>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

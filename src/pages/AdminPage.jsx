@@ -1,48 +1,110 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, LogOut, UploadCloud } from "lucide-react";
-import { Link } from "react-router-dom";
-import { createPost, getAllPosts, getCurrentUserBlogAdminStatus, setPostPublished } from "../lib/blogs.js";
+import { ArrowLeft, Loader2, Lock } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
 import { isSupabaseConfigured, supabase } from "../lib/supabase.js";
+import {
+  clearAdminCache,
+  DEFAULT_SETTINGS,
+  fetchAllAdminBlogs,
+  fetchAnalyticsData,
+  fetchAuditLogs,
+  fetchLeads,
+  fetchMediaLibrary,
+  fetchSitePages,
+  fetchSiteSettings,
+  getAdminAccess,
+  logAudit,
+} from "../lib/adminApi.js";
+import AdminLayout from "../components/admin/AdminLayout.jsx";
+import DashboardOverview from "../components/admin/DashboardOverview.jsx";
+import AnalyticsModule from "../components/admin/AnalyticsModule.jsx";
+import LeadsModule from "../components/admin/LeadsModule.jsx";
+import BlogCmsModule from "../components/admin/BlogCmsModule.jsx";
+import SitePagesModule from "../components/admin/SitePagesModule.jsx";
+import SeoConsoleModule from "../components/admin/SeoConsoleModule.jsx";
+import EnterpriseModule from "../components/admin/EnterpriseModule.jsx";
 
-function slugify(value) {
-  return value
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
+const TAB_STORAGE_KEY = "ir_admin_active_tab";
+const SUB_STORAGE_KEY = "ir_admin_active_sub";
+const THEME_STORAGE_KEY = "ir_admin_theme";
+
+const VALID_TABS = new Set(["dashboard", "analytics", "leads", "blogs", "pages", "seo", "enterprise"]);
 
 export default function AdminPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [session, setSession] = useState(null);
-  const [isBlogAdmin, setIsBlogAdmin] = useState(null);
-  const [checkingSession, setCheckingSession] = useState(isSupabaseConfigured);
+  const [access, setAccess] = useState(null);
+  const [checking, setChecking] = useState(isSupabaseConfigured);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [title, setTitle] = useState("");
-  const [slug, setSlug] = useState("");
-  const [excerpt, setExcerpt] = useState("");
-  const [content, setContent] = useState("");
-  const [image, setImage] = useState(null);
-  const [published, setPublished] = useState(true);
-  const [posts, setPosts] = useState([]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [loginBusy, setLoginBusy] = useState(false);
+
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem(THEME_STORAGE_KEY) !== "light");
+  const [syncing, setSyncing] = useState(false);
+  const [openNewBlogSignal, setOpenNewBlogSignal] = useState(false);
+
+  const [blogs, setBlogs] = useState([]);
+  const [leads, setLeads] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [crawlers, setCrawlers] = useState([]);
+  const [pages, setPages] = useState([]);
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [media, setMedia] = useState([]);
+  const [auditLogs, setAuditLogs] = useState([]);
+
+  // Resolve persisted tab & sub-tab from URL query params or sessionStorage
+  const rawTab = searchParams.get("tab") || sessionStorage.getItem(TAB_STORAGE_KEY) || "dashboard";
+  const activeTab = VALID_TABS.has(rawTab) ? rawTab : "dashboard";
+  const activeSub = searchParams.get("sub") || sessionStorage.getItem(SUB_STORAGE_KEY) || "live";
+
+  const setActiveTab = useCallback(
+    (tab, sub = "") => {
+      sessionStorage.setItem(TAB_STORAGE_KEY, tab);
+      if (sub) sessionStorage.setItem(SUB_STORAGE_KEY, sub);
+      const next = { tab };
+      if (sub) next.sub = sub;
+      setSearchParams(next, { replace: true });
+    },
+    [setSearchParams]
+  );
+
+  const setSubTab = useCallback(
+    (sub) => {
+      sessionStorage.setItem(SUB_STORAGE_KEY, sub);
+      setSearchParams({ tab: activeTab, sub }, { replace: true });
+    },
+    [activeTab, setSearchParams]
+  );
+
+  useEffect(() => {
+    if (!searchParams.get("tab")) {
+      const next = { tab: activeTab };
+      if (activeTab === "analytics" && activeSub) next.sub = activeSub;
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const toggleDark = () => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!supabase) return undefined;
     let active = true;
-    supabase.auth.getSession().then(({ data, error: sessionError }) => {
+    supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
-      if (sessionError) setError(sessionError.message);
       setSession(data.session);
-      setCheckingSession(false);
+      setChecking(false);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((_ev, nextSession) => {
       setSession(nextSession);
-      setCheckingSession(false);
-      setError("");
+      setChecking(false);
     });
     return () => {
       active = false;
@@ -50,221 +112,244 @@ export default function AdminPage() {
     };
   }, []);
 
-  const refreshPosts = useCallback(async () => {
-    const items = await getAllPosts();
-    setPosts(items);
-  }, []);
-
   useEffect(() => {
-    if (!session) {
-      setIsBlogAdmin(null);
+    if (!session?.user) {
+      setAccess(null);
       return undefined;
     }
-
     let active = true;
-    setIsBlogAdmin(null);
-    getCurrentUserBlogAdminStatus()
-      .then((isAdmin) => {
-        if (active) setIsBlogAdmin(isAdmin);
+    getAdminAccess(session.user)
+      .then((res) => {
+        if (active) setAccess(res);
       })
-      .catch((cause) => {
-        if (!active) return;
-        setIsBlogAdmin(false);
-        setError(cause.message || "Unable to verify administrator access. Run the latest Supabase schema.");
+      .catch((err) => {
+        if (active) {
+          setAccess({ allowed: false, role: null, profile: null });
+          setLoginError(err.message);
+        }
       });
-
     return () => {
       active = false;
     };
   }, [session]);
 
+  const loadAll = useCallback(async (force = false) => {
+    if (force) clearAdminCache();
+    setSyncing(true);
+    try {
+      const [b, l, a, p, s, m, au] = await Promise.all([
+        fetchAllAdminBlogs().catch(() => []),
+        fetchLeads().catch(() => []),
+        fetchAnalyticsData(90).catch(() => ({ events: [], crawlers: [] })),
+        fetchSitePages().catch(() => []),
+        fetchSiteSettings().catch(() => DEFAULT_SETTINGS),
+        fetchMediaLibrary().catch(() => []),
+        fetchAuditLogs(100).catch(() => []),
+      ]);
+      setBlogs(b);
+      setLeads(l);
+      setEvents(a.events || []);
+      setCrawlers(a.crawlers || []);
+      setPages(p);
+      setSettings(s);
+      setMedia(m);
+      setAuditLogs(au);
+    } finally {
+      setSyncing(false);
+    }
+  }, []);
+
   useEffect(() => {
-    if (!session || !isBlogAdmin) return;
-    refreshPosts().catch((cause) => setError(cause.message || "Unable to load posts."));
-  }, [session, isBlogAdmin, refreshPosts]);
+    if (access?.allowed) loadAll(false);
+  }, [access, loadAll]);
 
-  async function handleLogin(event) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
-    if (loginError) setError(loginError.message);
-    setBusy(false);
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoginBusy(true);
+    setLoginError("");
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) setLoginError(error.message);
+    else await logAudit("auth.login", "auth", email);
+    setLoginBusy(false);
+  };
+
+  const handleSignOut = async () => {
+    await logAudit("auth.logout", "auth", session?.user?.email || "");
+    await supabase.auth.signOut();
+    clearAdminCache();
+  };
+
+  if (!isSupabaseConfigured) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-ink p-6 text-white">
+        <div className="max-w-md rounded-3xl border border-white/15 bg-white/5 p-8 text-center">
+          <Lock size={28} className="mx-auto text-accent" />
+          <h1 className="mt-4 text-xl font-semibold">Supabase Not Configured</h1>
+          <p className="mt-2 text-sm text-white/65">
+            Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to your <code>.env</code> file.
+          </p>
+          <Link to="/" className="mt-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent">
+            <ArrowLeft size={14} /> Back to site
+          </Link>
+        </div>
+      </div>
+    );
   }
 
-  async function handleCreatePost(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    if (!image) {
-      setError("Choose a cover image before publishing.");
-      return;
-    }
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      await createPost({ title: title.trim(), slug: slug.trim(), excerpt: excerpt.trim(), content: content.trim(), image, published });
-      setTitle("");
-      setSlug("");
-      setExcerpt("");
-      setContent("");
-      setImage(null);
-      form.reset();
-      await refreshPosts();
-      setNotice(published ? "Article published." : "Draft saved.");
-    } catch (cause) {
-      setError(cause.message || "Unable to save the article.");
-    } finally {
-      setBusy(false);
-    }
+  if (checking || (session && access === null)) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-ink text-white">
+        <Loader2 size={24} className="animate-spin text-accent" />
+      </div>
+    );
   }
 
-  async function handlePublishToggle(post) {
-    setBusy(true);
-    setError("");
-    try {
-      await setPostPublished(post.id, !post.published);
-      await refreshPosts();
-    } catch (cause) {
-      setError(cause.message || "Unable to update the article.");
-    } finally {
-      setBusy(false);
-    }
-  }
+  if (!session || !access?.allowed) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-ink px-5 py-12 text-white">
+        <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#121212] p-8 shadow-2xl">
+          <div className="flex items-center justify-between">
+            <img src="/logo-light.png" alt="Inforag Technology" className="h-9 w-auto object-contain" />
+            <Link to="/" className="text-xs font-medium text-white/60 hover:text-accent">
+              ← Live site
+            </Link>
+          </div>
+          <h1 className="mt-7 text-2xl font-medium tracking-tight">Admin Console</h1>
+          <p className="mt-1.5 text-sm text-white/60">
+            Sign in with your Supabase administrator or editor account.
+          </p>
 
-  async function handleLogout() {
-    setError("");
-    const { error: logoutError } = await supabase.auth.signOut();
-    if (logoutError) setError(logoutError.message);
+          {session && !access?.allowed && (
+            <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-400">
+              Your account ({session.user.email}) is not listed in <code>blog_admins</code> or <code>admin_profiles</code>.
+              <button type="button" onClick={handleSignOut} className="ml-2 underline">Sign out</button>
+            </div>
+          )}
+
+          {loginError && (
+            <p className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-400">
+              {loginError}
+            </p>
+          )}
+
+          <form onSubmit={handleLogin} className="mt-6 space-y-4">
+            <div>
+              <label className="text-xs font-semibold text-white/75">Email</label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white focus:border-accent focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-white/75">Password</label>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white focus:border-accent focus:outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loginBusy}
+              className="flex min-h-[46px] w-full items-center justify-center rounded-full bg-accent px-5 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-white disabled:opacity-60"
+            >
+              {loginBusy ? "Signing in..." : "Sign in"}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-mist px-4 py-8 text-ink sm:px-8">
-      <div className="mx-auto max-w-5xl">
-        <div className="flex items-center justify-between gap-4">
-          <Link to="/" className="text-lg font-bold tracking-tight">Inforag <span className="text-accent">/ Admin</span></Link>
-          {session && (
-            <button type="button" onClick={handleLogout} className="inline-flex items-center gap-2 rounded-full border border-black/15 px-4 py-2 text-sm font-medium hover:bg-white">
-              <LogOut size={15} aria-hidden="true" /> Sign out
-            </button>
-          )}
-        </div>
+    <AdminLayout
+      activeTab={activeTab}
+      onSelectTab={(t) => setActiveTab(t, t === "analytics" ? activeSub : "")}
+      darkMode={darkMode}
+      onToggleDark={toggleDark}
+      onSync={() => loadAll(true)}
+      syncing={syncing}
+      onNewBlog={() => {
+        setActiveTab("blogs");
+        setOpenNewBlogSignal(true);
+      }}
+      userEmail={session.user.email}
+      userRole={access.role}
+      onSignOut={handleSignOut}
+    >
+      {activeTab === "dashboard" && (
+        <DashboardOverview
+          darkMode={darkMode}
+          events={events}
+          leads={leads}
+          blogs={blogs}
+          onNavigate={(t) => setActiveTab(t)}
+          onNewBlog={() => {
+            setActiveTab("blogs");
+            setOpenNewBlogSignal(true);
+          }}
+        />
+      )}
 
-        {!isSupabaseConfigured && (
-          <div className="mt-10 rounded-2xl border border-red-200 bg-white p-6 text-red-800" role="alert">
-            Supabase is not configured. Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to your local environment.
-          </div>
-        )}
+      {activeTab === "analytics" && (
+        <AnalyticsModule
+          darkMode={darkMode}
+          subTab={activeSub}
+          onSubTabChange={setSubTab}
+          events={events}
+        />
+      )}
 
-        {isSupabaseConfigured && checkingSession && <p className="mt-10 text-ink/60" role="status">Checking your session…</p>}
+      {activeTab === "leads" && (
+        <LeadsModule darkMode={darkMode} leads={leads} onRefresh={() => loadAll(true)} />
+      )}
 
-        {isSupabaseConfigured && !checkingSession && !session && (
-          <form onSubmit={handleLogin} className="mx-auto mt-16 max-w-md rounded-3xl border border-black/10 bg-white p-7 shadow-sm sm:p-9">
-            <h1 className="text-3xl font-medium tracking-tight">Admin sign in</h1>
-            <p className="mt-2 text-sm leading-relaxed text-ink/60">Sign in with an authorized Supabase account to manage blog posts.</p>
-            {error && <p className="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-800" role="alert">{error}</p>}
-            <label className="mt-6 block text-sm font-medium">
-              Email
-              <input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} className="mt-2 w-full rounded-xl border border-black/15 px-4 py-3 outline-none focus:border-accent" />
-            </label>
-            <label className="mt-4 block text-sm font-medium">
-              Password
-              <input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-black/15 px-4 py-3 outline-none focus:border-accent" />
-            </label>
-            <button disabled={busy} className="mt-6 w-full rounded-full bg-ink px-5 py-3 font-bold text-white transition hover:bg-accent hover:text-ink disabled:opacity-50">
-              {busy ? "Signing in…" : "Sign in"}
-            </button>
-            <Link to="/blog" className="mt-5 inline-flex items-center gap-2 text-sm text-ink/60 hover:text-accent"><ArrowLeft size={15} /> Back to blog</Link>
-          </form>
-        )}
+      {activeTab === "blogs" && (
+        <BlogCmsModule
+          darkMode={darkMode}
+          blogs={blogs}
+          onRefresh={() => loadAll(true)}
+          openNewSignal={openNewBlogSignal}
+          onClearNewSignal={() => setOpenNewBlogSignal(false)}
+        />
+      )}
 
-        {session && isBlogAdmin === null && (
-          <p className="mt-10 text-ink/60" role="status">Verifying administrator access…</p>
-        )}
+      {activeTab === "pages" && (
+        <SitePagesModule
+          darkMode={darkMode}
+          pages={pages}
+          settings={settings}
+          events={events}
+          onRefresh={() => loadAll(true)}
+        />
+      )}
 
-        {session && isBlogAdmin === false && (
-          <div className="mt-10 rounded-2xl border border-red-200 bg-white p-6 text-red-800" role="alert">
-            <h1 className="font-bold">This account is not authorized to manage blog posts.</h1>
-            <p className="mt-2 text-sm">In the Supabase SQL Editor, allowlist the signed-in user:</p>
-            <pre className="mt-3 overflow-x-auto rounded-xl bg-red-50 p-3 text-xs text-ink">
-              {`insert into public.blog_admins (user_id) values ('${session.user.id}') on conflict do nothing;`}
-            </pre>
-            {error && <p className="mt-3 text-sm">{error}</p>}
-          </div>
-        )}
+      {activeTab === "seo" && (
+        <SeoConsoleModule
+          darkMode={darkMode}
+          blogs={blogs}
+          pages={pages}
+          events={events}
+          crawlers={crawlers}
+          settings={settings}
+        />
+      )}
 
-        {session && isBlogAdmin && (
-          <div className="mt-10 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-            <section className="rounded-3xl border border-black/10 bg-white p-6 shadow-sm sm:p-8">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">New article</p>
-              <h1 className="mt-2 text-3xl font-medium tracking-tight">Write a blog post</h1>
-              <form onSubmit={handleCreatePost} className="mt-7 space-y-5">
-                <label className="block text-sm font-medium">
-                  Title
-                  <input required maxLength={160} value={title} onChange={(event) => {
-                    setTitle(event.target.value);
-                    setSlug(slugify(event.target.value));
-                  }} className="mt-2 w-full rounded-xl border border-black/15 px-4 py-3 outline-none focus:border-accent" />
-                </label>
-                <label className="block text-sm font-medium">
-                  URL slug
-                  <input required pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Use lowercase letters, numbers, and hyphens." value={slug} onChange={(event) => setSlug(slugify(event.target.value))} className="mt-2 w-full rounded-xl border border-black/15 px-4 py-3 outline-none focus:border-accent" />
-                </label>
-                <label className="block text-sm font-medium">
-                  Short description
-                  <textarea required rows="2" maxLength={300} value={excerpt} onChange={(event) => setExcerpt(event.target.value)} className="mt-2 w-full resize-y rounded-xl border border-black/15 px-4 py-3 outline-none focus:border-accent" />
-                </label>
-                <label className="block text-sm font-medium">
-                  Article content
-                  <textarea required rows="9" value={content} onChange={(event) => setContent(event.target.value)} placeholder="Write your article. Separate paragraphs with a blank line." className="mt-2 w-full resize-y rounded-xl border border-black/15 px-4 py-3 outline-none focus:border-accent" />
-                </label>
-                <label className="block text-sm font-medium">
-                  Cover image
-                  <span className="mt-2 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-black/20 px-4 py-4 text-sm text-ink/60 hover:border-accent">
-                    <UploadCloud size={19} aria-hidden="true" />
-                    {image ? image.name : "Choose an image"}
-                    <input type="file" accept="image/*" required onChange={(event) => setImage(event.target.files?.[0] || null)} className="sr-only" />
-                  </span>
-                </label>
-                <label className="flex items-center gap-3 text-sm font-medium">
-                  <input type="checkbox" checked={published} onChange={(event) => setPublished(event.target.checked)} className="h-4 w-4 accent-[#DA7844]" />
-                  Publish immediately
-                </label>
-                <button disabled={busy} className="w-full rounded-full bg-accent px-5 py-3 font-bold text-ink transition hover:bg-ink hover:text-white disabled:opacity-50">
-                  {busy ? "Saving…" : published ? "Publish article" : "Save draft"}
-                </button>
-              </form>
-              {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800" role="alert">{error}</p>}
-              {notice && <p className="mt-4 rounded-xl bg-green-50 p-3 text-sm text-green-800" role="status">{notice}</p>}
-            </section>
-
-            <section>
-              <div className="flex items-end justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">Content</p>
-                  <h2 className="mt-2 text-3xl font-medium tracking-tight">Your articles</h2>
-                </div>
-                <Link to="/blog" className="text-sm font-bold text-ink/60 hover:text-accent">View blog</Link>
-              </div>
-              <div className="mt-5 space-y-3">
-                {posts.map((post) => (
-                  <article key={post.id} className="flex gap-4 rounded-2xl border border-black/10 bg-white p-4">
-                    <img src={post.image_url} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" />
-                    <div className="min-w-0 flex-1">
-                      <h3 className="line-clamp-2 font-semibold leading-snug">{post.title}</h3>
-                      <p className="mt-1 text-xs text-ink/50">{post.published ? "Published" : "Draft"}</p>
-                      <button type="button" disabled={busy} onClick={() => handlePublishToggle(post)} className="mt-2 text-xs font-bold text-accentDark hover:underline disabled:opacity-50">
-                        {post.published ? "Unpublish" : "Publish"}
-                      </button>
-                    </div>
-                  </article>
-                ))}
-                {posts.length === 0 && <p className="rounded-2xl border border-black/10 bg-white p-5 text-sm text-ink/60">Your posts will appear here after you save one.</p>}
-              </div>
-            </section>
-          </div>
-        )}
-      </div>
-    </div>
+      {activeTab === "enterprise" && (
+        <EnterpriseModule
+          darkMode={darkMode}
+          media={media}
+          settings={settings}
+          auditLogs={auditLogs}
+          userRole={access.role}
+          onRefresh={() => loadAll(true)}
+        />
+      )}
+    </AdminLayout>
   );
 }

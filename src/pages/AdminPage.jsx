@@ -358,6 +358,7 @@ export default function AdminPage() {
           events={events}
           crawlers={crawlers}
           settings={settings}
+          onRefresh={() => loadAll(true)}
           onEditBlog={(id) => {
             setEditBlogId(id);
             setActiveTab("blogs");

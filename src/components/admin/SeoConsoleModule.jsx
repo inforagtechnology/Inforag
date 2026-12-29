@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
-import { AlertTriangle, Bot, CheckCircle2, Copy, Download, FileCode2, SearchCheck } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { AlertTriangle, Bot, CheckCircle2, Copy, Download, FileCode2, Save, SearchCheck } from "lucide-react";
+import { saveSiteSettings } from "../../lib/adminApi.js";
 import { computeSeoScore } from "../../lib/blogSeo.js";
 
 const STATIC_PATHS = [
@@ -26,10 +27,22 @@ export default function SeoConsoleModule({
   crawlers = [],
   settings,
   onEditBlog,
+  onRefresh,
 }) {
   const [sub, setSub] = useState("audit"); // 'audit' | 'inspector' | '404' | 'crawlers' | 'sitemap'
   const [inspectPath, setInspectPath] = useState("/");
   const [copied, setCopied] = useState(false);
+  const [robotsDraft, setRobotsDraft] = useState(
+    settings?.robotsTxt || "User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://inforag.com/sitemap.xml\n"
+  );
+  const [robotsNotice, setRobotsNotice] = useState("");
+  const [savingRobots, setSavingRobots] = useState(false);
+
+  useEffect(() => {
+    setRobotsDraft(
+      settings?.robotsTxt || "User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://inforag.com/sitemap.xml\n"
+    );
+  }, [settings?.robotsTxt]);
 
   const cardCls = darkMode ? "border-white/10 bg-[#141414] text-white" : "border-neutral-200 bg-white text-ink";
   const mutedCls = darkMode ? "text-white/55" : "text-neutral-500";
@@ -317,10 +330,53 @@ export default function SeoConsoleModule({
           </div>
 
           <div className={`rounded-2xl border p-5 ${cardCls}`}>
-            <h3 className="text-sm font-semibold">robots.txt</h3>
-            <pre className={`mt-3 max-h-80 overflow-auto rounded-xl p-3 font-mono text-[11px] ${softBg}`}>
-              {robotsTxt}
-            </pre>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold">robots.txt (editable)</h3>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={savingRobots}
+                  onClick={async () => {
+                    setSavingRobots(true);
+                    setRobotsNotice("");
+                    try {
+                      await saveSiteSettings({ ...settings, robotsTxt: robotsDraft });
+                      await onRefresh?.();
+                      setRobotsNotice("Saved to Supabase.");
+                    } catch (e) {
+                      setRobotsNotice(e.message || "Failed to save.");
+                    } finally {
+                      setSavingRobots(false);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[11px] font-bold text-ink disabled:opacity-60"
+                >
+                  <Save size={12} /> {savingRobots ? "Saving..." : "Save"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const blob = new Blob([robotsDraft], { type: "text/plain" });
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(blob);
+                    a.download = "robots.txt";
+                    a.click();
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-inherit px-2.5 py-1 text-[11px] font-semibold"
+                >
+                  <Download size={12} /> Download
+                </button>
+              </div>
+            </div>
+            {robotsNotice && (
+              <p className="mt-2 text-[11px] font-semibold text-emerald-500">{robotsNotice}</p>
+            )}
+            <textarea
+              rows={10}
+              value={robotsDraft}
+              onChange={(e) => setRobotsDraft(e.target.value)}
+              className={`mt-3 w-full rounded-xl border p-3 font-mono text-[11px] focus:outline-none ${inputCls}`}
+            />
           </div>
         </div>
       )}

@@ -43,6 +43,8 @@ export default function AdminPage() {
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem(THEME_STORAGE_KEY) !== "light");
   const [syncing, setSyncing] = useState(false);
   const [openNewBlogSignal, setOpenNewBlogSignal] = useState(false);
+  const [editBlogId, setEditBlogId] = useState(null);
+  const [schemaMissing, setSchemaMissing] = useState(false);
 
   const [blogs, setBlogs] = useState([]);
   const [leads, setLeads] = useState([]);
@@ -137,6 +139,16 @@ export default function AdminPage() {
     if (force) clearAdminCache();
     setSyncing(true);
     try {
+      // Detect if extended schema migration has been run in Supabase
+      supabase
+        .from("site_settings")
+        .select("id")
+        .limit(1)
+        .then(({ error: probeErr }) => {
+          setSchemaMissing(Boolean(probeErr));
+        })
+        .catch(() => setSchemaMissing(true));
+
       const [b, l, a, p, s, m, au] = await Promise.all([
         fetchAllAdminBlogs().catch(() => []),
         fetchLeads().catch(() => []),
@@ -282,6 +294,13 @@ export default function AdminPage() {
       userRole={access.role}
       onSignOut={handleSignOut}
     >
+      {schemaMissing && (
+        <div className="mb-5 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs leading-relaxed text-amber-500">
+          <strong className="block text-sm font-semibold">Action Required: Run Database Schema Migration</strong>
+          Your Supabase project does not have the new tables yet (<code>admin_profiles</code>, <code>site_settings</code>, <code>site_pages</code>, <code>leads</code>, <code>analytics_events</code>, <code>crawler_hits</code>, <code>media_library</code>, <code>audit_logs</code>, and extended <code>blog_posts</code> columns). Open <strong>Supabase Dashboard → SQL Editor → New query</strong>, paste <code>supabase/admin-analytics-schema.sql</code>, and click <strong>Run</strong>, then click <strong>Sync</strong> above.
+        </div>
+      )}
+
       {activeTab === "dashboard" && (
         <DashboardOverview
           darkMode={darkMode}
@@ -316,6 +335,8 @@ export default function AdminPage() {
           onRefresh={() => loadAll(true)}
           openNewSignal={openNewBlogSignal}
           onClearNewSignal={() => setOpenNewBlogSignal(false)}
+          editBlogId={editBlogId}
+          onClearEditBlogId={() => setEditBlogId(null)}
         />
       )}
 
@@ -337,6 +358,10 @@ export default function AdminPage() {
           events={events}
           crawlers={crawlers}
           settings={settings}
+          onEditBlog={(id) => {
+            setEditBlogId(id);
+            setActiveTab("blogs");
+          }}
         />
       )}
 

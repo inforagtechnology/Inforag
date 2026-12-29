@@ -2,12 +2,28 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ArrowUpRight, ChevronDown, Mail, Menu, Phone, X } from "lucide-react";
 import { COMPANY, NAV, SERVICES, SERVICE_ROUTES } from "../data.js";
+import { fetchSiteSettings } from "../lib/adminApi.js";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [pageVisibility, setPageVisibility] = useState({});
   const { pathname } = useLocation();
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteSettings()
+      .then((s) => {
+        if (active && s?.pageVisibility) setPageVisibility(s.pageVisibility);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const visibleNav = NAV.filter(([, to]) => pageVisibility[to] !== false);
 
   useEffect(() => {
     setOpen(false);
@@ -59,7 +75,7 @@ export default function Header() {
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-7 lg:flex lg:gap-9">
-            {NAV.map(([label, to]) => (
+            {visibleNav.map(([label, to]) => (
               label === "Services" ? (
                 <div key={label} className="group relative">
                   <NavLink
@@ -205,7 +221,7 @@ className={`absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-accent transiti
           </div>
 
           <ul className="my-6 space-y-0.5">
-            {NAV.map(([label, to]) => (
+            {visibleNav.map(([label, to]) => (
               label === "Services" ? (
                 <li key={label} className="border-b border-white/10 py-3.5">
                   <button

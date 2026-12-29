@@ -69,8 +69,68 @@ export default function BlogArticlePage() {
   }, [slug]);
 
   const headings = useMemo(() => (post ? extractHeadings(post.content) : []), [post]);
-  const stats = useMemo(() => (post ? getArticleStats(post) : { words: 0, readTime: "1 min read" }), [post]);
+  const stats = useMemo(() => {
+    if (!post) return { words: 0, readTime: "1 min read" };
+    const base = getArticleStats(post);
+    return post.reading_time_override ? { ...base, readTime: post.reading_time_override } : base;
+  }, [post]);
   const postCategory = useMemo(() => (post ? getPostCategory(post) : null), [post]);
+
+  // Apply dynamic SEO meta tags + JSON-LD schema (Article / FAQPage)
+  useEffect(() => {
+    if (!post) return undefined;
+    const prevTitle = document.title;
+    document.title = post.meta_title || `${htmlToText(post.title)} | Inforag Technology`;
+
+    let descTag = document.querySelector('meta[name="description"]');
+    const prevDesc = descTag?.getAttribute("content") || "";
+    if (descTag && (post.meta_description || post.excerpt)) {
+      descTag.setAttribute("content", post.meta_description || htmlToText(post.excerpt).slice(0, 160));
+    }
+
+    let canonicalTag = document.querySelector('link[rel="canonical"]');
+    const createdCanonical = !canonicalTag;
+    if (post.canonical_url) {
+      if (!canonicalTag) {
+        canonicalTag = document.createElement("link");
+        canonicalTag.setAttribute("rel", "canonical");
+        document.head.appendChild(canonicalTag);
+      }
+      canonicalTag.setAttribute("href", post.canonical_url);
+    }
+
+    const schemaPayload =
+      post.schema_json && Object.keys(post.schema_json).length > 0
+        ? post.schema_json
+        : Array.isArray(post.faqs) && post.faqs.some((f) => f?.question && f?.answer)
+          ? {
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: post.faqs
+                .filter((f) => f?.question && f?.answer)
+                .map((f) => ({
+                  "@type": "Question",
+                  name: f.question,
+                  acceptedAnswer: { "@type": "Answer", text: f.answer },
+                })),
+            }
+          : null;
+
+    let scriptEl = null;
+    if (schemaPayload) {
+      scriptEl = document.createElement("script");
+      scriptEl.type = "application/ld+json";
+      scriptEl.textContent = JSON.stringify(schemaPayload);
+      document.head.appendChild(scriptEl);
+    }
+
+    return () => {
+      document.title = prevTitle;
+      if (descTag && prevDesc) descTag.setAttribute("content", prevDesc);
+      if (createdCanonical && canonicalTag) canonicalTag.remove();
+      if (scriptEl) scriptEl.remove();
+    };
+  }, [post]);
 
   useEffect(() => {
     if (!headings.length) return undefined;
@@ -299,10 +359,50 @@ export default function BlogArticlePage() {
                   ))}
                 </div>
 
-                {/* Rich Article Body (supports headings, tables, lists, blockquotes) */}
+                {/* Rich Article Body (supports headings, tables, lists, blockquotes, Conclusion band) */}
                 <div className="mt-8">
                   <BlogContent content={post.content} rich />
                 </div>
+
+                {/* FAQs (from Blog CMS) */}
+                {Array.isArray(post.faqs) && post.faqs.some((f) => f?.question && f?.answer) && (
+                  <section className="mt-12 border-t border-neutral-200 pt-10" aria-label="Frequently Asked Questions">
+                    <h2 className="text-2xl font-medium tracking-tight text-ink sm:text-3xl">
+                      Frequently Asked Questions
+                    </h2>
+                    <div className="mt-5 space-y-3">
+                      {post.faqs
+                        .filter((f) => f?.question && f?.answer)
+                        .map((faq, idx) => (
+                          <details
+                            key={idx}
+                            className="group rounded-2xl border border-neutral-200 bg-white p-5 transition-colors open:border-accent/40"
+                          >
+                            <summary className="cursor-pointer list-none text-sm font-semibold text-ink sm:text-base">
+                              {faq.question}
+                            </summary>
+                            <p className="mt-3 text-sm leading-relaxed text-neutral-600">{faq.answer}</p>
+                          </details>
+                        ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* Custom Blog CTA (from Blog CMS) */}
+                {post.cta?.heading && (
+                  <div className="mt-12 flex flex-col items-start justify-between gap-5 rounded-3xl bg-ink p-7 text-white sm:flex-row sm:items-center sm:p-9">
+                    <div>
+                      <h3 className="text-xl font-medium sm:text-2xl">{post.cta.heading}</h3>
+                      {post.cta.text && <p className="mt-1.5 text-sm text-white/70">{post.cta.text}</p>}
+                    </div>
+                    <Link
+                      to={post.cta.buttonLink || "/contact"}
+                      className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full bg-accent px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-white"
+                    >
+                      {post.cta.buttonLabel || "Start a project"} <ArrowUpRight size={14} strokeWidth={2.5} />
+                    </Link>
+                  </div>
+                )}
 
                 {/* Publisher / Editorial Card */}
                 <div className="mt-14 flex flex-col gap-4 rounded-3xl border border-neutral-200 bg-mist/60 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">

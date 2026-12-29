@@ -1,6 +1,6 @@
 import { htmlToText } from "../components/BlogContent.jsx";
 
-export const GPT_BLOG_PROMPT = `Write a comprehensive, SEO-optimized blog article in clean HTML for Inforag Technology (AI Automation, Digital Marketing, SEO, Web Design & Dev).
+export const GPT_BLOG_PROMPT = `Write a comprehensive, SEO-optimized blog article in clean HTML for Inforag Technology (AI Automation, Digital Marketing, Local SEO, SEO, Social Media, Web Design & Dev).
 
 Return EXACTLY in this structure:
 Title: <Clear, compelling headline under 65 characters>
@@ -30,6 +30,25 @@ A: Concise, helpful answer one.
 Q: Question two?
 A: Concise, helpful answer two.`;
 
+const STOP_WORDS = new Set([
+  "the", "and", "for", "with", "that", "this", "from", "your", "into", "how", "what", "why",
+  "are", "was", "were", "have", "has", "had", "will", "would", "can", "could", "all", "our",
+  "more", "most", "best", "guide", "about", "when", "where", "which", "their", "there", "these",
+  "those", "than", "then", "also", "just", "over", "some", "such", "only", "very", "like", "make",
+  "does", "into", "they", "them", "been", "being", "each", "both", "much", "many", "very", "need",
+  "using", "used", "uses", "through", "between", "after", "before", "while", "should", "here",
+  "want", "know", "help", "even", "still", "every", "well", "good", "great", "high", "time",
+]);
+
+const KNOWN_CATEGORY_SLUGS = new Set([
+  "ai-automation",
+  "digital-marketing",
+  "local-seo",
+  "seo",
+  "social-media",
+  "web-design-dev",
+]);
+
 export function slugify(value) {
   return String(value || "")
     .toLowerCase()
@@ -39,12 +58,73 @@ export function slugify(value) {
     .replace(/^-|-$/g, "");
 }
 
+export function normalizeCategorySlug(raw) {
+  const s = slugify(raw);
+  if (KNOWN_CATEGORY_SLUGS.has(s)) return s;
+  if (/ai|automation|agent|llm|chatbot|workflow/.test(s)) return "ai-automation";
+  if (/local/.test(s) && /seo/.test(s)) return "local-seo";
+  if (/seo|search/.test(s)) return "seo";
+  if (/social|instagram|linkedin|facebook/.test(s)) return "social-media";
+  if (/web|design|dev|landing|react|ecommerce/.test(s)) return "web-design-dev";
+  if (/digital|marketing|ppc|ads|lead/.test(s)) return "digital-marketing";
+  return "";
+}
+
 export function estimateReadingTime(post) {
   const override = String(post?.reading_time_override || "").trim();
   if (override) return override;
   const text = `${htmlToText(post?.title || "")} ${htmlToText(post?.excerpt || "")} ${htmlToText(post?.content || "")}`;
   const words = text.trim().split(/\s+/).filter(Boolean).length;
   return `${Math.max(1, Math.round(words / 180))} min read`;
+}
+
+export function generateKeywordsFromArticle(post, existingBlogs = [], maxCount = 8) {
+  const titleText = htmlToText(post?.title || "");
+  const excerptText = htmlToText(post?.excerpt || "");
+  const bodyText = htmlToText(post?.content || "");
+
+  const freq = new Map();
+  const addTokens = (text, weight) => {
+    const words = String(text || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 3 && !STOP_WORDS.has(w) && !/^\d+$/.test(w));
+
+    words.forEach((w) => {
+      if (w.length >= 4) freq.set(w, (freq.get(w) || 0) + weight);
+    });
+
+    // Also detect meaningful 2-word phrases (bigrams)
+    for (let i = 0; i < words.length - 1; i++) {
+      const a = words[i];
+      const b = words[i + 1];
+      if (a.length >= 2 && b.length >= 3) {
+        const phrase = `${a} ${b}`;
+        freq.set(phrase, (freq.get(phrase) || 0) + weight * 1.4);
+      }
+    }
+  };
+
+  addTokens(titleText, 4);
+  addTokens(excerptText, 2.5);
+  addTokens(bodyText, 1);
+
+  const ranked = [...freq.entries()]
+    .filter(([, score]) => score >= 2)
+    .sort((a, b) => b[1] - a[1])
+    .map(([term]) => term);
+
+  // Also check existing articles' keywords for overlap/reinforcement
+  const existingPool = [];
+  (Array.isArray(existingBlogs) ? existingBlogs : []).forEach((b) => {
+    (Array.isArray(b?.keywords) ? b.keywords : []).forEach((k) => {
+      if (k && !existingPool.includes(k)) existingPool.push(k);
+    });
+  });
+
+  const combined = [...new Set([...ranked, ...existingPool])].slice(0, maxCount);
+  return combined;
 }
 
 export function generateFaqJsonLd(faqs = []) {
@@ -76,7 +156,8 @@ export function computeSeoScore(post) {
   const keywords = Array.isArray(post?.keywords) ? post.keywords.filter(Boolean) : [];
   const faqs = Array.isArray(post?.faqs) ? post.faqs.filter((f) => f?.question && f?.answer) : [];
   const hasH2 = /<h2\b/i.test(post?.content || "") || /^##\s+/m.test(post?.content || "");
-  const hasConclusion = /<h2[^>]*>\s*conclusion\s*<\/h2>/i.test(post?.content || "") || /^##\s+conclusion\s*$/im.test(post?.content || "");
+  const hasConclusion =
+    /<h2[^>]*>\s*conclusion\s*<\/h2>/i.test(post?.content || "") || /^##\s+conclusion\s*$/im.test(post?.content || "");
   const hasCover = Boolean(String(post?.image_url || "").trim());
   const hasCoverAlt = Boolean(String(post?.cover_alt || "").trim());
   const primaryKw = String(keywords[0] || "").toLowerCase();
@@ -89,7 +170,11 @@ export function computeSeoScore(post) {
     { label: "Cover image attached", ok: hasCover, weight: 8 },
     { label: "Cover image alt text", ok: hasCoverAlt, weight: 8 },
     { label: "Target keywords added (2+)", ok: keywords.length >= 2, weight: 10 },
-    { label: "Primary keyword in title/body", ok: Boolean(primaryKw) && `${title} ${bodyText}`.toLowerCase().includes(primaryKw), weight: 8 },
+    {
+      label: "Primary keyword in title/body",
+      ok: Boolean(primaryKw) && `${title} ${bodyText}`.toLowerCase().includes(primaryKw),
+      weight: 8,
+    },
     { label: "Article depth (300+ words)", ok: words >= 300, weight: 10 },
     { label: "Structured H2 headings", ok: hasH2, weight: 6 },
     { label: "Conclusion closing band (H2: Conclusion)", ok: hasConclusion, weight: 4 },
@@ -100,7 +185,7 @@ export function computeSeoScore(post) {
   return { score, words, checks };
 }
 
-export function autoOptimizeSeo(post) {
+export function autoOptimizeSeo(post, existingBlogs = []) {
   const cleanTitle = htmlToText(post.title || "").trim();
   const cleanBody = htmlToText(post.content || "").trim();
   const cleanExcerpt = htmlToText(post.excerpt || "").trim();
@@ -115,23 +200,14 @@ export function autoOptimizeSeo(post) {
   const nextMetaDesc =
     post.meta_description && post.meta_description.length >= 110 && post.meta_description.length <= 165
       ? post.meta_description
-      : descSource.slice(0, 155).replace(/\s+\S*$/, "");
+      : descSource.length > 155
+        ? descSource.slice(0, 155).replace(/\s+\S*$/, "")
+        : descSource;
 
   let nextKeywords = Array.isArray(post.keywords) ? post.keywords.filter(Boolean) : [];
   if (nextKeywords.length < 3) {
-    const stop = new Set(["the", "and", "for", "with", "that", "this", "from", "your", "into", "how", "what", "why", "are", "was", "have", "will", "can", "all", "our", "more", "best", "guide"]);
-    const freq = new Map();
-    `${cleanTitle} ${cleanExcerpt} ${cleanBody}`
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, " ")
-      .split(/\s+/)
-      .filter((w) => w.length >= 4 && !stop.has(w))
-      .forEach((w) => freq.set(w, (freq.get(w) || 0) + 1));
-    const derived = [...freq.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 6)
-      .map(([w]) => w);
-    nextKeywords = [...new Set([...nextKeywords, ...derived])].slice(0, 8);
+    const generated = generateKeywordsFromArticle(post, existingBlogs, 8);
+    nextKeywords = [...new Set([...nextKeywords, ...generated])].slice(0, 8);
   }
 
   return {
@@ -140,105 +216,176 @@ export function autoOptimizeSeo(post) {
     cover_alt: post.cover_alt || cleanTitle,
     meta_title: nextMetaTitle,
     meta_description: nextMetaDesc,
-    canonical_url: post.canonical_url || `https://inforag.com/blog/${post.category || "ai-automation"}/${nextSlug}`,
+    canonical_url:
+      post.canonical_url || `https://inforag.com/blog/${post.category || "ai-automation"}/${nextSlug}`,
     keywords: nextKeywords,
-    excerpt: cleanExcerpt || descSource.slice(0, 160),
+    excerpt: cleanExcerpt || descSource.slice(0, 180),
     reading_time_override: post.reading_time_override || estimateReadingTime(post),
   };
+}
+
+function inlineMd(s) {
+  return String(s || "")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
 }
 
 function markdownToSimpleHtml(md) {
   const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
   const out = [];
-  let inList = false;
+  let inUl = false;
+  let inOl = false;
+  let inCode = false;
+  let codeBuf = [];
+  let tableBuf = [];
 
-  const closeList = () => {
-    if (inList) {
-      out.push("</ul>");
-      inList = false;
+  const closeLists = () => {
+    if (inUl) { out.push("</ul>"); inUl = false; }
+    if (inOl) { out.push("</ol>"); inOl = false; }
+  };
+
+  const flushTable = () => {
+    if (tableBuf.length < 2) {
+      tableBuf.forEach((l) => out.push(`<p>${inlineMd(l)}</p>`));
+      tableBuf = [];
+      return;
     }
+    const splitRow = (row) =>
+      row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+    const headerCells = splitRow(tableBuf[0]);
+    const bodyStart = /^\|?[\s:-]+\|[\s|:-]*$/.test(tableBuf[1]) ? 2 : 1;
+    const thead = `<thead><tr>${headerCells.map((c) => `<th>${inlineMd(c)}</th>`).join("")}</tr></thead>`;
+    const tbody = `<tbody>${tableBuf
+      .slice(bodyStart)
+      .map((r) => `<tr>${splitRow(r).map((c) => `<td>${inlineMd(c)}</td>`).join("")}</tr>`)
+      .join("")}</tbody>`;
+    out.push(`<table>${thead}${tbody}</table>`);
+    tableBuf = [];
   };
 
   for (const rawLine of lines) {
-    const line = rawLine.trim();
-    if (!line) {
-      closeList();
+    const trimmed = rawLine.trim();
+
+    if (/^```/.test(trimmed)) {
+      closeLists();
+      if (tableBuf.length) flushTable();
+      if (inCode) {
+        out.push(`<pre><code>${codeBuf.join("\n").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></pre>`);
+        codeBuf = [];
+        inCode = false;
+      } else {
+        inCode = true;
+      }
       continue;
     }
-    const inline = (s) =>
-      s
-        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-        .replace(/\*(.+?)\*/g, "<em>$1</em>")
-        .replace(/`([^`]+)`/g, "<code>$1</code>")
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+    if (inCode) {
+      codeBuf.push(rawLine);
+      continue;
+    }
 
-    if (/^###\s+/.test(line)) {
-      closeList();
-      out.push(`<h3>${inline(line.replace(/^###\s+/, ""))}</h3>`);
-    } else if (/^##\s+/.test(line)) {
-      closeList();
-      out.push(`<h2>${inline(line.replace(/^##\s+/, ""))}</h2>`);
-    } else if (/^#\s+/.test(line)) {
-      closeList();
-      out.push(`<h1>${inline(line.replace(/^#\s+/, ""))}</h1>`);
-    } else if (/^[-*]\s+/.test(line)) {
-      if (!inList) {
-        out.push("<ul>");
-        inList = true;
-      }
-      out.push(`<li>${inline(line.replace(/^[-*]\s+/, ""))}</li>`);
-    } else if (/^>\s+/.test(line)) {
-      closeList();
-      out.push(`<blockquote>${inline(line.replace(/^>\s+/, ""))}</blockquote>`);
+    if (/^\|.*\|$/.test(trimmed)) {
+      closeLists();
+      tableBuf.push(trimmed);
+      continue;
+    } else if (tableBuf.length) {
+      flushTable();
+    }
+
+    if (!trimmed) {
+      closeLists();
+      continue;
+    }
+
+    if (/^---+$/.test(trimmed)) {
+      closeLists();
+      out.push("<hr />");
+    } else if (/^###\s+/.test(trimmed)) {
+      closeLists();
+      out.push(`<h3>${inlineMd(trimmed.replace(/^###\s+/, ""))}</h3>`);
+    } else if (/^##\s+/.test(trimmed)) {
+      closeLists();
+      out.push(`<h2>${inlineMd(trimmed.replace(/^##\s+/, ""))}</h2>`);
+    } else if (/^#\s+/.test(trimmed)) {
+      closeLists();
+      out.push(`<h1>${inlineMd(trimmed.replace(/^#\s+/, ""))}</h1>`);
+    } else if (/^[-*•]\s+/.test(trimmed)) {
+      if (inOl) { out.push("</ol>"); inOl = false; }
+      if (!inUl) { out.push("<ul>"); inUl = true; }
+      out.push(`<li>${inlineMd(trimmed.replace(/^[-*•]\s+/, ""))}</li>`);
+    } else if (/^\d+[.)]\s+/.test(trimmed)) {
+      if (inUl) { out.push("</ul>"); inUl = false; }
+      if (!inOl) { out.push("<ol>"); inOl = true; }
+      out.push(`<li>${inlineMd(trimmed.replace(/^\d+[.)]\s+/, ""))}</li>`);
+    } else if (/^>\s+/.test(trimmed)) {
+      closeLists();
+      out.push(`<blockquote>${inlineMd(trimmed.replace(/^>\s+/, ""))}</blockquote>`);
+    } else if (/^<(h[1-6]|p|ul|ol|table|blockquote|pre|div|hr)\b/i.test(trimmed)) {
+      closeLists();
+      out.push(trimmed);
     } else {
-      closeList();
-      out.push(`<p>${inline(line)}</p>`);
+      closeLists();
+      out.push(`<p>${inlineMd(trimmed)}</p>`);
     }
   }
-  closeList();
+
+  closeLists();
+  if (tableBuf.length) flushTable();
+  if (inCode && codeBuf.length) {
+    out.push(`<pre><code>${codeBuf.join("\n").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></pre>`);
+  }
   return out.join("\n");
 }
 
+function stripOuterFence(text) {
+  const m = text.match(/^```(?:html|markdown|md|txt)?\s*\n([\s\S]+?)\n```\s*$/i);
+  return m ? m[1].trim() : text;
+}
+
 export function parseSmartPaste(rawInput) {
-  const raw = String(rawInput || "").trim();
+  const raw = stripOuterFence(String(rawInput || "").replace(/\r\n/g, "\n").trim());
   if (!raw) return { detected: [], data: {} };
 
   const detected = [];
   const data = {};
 
-  const pickMeta = (patterns) => {
-    for (const re of patterns) {
-      const m = raw.match(re);
-      if (m?.[1]?.trim()) return m[1].trim();
-    }
-    return "";
+  // Match plain "Label: value" OR bold "**Label:** value" OR "- **Label:** value"
+  const pickField = (labelPattern) => {
+    const re = new RegExp(`^(?:[-*]\\s*)?(?:\\*\\*)?(?:${labelPattern})(?:\\*\\*)?\\s*:\\s*(?:\\*\\*)?(.+?)(?:\\*\\*)?$`, "im");
+    const m = raw.match(re);
+    return m?.[1]?.trim().replace(/^["'<]|["'>]$/g, "").trim() || "";
   };
 
-  // Extract metadata lines
-  const titleLine = pickMeta([/^Title:\s*(.+)$/im, /^#\s+(.+)$/m]);
-  const slugLine = pickMeta([/^Slug:\s*(.+)$/im]);
-  const categoryLine = pickMeta([/^Category:\s*(.+)$/im]);
-  const keywordsLine = pickMeta([/^Keywords?:\s*(.+)$/im]);
-  const metaTitleLine = pickMeta([/^Meta Title:\s*(.+)$/im]);
-  const metaDescLine = pickMeta([/^Meta Description:\s*(.+)$/im]);
-  const summaryLine = pickMeta([/^Summary:\s*(.+)$/im, /^Excerpt:\s*(.+)$/im]);
-  const ctaHeading = pickMeta([/^CTA Heading:\s*(.+)$/im]);
-  const ctaText = pickMeta([/^CTA Text:\s*(.+)$/im]);
-  const ctaButton = pickMeta([/^CTA Button:\s*(.+)$/im]);
+  const titleLine = pickField("Title|Headline|Blog Title") || (raw.match(/^#\s+(.+)$/m)?.[1]?.trim() || "");
+  const slugLine = pickField("Slug|URL Slug|Permalink");
+  const categoryLine = pickField("Category|Topic");
+  const keywordsLine = pickField("Keywords?|Tags?|Target Keywords?");
+  const metaTitleLine = pickField("Meta Title|SEO Title");
+  const metaDescLine = pickField("Meta Description|SEO Description");
+  const summaryLine = pickField("Summary|Excerpt|Short Summary|Quick Summary");
+  const ctaHeading = pickField("CTA Heading|CTA Title");
+  const ctaText = pickField("CTA Text|CTA Description|CTA Line");
+  const ctaButton = pickField("CTA Button|CTA Label");
 
-  // Extract HTML <title> / <meta> if pasted raw HTML
-  let bodyCandidate = raw;
-  const isHtmlDoc = /<(html|body|article|h[1-3]|p|ul|ol|table)\b/i.test(raw);
-  if (isHtmlDoc) {
+  // HTML document detection
+  const hasHtml = /<(html|body|article|h[1-6]|p|ul|ol|table|blockquote|pre)\b/i.test(raw);
+  let docBodyHtml = "";
+  if (hasHtml) {
     const doc = new DOMParser().parseFromString(raw, "text/html");
-    const docTitle = doc.querySelector("title")?.textContent?.trim() || doc.querySelector("h1")?.textContent?.trim() || "";
+    const docTitle =
+      doc.querySelector("title")?.textContent?.trim() ||
+      doc.querySelector("h1")?.textContent?.trim() ||
+      "";
     const docMetaDesc = doc.querySelector('meta[name="description"]')?.getAttribute("content")?.trim() || "";
     const docMetaKw = doc.querySelector('meta[name="keywords"]')?.getAttribute("content")?.trim() || "";
     if (!titleLine && docTitle) data.title = docTitle;
     if (!metaDescLine && docMetaDesc) data.meta_description = docMetaDesc;
-    if (!keywordsLine && docMetaKw) data.keywords = docMetaKw.split(",").map((s) => s.trim()).filter(Boolean);
+    if (!keywordsLine && docMetaKw) {
+      data.keywords = docMetaKw.split(",").map((s) => s.trim()).filter(Boolean);
+    }
     const articleEl = doc.querySelector("article") || doc.body;
-    bodyCandidate = articleEl?.innerHTML?.trim() || raw;
+    docBodyHtml = articleEl?.innerHTML?.trim() || "";
   }
 
   if (titleLine) data.title = titleLine;
@@ -246,12 +393,30 @@ export function parseSmartPaste(rawInput) {
     detected.push("Title");
     data.slug = slugLine ? slugify(slugLine) : slugify(data.title);
   }
-  if (categoryLine) data.category = slugify(categoryLine);
-  if (keywordsLine) data.keywords = keywordsLine.split(",").map((s) => s.trim()).filter(Boolean);
-  if (metaTitleLine || metaDescLine || data.keywords?.length) detected.push("SEO Meta");
+
+  if (categoryLine) {
+    const normalized = normalizeCategorySlug(categoryLine);
+    if (normalized) {
+      data.category = normalized;
+      detected.push("Category");
+    }
+  } else if (data.title) {
+    const inferred = normalizeCategorySlug(data.title);
+    if (inferred) data.category = inferred;
+  }
+
+  if (keywordsLine) {
+    data.keywords = keywordsLine.split(/[,;|]/).map((s) => s.trim()).filter(Boolean);
+  }
   if (metaTitleLine) data.meta_title = metaTitleLine;
   if (metaDescLine) data.meta_description = metaDescLine;
-  if (summaryLine) data.excerpt = summaryLine;
+  if (summaryLine) {
+    data.excerpt = summaryLine;
+    detected.push("Summary");
+  }
+  if (data.meta_title || data.meta_description || data.keywords?.length) {
+    detected.push("SEO Meta");
+  }
 
   if (ctaHeading || ctaText || ctaButton) {
     data.cta = {
@@ -263,37 +428,85 @@ export function parseSmartPaste(rawInput) {
     detected.push("CTA");
   }
 
-  // Extract FAQs (Q: / A: pairs)
-  const faqBlockMatch = raw.match(/(?:^|\n)FAQs?:\s*\n([\s\S]+)$/i);
-  const faqSource = faqBlockMatch ? faqBlockMatch[1] : raw;
+  // Extract FAQs across multiple formats (Q:/A:, **Q:**/**A:**, **Q1:**/**A1:**, ### Question?)
+  const faqHeaderMatch = raw.match(
+    /(?:^|\n)(?:#{1,4}\s*|\*\*)?(?:FAQs?|Frequently Asked Questions)(?:\*\*)?:?\s*\n([\s\S]+)$/i
+  );
+  const faqSource = faqHeaderMatch ? faqHeaderMatch[1] : raw;
   const faqs = [];
-  const qaRegex = /Q:\s*(.+?)\n+A:\s*([\s\S]+?)(?=\n+Q:|\n*$)/gi;
+
+  const qaRegex =
+    /(?:^|\n)(?:\d+[.)]\s*)?(?:\*\*)?Q\d*\s*:\s*(.+?)(?:\*\*)?\n+(?:\*\*)?A\d*\s*:\s*([\s\S]+?)(?=\n+(?:\d+[.)]\s*)?(?:\*\*)?Q\d*\s*:|\n*$)/gi;
   let m;
   while ((m = qaRegex.exec(faqSource)) !== null) {
-    faqs.push({ question: m[1].trim(), answer: m[2].trim() });
+    const q = m[1].replace(/^\*\*|\*\*$/g, "").trim();
+    const a = m[2].replace(/^\*\*|\*\*$/g, "").trim();
+    if (q && a) faqs.push({ question: q, answer: a });
   }
+
+  // Also parse "### Question?" style inside an explicit FAQ section
+  if (!faqs.length && faqHeaderMatch) {
+    const hRegex = /(?:^|\n)(?:###\s+|\*\*)([^\n?*#]+\?)(?:\*\*)?\s*\n+([^\n#][\s\S]*?)(?=\n+(?:###\s+|\*\*[^\n]+\?)|\n*$)/g;
+    while ((m = hRegex.exec(faqSource)) !== null) {
+      const q = m[1].trim();
+      const a = m[2].replace(/^A:\s*/i, "").trim();
+      if (q && a) faqs.push({ question: q, answer: a });
+    }
+  }
+
   if (faqs.length) {
     data.faqs = faqs;
     detected.push(`FAQs (${faqs.length})`);
   }
 
-  // Extract Body section cleanly
-  let bodyText = bodyCandidate;
-  const bodyMarker = raw.match(/(?:^|\n)Body:\s*\n([\s\S]+?)(?=\n+FAQs?:\s*\n|$)/i);
+  // Extract Body section cleanly (strip metadata header lines + FAQ block)
+  let bodyText = "";
+  const bodyMarker = raw.match(
+    /(?:^|\n)(?:#{1,3}\s*|\*\*)?Body(?:\*\*)?:\s*\n([\s\S]+?)(?=\n+(?:#{1,4}\s*|\*\*)?(?:FAQs?|Frequently Asked Questions)(?:\*\*)?:?\s*\n|$)/i
+  );
+
   if (bodyMarker) {
     bodyText = bodyMarker[1].trim();
-  } else if (!isHtmlDoc) {
+  } else if (docBodyHtml && !titleLine && !metaDescLine && !summaryLine) {
+    bodyText = docBodyHtml;
+  } else {
     bodyText = raw
-      .replace(/^(Title|Slug|Category|Keywords?|Meta Title|Meta Description|Summary|Excerpt|CTA Heading|CTA Text|CTA Button):.*$/gim, "")
-      .replace(/(?:^|\n)FAQs?:\s*\n[\s\S]*$/i, "")
+      .replace(
+        /^(?:[-*]\s*)?(?:\*\*)?(?:Title|Headline|Blog Title|Slug|URL Slug|Permalink|Category|Topic|Keywords?|Tags?|Target Keywords?|Meta Title|SEO Title|Meta Description|SEO Description|Summary|Excerpt|Short Summary|Quick Summary|CTA Heading|CTA Title|CTA Text|CTA Description|CTA Line|CTA Button|CTA Label)(?:\*\*)?\s*:.*$/gim,
+        ""
+      )
+      .replace(
+        /(?:^|\n)(?:#{1,4}\s*|\*\*)?(?:FAQs?|Frequently Asked Questions)(?:\*\*)?:?\s*\n[\s\S]*$/i,
+        ""
+      )
+      .replace(/^(?:#{1,3}\s*|\*\*)?Body(?:\*\*)?:\s*$/gim, "")
       .trim();
   }
 
   if (bodyText) {
-    data.content = /<(p|h[1-6]|ul|ol|table|blockquote|pre)\b/i.test(bodyText)
+    // If bodyText contains mixed HTML + Markdown, keep HTML; otherwise convert Markdown to clean HTML
+    const cleanBody = /<(p|h[1-6]|ul|ol|table|blockquote|pre)\b/i.test(bodyText)
       ? bodyText
       : markdownToSimpleHtml(bodyText);
+    data.content = cleanBody;
     detected.push("Body");
+
+    // Auto-fill summary/excerpt if missing
+    if (!data.excerpt) {
+      const plain = htmlToText(cleanBody).replace(/\s+/g, " ").trim();
+      if (plain.length > 40) {
+        data.excerpt = plain.slice(0, 165).replace(/\s+\S*$/, "");
+      }
+    }
+    // Auto-fill keywords if missing
+    if (!data.keywords?.length) {
+      const autoKw = generateKeywordsFromArticle(data, [], 6);
+      if (autoKw.length) data.keywords = autoKw;
+    }
+    // Auto-fill FAQ JSON-LD schema if FAQs detected
+    if (data.faqs?.length) {
+      data.schema_json = generateFaqJsonLd(data.faqs);
+    }
   }
 
   return { detected, data };
@@ -301,13 +514,10 @@ export function parseSmartPaste(rawInput) {
 
 export async function importArticleFile(file) {
   const name = (file?.name || "").toLowerCase();
-  if (name.endsWith(".html") || name.endsWith(".htm")) {
+  if (name.endsWith(".html") || name.endsWith(".htm") || name.endsWith(".md") || name.endsWith(".markdown") || name.endsWith(".txt")) {
     const text = await file.text();
-    return parseSmartPaste(text).data;
-  }
-  if (name.endsWith(".md") || name.endsWith(".markdown") || name.endsWith(".txt")) {
-    const text = await file.text();
-    return parseSmartPaste(text).data;
+    const res = parseSmartPaste(text);
+    return res.data;
   }
   if (name.endsWith(".pdf")) {
     const buf = await file.arrayBuffer();
@@ -322,7 +532,9 @@ export async function importArticleFile(file) {
     const extracted = strings.join(" ").replace(/\s+/g, " ").trim();
     return {
       title: file.name.replace(/\.pdf$/i, "").replace(/[-_]+/g, " "),
-      content: extracted ? `<p>${extracted}</p>` : "<p>Paste your PDF article text here (scanned PDFs cannot be extracted automatically in browser).</p>",
+      content: extracted
+        ? `<p>${extracted}</p>`
+        : "<p>Paste your PDF article text here (scanned PDFs cannot be extracted automatically in browser).</p>",
     };
   }
   throw new Error("Supported formats: .html, .md, .txt, or .pdf");

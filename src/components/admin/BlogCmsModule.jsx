@@ -43,6 +43,7 @@ import {
   computeSeoScore,
   estimateReadingTime,
   generateFaqJsonLd,
+  generateKeywordsFromArticle,
   importArticleFile,
   slugify,
 } from "../../lib/blogSeo.js";
@@ -127,6 +128,8 @@ export default function BlogCmsModule({
   onRefresh,
   openNewSignal,
   onClearNewSignal,
+  editBlogId,
+  onClearEditBlogId,
 }) {
   const [view, setView] = useState("list"); // 'list' | 'editor'
   const [listLayout, setListLayout] = useState("cards"); // 'cards' | 'table'
@@ -165,11 +168,20 @@ export default function BlogCmsModule({
   }, [openNewSignal]);
 
   useEffect(() => {
-    if (view === "editor" && editorMode === "write" && editorRef.current) {
-      if (editorRef.current.innerHTML !== (form.content || "")) {
-        editorRef.current.innerHTML = form.content || "<p></p>";
-      }
+    if (editBlogId && blogs.length > 0) {
+      const target = blogs.find((b) => b.id === editBlogId);
+      if (target) startEditBlog(target);
+      onClearEditBlogId?.();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editBlogId, blogs]);
+
+  // Keep contentEditable synced when toggling Write <-> Preview or changing article
+  useEffect(() => {
+    if (view === "editor" && editorMode === "write" && editorRef.current) {
+      editorRef.current.innerHTML = form.content || "<p></p>";
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, editorMode, form.id]);
 
   const cardCls = darkMode
@@ -367,13 +379,27 @@ export default function BlogCmsModule({
   };
 
   const handleAutoOptimize = () => {
-    const opt = autoOptimizeSeo(form);
+    const currentHtml = editorMode === "write" && editorRef.current ? editorRef.current.innerHTML : form.content;
+    const opt = autoOptimizeSeo({ ...form, content: currentHtml }, blogs);
     const faqSchema = generateFaqJsonLd(opt.faqs);
     setForm((prev) => ({
       ...opt,
+      content: currentHtml,
       schema_json_text: faqSchema ? JSON.stringify(faqSchema, null, 2) : prev.schema_json_text,
     }));
-    setNotice("SEO fields auto-optimized.");
+    setNotice("SEO meta title, description, keywords, canonical URL & schema auto-optimized.");
+  };
+
+  const handleAutoGenerateKeywords = () => {
+    const currentHtml = editorMode === "write" && editorRef.current ? editorRef.current.innerHTML : form.content;
+    const generated = generateKeywordsFromArticle({ ...form, content: currentHtml }, blogs, 8);
+    if (!generated.length) {
+      setError("Add a title or article body first so keywords can be generated.");
+      return;
+    }
+    setError("");
+    setForm((prev) => ({ ...prev, keywords: [...new Set([...prev.keywords, ...generated])].slice(0, 10) }));
+    setNotice(`Auto-generated ${generated.length} keywords.`);
   };
 
   const addKeyword = (raw) => {
@@ -388,11 +414,10 @@ export default function BlogCmsModule({
 
   useEffect(() => {
     if (!autoKeywords) return;
-    const pool = new Set();
-    blogs.forEach((b) => (Array.isArray(b.keywords) ? b.keywords.forEach((k) => pool.add(k)) : null));
-    const suggested = [...pool].slice(0, 6);
-    if (suggested.length) {
-      setForm((prev) => ({ ...prev, keywords: [...new Set([...prev.keywords, ...suggested])].slice(0, 10) }));
+    const currentHtml = editorMode === "write" && editorRef.current ? editorRef.current.innerHTML : form.content;
+    const generated = generateKeywordsFromArticle({ ...form, content: currentHtml }, blogs, 8);
+    if (generated.length) {
+      setForm((prev) => ({ ...prev, keywords: [...new Set([...prev.keywords, ...generated])].slice(0, 10) }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoKeywords]);
@@ -890,15 +915,24 @@ export default function BlogCmsModule({
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="text-xs font-semibold">Keywords</label>
-                  <label className={`inline-flex cursor-pointer items-center gap-2 text-[11px] font-medium ${mutedCls}`}>
-                    <input
-                      type="checkbox"
-                      checked={autoKeywords}
-                      onChange={(e) => setAutoKeywords(e.target.checked)}
-                      className="accent-accent"
-                    />
-                    Auto-generate keywords from existing articles
-                  </label>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={handleAutoGenerateKeywords}
+                      className="inline-flex items-center gap-1 rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1 text-[11px] font-bold text-accent hover:bg-accent hover:text-ink"
+                    >
+                      <Wand2 size={11} /> Auto-generate
+                    </button>
+                    <label className={`inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium ${mutedCls}`}>
+                      <input
+                        type="checkbox"
+                        checked={autoKeywords}
+                        onChange={(e) => setAutoKeywords(e.target.checked)}
+                        className="accent-accent"
+                      />
+                      Auto-sync keywords
+                    </label>
+                  </div>
                 </div>
                 <div className="mt-1.5 flex gap-2">
                   <input
@@ -1543,21 +1577,42 @@ export default function BlogCmsModule({
         onClose={() => setSmartPasteOpen(false)}
         darkMode={darkMode}
         onApply={(data) => {
+          const generatedSchema = data.schema_json
+            ? JSON.stringify(data.schema_json, null, 2)
+            : data.faqs?.length
+              ? JSON.stringify(generateFaqJsonLd(data.faqs), null, 2)
+              : "";
           setForm((prev) => ({
             ...prev,
             title: data.title || prev.title,
-            slug: data.slug || prev.slug,
+            slug: data.slug || prev.slug || (data.title ? slugify(data.title) : ""),
             category: data.category || prev.category,
             excerpt: data.excerpt || prev.excerpt,
-            meta_title: data.meta_title || prev.meta_title,
-            meta_description: data.meta_description || prev.meta_description,
+            cover_alt: prev.cover_alt || data.title || "",
+            meta_title: data.meta_title || prev.meta_title || (data.title ? data.title.slice(0, 60) : ""),
+            meta_description: data.meta_description || prev.meta_description || (data.excerpt ? data.excerpt.slice(0, 158) : ""),
             keywords: data.keywords?.length ? data.keywords : prev.keywords,
             faqs: data.faqs?.length ? data.faqs : prev.faqs,
             cta: data.cta ? { ...prev.cta, ...data.cta } : prev.cta,
+            schema_json_text: generatedSchema || prev.schema_json_text,
             content: data.content || prev.content,
           }));
-          if (editorRef.current && data.content) editorRef.current.innerHTML = data.content;
-          setNotice("Smart Paste applied successfully.");
+          if (editorRef.current && data.content) {
+            editorRef.current.innerHTML = data.content;
+          }
+          const filled = [
+            data.title && "Title",
+            data.slug && "Slug",
+            data.category && "Category",
+            data.excerpt && "Summary",
+            data.keywords?.length && `Keywords (${data.keywords.length})`,
+            data.content && "Article Body",
+            data.faqs?.length && `FAQs (${data.faqs.length})`,
+            data.cta && "CTA",
+            generatedSchema && "FAQ Schema",
+          ].filter(Boolean);
+          setError("");
+          setNotice(`Smart Paste auto-filled: ${filled.join(", ")}.`);
         }}
       />
     </div>

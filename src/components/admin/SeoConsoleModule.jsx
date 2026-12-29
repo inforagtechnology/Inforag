@@ -25,6 +25,7 @@ export default function SeoConsoleModule({
   events = [],
   crawlers = [],
   settings,
+  onEditBlog,
 }) {
   const [sub, setSub] = useState("audit"); // 'audit' | 'inspector' | '404' | 'crawlers' | 'sitemap'
   const [inspectPath, setInspectPath] = useState("/");
@@ -185,9 +186,20 @@ export default function SeoConsoleModule({
                         </p>
                       )}
                     </div>
-                    <span className={`text-lg font-bold ${row.score >= 80 ? "text-emerald-500" : row.score >= 50 ? "text-amber-500" : "text-rose-500"}`}>
-                      {row.score}/100
-                    </span>
+                    <div className="flex items-center gap-3">
+                      {row.type === "Blog" && onEditBlog && (
+                        <button
+                          type="button"
+                          onClick={() => onEditBlog(row.id)}
+                          className="rounded-lg border border-accent/40 bg-accent/15 px-3 py-1.5 text-[11px] font-bold text-accent hover:bg-accent hover:text-ink"
+                        >
+                          Quick Fix
+                        </button>
+                      )}
+                      <span className={`text-lg font-bold ${row.score >= 80 ? "text-emerald-500" : row.score >= 50 ? "text-amber-500" : "text-rose-500"}`}>
+                        {row.score}/100
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>

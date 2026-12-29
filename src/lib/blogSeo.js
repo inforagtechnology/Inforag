@@ -1,34 +1,32 @@
 import { htmlToText } from "../components/BlogContent.jsx";
 
-export const GPT_BLOG_PROMPT = `Write a comprehensive, SEO-optimized blog article in clean HTML for Inforag Technology (AI Automation, Digital Marketing, Local SEO, SEO, Social Media, Web Design & Dev).
+export const GPT_BLOG_PROMPT = `Write a comprehensive, SEO-optimized blog article for Inforag Technology (AI Automation, Digital Marketing, Local SEO, SEO, Social Media, Web Design & Dev).
 
-Return EXACTLY in this structure:
-Title: <Clear, compelling headline under 65 characters>
-Slug: <lowercase-hyphen-slug>
-Category: <ai-automation | digital-marketing | local-seo | seo | social-media | web-design-dev>
-Keywords: <comma-separated 5-8 target keywords>
-Meta Title: <50-60 chars>
-Meta Description: <140-158 chars>
-Summary: <2-sentence executive summary>
-CTA Heading: <Short closing call-to-action heading>
-CTA Text: <1-sentence supporting line>
-CTA Button: <2-4 word button label>
+IMPORTANT: Return ONLY ONE valid JSON code block. Do NOT add any explanation before or after the JSON. Do NOT wrap HTML inside extra markdown fences. Escape quotes inside JSON strings properly.
 
-Body:
-<p>Engaging opening paragraph...</p>
-<h2>Main Section Heading</h2>
-<p>Practical guidance with examples...</p>
-<h3>Sub-section Heading</h3>
-<ul><li>Actionable bullet point</li></ul>
-<table><thead><tr><th>Option</th><th>Best For</th><th>Impact</th></tr></thead><tbody><tr><td>...</td><td>...</td><td>...</td></tr></tbody></table>
-<h2>Conclusion</h2>
-<p>Clear summary and next step.</p>
+{
+  "title": "Clear, compelling headline (45-65 characters)",
+  "slug": "lowercase-hyphen-slug",
+  "category": "ai-automation",
+  "excerpt": "Concise 2-sentence executive summary of the article.",
+  "keywords": ["keyword 1", "keyword 2", "keyword 3", "keyword 4", "keyword 5"],
+  "meta_title": "SEO title (50-60 characters)",
+  "meta_description": "SEO description (140-158 characters)",
+  "cover_alt": "Descriptive alt text for cover image",
+  "cta": {
+    "heading": "Short closing call-to-action heading",
+    "text": "One supporting sentence explaining the next step.",
+    "buttonLabel": "Book a free call",
+    "buttonLink": "/contact"
+  },
+  "content": "<p>Engaging opening paragraph...</p><h2>Main Section Heading</h2><p>Detailed practical guidance with examples...</p><h3>Sub-section Heading</h3><ul><li>Actionable bullet point</li><li>Second actionable point</li></ul><table><thead><tr><th>Option</th><th>Best For</th><th>Impact</th></tr></thead><tbody><tr><td>Option A</td><td>Growing teams</td><td>High ROI</td></tr></tbody></table><h2>Conclusion</h2><p>Clear wrap-up and next step.</p>",
+  "faqs": [
+    { "question": "First common question?", "answer": "Clear, helpful answer." },
+    { "question": "Second common question?", "answer": "Clear, helpful answer." }
+  ]
+}
 
-FAQs:
-Q: Question one?
-A: Concise, helpful answer one.
-Q: Question two?
-A: Concise, helpful answer two.`;
+Allowed values for "category": "ai-automation", "digital-marketing", "local-seo", "seo", "social-media", "web-design-dev".`;
 
 const STOP_WORDS = new Set([
   "the", "and", "for", "with", "that", "this", "from", "your", "into", "how", "what", "why",
@@ -339,14 +337,113 @@ function markdownToSimpleHtml(md) {
 }
 
 function stripOuterFence(text) {
-  const m = text.match(/^```(?:html|markdown|md|txt)?\s*\n([\s\S]+?)\n```\s*$/i);
+  const m = text.match(/^```(?:json|html|markdown|md|txt)?\s*\n([\s\S]+?)\n```\s*$/i);
   return m ? m[1].trim() : text;
+}
+
+function tryExtractJsonArticle(raw) {
+  // Match fenced ```json ... ``` anywhere in pasted output, OR outermost { ... }
+  const fenced = raw.match(/```json\s*\n([\s\S]+?)\n```/i);
+  const candidate = fenced
+    ? fenced[1].trim()
+    : raw.startsWith("{") && raw.endsWith("}")
+      ? raw
+      : (() => {
+          const first = raw.indexOf("{");
+          const last = raw.lastIndexOf("}");
+          return first !== -1 && last > first ? raw.slice(first, last + 1) : "";
+        })();
+
+  if (!candidate) return null;
+  try {
+    const obj = JSON.parse(candidate);
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+    if (!obj.title && !obj.content && !obj.body) return null;
+    return obj;
+  } catch {
+    return null;
+  }
 }
 
 export function parseSmartPaste(rawInput) {
   const raw = stripOuterFence(String(rawInput || "").replace(/\r\n/g, "\n").trim());
-  if (!raw) return { detected: [], data: {} };
+  if (!raw) return { detected: [], data: {}, mode: "empty" };
 
+  // 1) PRIMARY: Exact JSON format (zero field-jumbling!)
+  const jsonObj = tryExtractJsonArticle(raw);
+  if (jsonObj) {
+    const detected = [];
+    const data = {};
+
+    if (typeof jsonObj.title === "string" && jsonObj.title.trim()) {
+      data.title = jsonObj.title.trim();
+      detected.push("Title");
+    }
+    if (typeof jsonObj.slug === "string" && jsonObj.slug.trim()) {
+      data.slug = slugify(jsonObj.slug);
+    } else if (data.title) {
+      data.slug = slugify(data.title);
+    }
+    if (typeof jsonObj.category === "string" && jsonObj.category.trim()) {
+      const cat = normalizeCategorySlug(jsonObj.category);
+      if (cat) {
+        data.category = cat;
+        detected.push("Category");
+      }
+    }
+    const rawExcerpt = jsonObj.excerpt || jsonObj.summary || "";
+    if (typeof rawExcerpt === "string" && rawExcerpt.trim()) {
+      data.excerpt = rawExcerpt.trim();
+      detected.push("Summary");
+    }
+    if (typeof jsonObj.cover_alt === "string" && jsonObj.cover_alt.trim()) {
+      data.cover_alt = jsonObj.cover_alt.trim();
+    }
+    if (Array.isArray(jsonObj.keywords)) {
+      data.keywords = jsonObj.keywords.map((k) => String(k || "").trim()).filter(Boolean);
+    } else if (typeof jsonObj.keywords === "string") {
+      data.keywords = jsonObj.keywords.split(/[,;|]/).map((k) => k.trim()).filter(Boolean);
+    }
+    if (typeof jsonObj.meta_title === "string" && jsonObj.meta_title.trim()) {
+      data.meta_title = jsonObj.meta_title.trim();
+    }
+    if (typeof jsonObj.meta_description === "string" && jsonObj.meta_description.trim()) {
+      data.meta_description = jsonObj.meta_description.trim();
+    }
+    if (data.meta_title || data.meta_description || data.keywords?.length) {
+      detected.push("SEO Meta");
+    }
+    if (jsonObj.cta && typeof jsonObj.cta === "object") {
+      data.cta = {
+        heading: String(jsonObj.cta.heading || "").trim(),
+        text: String(jsonObj.cta.text || "").trim(),
+        buttonLabel: String(jsonObj.cta.buttonLabel || "Start a project").trim(),
+        buttonLink: String(jsonObj.cta.buttonLink || "/contact").trim(),
+      };
+      if (data.cta.heading) detected.push("CTA");
+    }
+    const rawBody = jsonObj.content || jsonObj.body || "";
+    if (typeof rawBody === "string" && rawBody.trim()) {
+      const cleaned = rawBody.trim();
+      data.content = /<(p|h[1-6]|ul|ol|table|blockquote|pre)\b/i.test(cleaned)
+        ? cleaned
+        : markdownToSimpleHtml(cleaned);
+      detected.push("Body");
+    }
+    if (Array.isArray(jsonObj.faqs)) {
+      const validFaqs = jsonObj.faqs
+        .filter((f) => f && String(f.question || "").trim() && String(f.answer || "").trim())
+        .map((f) => ({ question: String(f.question).trim(), answer: String(f.answer).trim() }));
+      if (validFaqs.length) {
+        data.faqs = validFaqs;
+        data.schema_json = generateFaqJsonLd(validFaqs);
+        detected.push(`FAQs (${validFaqs.length})`);
+      }
+    }
+    return { detected, data, mode: "json" };
+  }
+
+  // 2) FALLBACK: Structured text / HTML / Markdown
   const detected = [];
   const data = {};
 

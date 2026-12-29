@@ -27,6 +27,7 @@ export default function SmartPasteModal({ open, onClose, onApply, darkMode }) {
     ? "border-white/15 bg-[#141414] text-white"
     : "border-neutral-200 bg-white text-ink";
   const mutedCls = darkMode ? "text-white/55" : "text-neutral-500";
+  const softBg = darkMode ? "bg-white/5 border-white/10" : "bg-mist/70 border-neutral-200";
   const areaCls = darkMode
     ? "border-white/15 bg-[#0A0A0A] text-white placeholder-white/35 focus:border-accent"
     : "border-neutral-300 bg-mist/40 text-ink placeholder-neutral-400 focus:border-accent focus:bg-white";
@@ -50,6 +51,8 @@ export default function SmartPasteModal({ open, onClose, onApply, darkMode }) {
     }
   };
 
+  const d = parsed.data || {};
+
   return createPortal(
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
@@ -66,7 +69,7 @@ export default function SmartPasteModal({ open, onClose, onApply, darkMode }) {
             <div>
               <h2 className="text-base font-semibold">Smart Paste &amp; Auto-Fill</h2>
               <p className={`text-xs ${mutedCls}`}>
-                Paste raw HTML, Markdown, or ChatGPT / Gemini output to auto-fill your article.
+                Best accuracy: use <strong>Copy Exact GPT Prompt</strong> (returns clean JSON so nothing gets jumbled).
               </p>
             </div>
           </div>
@@ -96,18 +99,23 @@ export default function SmartPasteModal({ open, onClose, onApply, darkMode }) {
                 className="inline-flex items-center gap-1.5 rounded-xl border border-accent/40 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent hover:text-ink"
               >
                 {copiedPrompt ? <Check size={13} /> : <Copy size={13} />}
-                {copiedPrompt ? "Prompt Copied!" : "Copy Exact GPT Prompt"}
+                {copiedPrompt ? "JSON Prompt Copied!" : "Copy Exact GPT Prompt"}
               </button>
             </div>
 
             {parsed.detected.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
+                {parsed.mode === "json" && (
+                  <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-500">
+                    Exact JSON
+                  </span>
+                )}
                 {parsed.detected.map((tag) => (
                   <span
                     key={tag}
                     className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-500"
                   >
-                    Detected: {tag}
+                    {tag}
                   </span>
                 ))}
               </div>
@@ -117,10 +125,42 @@ export default function SmartPasteModal({ open, onClose, onApply, darkMode }) {
           <textarea
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
-            rows={12}
-            placeholder="Paste HTML, Markdown, or structured ChatGPT/Gemini article here..."
+            rows={9}
+            placeholder='Paste the JSON block from ChatGPT/Gemini (recommended), OR raw HTML / Markdown...'
             className={`w-full rounded-2xl border p-4 font-mono text-xs leading-relaxed focus:outline-none ${areaCls}`}
           />
+
+          {/* Live Extracted Fields Preview so user verifies NOTHING is jumbled before applying */}
+          {parsed.detected.length > 0 && (
+            <div className={`space-y-2 rounded-2xl border p-4 text-xs ${softBg}`}>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-accent">
+                Detected Preview (will fill cleanly)
+              </p>
+              <div className="grid gap-1.5 sm:grid-cols-2">
+                {d.title && (
+                  <p className="truncate"><strong>Title:</strong> {d.title}</p>
+                )}
+                {d.category && (
+                  <p className="truncate"><strong>Category:</strong> {d.category}</p>
+                )}
+                {d.slug && (
+                  <p className="truncate font-mono text-[11px]"><strong>Slug:</strong> /blog/{d.slug}</p>
+                )}
+                {d.keywords?.length > 0 && (
+                  <p className="truncate"><strong>Keywords:</strong> {d.keywords.length} tags</p>
+                )}
+                {d.excerpt && (
+                  <p className="truncate sm:col-span-2"><strong>Summary:</strong> {d.excerpt}</p>
+                )}
+                {d.faqs?.length > 0 && (
+                  <p><strong>FAQs:</strong> {d.faqs.length} Q&amp;A pairs (+ FAQPage JSON-LD)</p>
+                )}
+                {d.cta?.heading && (
+                  <p className="truncate"><strong>CTA:</strong> {d.cta.heading}</p>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-end gap-2 border-t border-inherit px-6 py-4">

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Download, Mail, Phone, Search, Trash2 } from "lucide-react";
 import { deleteLead, exportCsv, updateLead } from "../../lib/adminApi.js";
 
@@ -69,6 +70,30 @@ export default function LeadsModule({ darkMode, leads = [], onRefresh }) {
     }
   };
 
+  const pipelineStats = useMemo(() => {
+    const counts = { new: 0, contacted: 0, qualified: 0, closed: 0 };
+    const byService = new Map();
+    leads.forEach((l) => {
+      if (counts[l.status] !== undefined) counts[l.status] += 1;
+      const svc = l.service || "General Inquiry";
+      byService.set(svc, (byService.get(svc) || 0) + 1);
+    });
+    return {
+      counts,
+      services: [...byService.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count).slice(0, 6),
+    };
+  }, [leads]);
+
+  const gridStroke = darkMode ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
+  const tickColor = darkMode ? "#9CA3AF" : "#6B7280";
+  const tooltipStyle = {
+    backgroundColor: darkMode ? "#1A1A1A" : "#FFFFFF",
+    border: darkMode ? "1px solid rgba(255,255,255,0.12)" : "1px solid #E5E7EB",
+    borderRadius: "12px",
+    fontSize: "12px",
+    color: darkMode ? "#FFFFFF" : "#0A0A0A",
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -86,6 +111,40 @@ export default function LeadsModule({ darkMode, leads = [], onRefresh }) {
           <Download size={13} /> Export CSV
         </button>
       </div>
+
+      {/* CRM Pipeline KPI Strip + Service Demand Chart */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {STATUSES.map((st) => (
+          <button
+            key={st}
+            type="button"
+            onClick={() => setStatusFilter(statusFilter === st ? "all" : st)}
+            className={`rounded-2xl border p-4 text-left transition-all ${cardCls} ${
+              statusFilter === st ? "ring-2 ring-accent" : "hover:border-accent/50"
+            }`}
+          >
+            <p className={`text-[10px] font-bold uppercase tracking-wider ${mutedCls}`}>{st}</p>
+            <p className="mt-1.5 text-2xl font-semibold">{pipelineStats.counts[st]}</p>
+          </button>
+        ))}
+      </div>
+
+      {pipelineStats.services.length > 0 && (
+        <div className={`rounded-2xl border p-5 ${cardCls}`}>
+          <h3 className="text-sm font-semibold">Leads by Service</h3>
+          <div className="mt-3 h-44">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={pipelineStats.services} margin={{ top: 6, right: 12, left: -18, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
+                <XAxis dataKey="name" stroke={tickColor} tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Bar dataKey="count" name="Leads" fill="#DA7844" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
 
       {/* Filters */}
       <div className={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between ${cardCls}`}>

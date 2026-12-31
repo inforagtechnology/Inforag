@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AlertTriangle, Bot, CheckCircle2, Copy, Download, FileCode2, Save, SearchCheck } from "lucide-react";
 import { saveSiteSettings } from "../../lib/adminApi.js";
 import { computeSeoScore } from "../../lib/blogSeo.js";
@@ -98,6 +99,31 @@ export default function SeoConsoleModule({
     ? Math.round(auditRows.reduce((s, r) => s + r.score, 0) / auditRows.length)
     : 0;
 
+  const scoreDistribution = useMemo(
+    () => [
+      { label: "Healthy (80–100)", count: auditRows.filter((r) => r.score >= 80).length, color: "#10B981" },
+      { label: "Needs Work (50–79)", count: auditRows.filter((r) => r.score >= 50 && r.score < 80).length, color: "#F59E0B" },
+      { label: "Critical (0–49)", count: auditRows.filter((r) => r.score < 50).length, color: "#F43F5E" },
+    ],
+    [auditRows]
+  );
+
+  const crawlerStats = useMemo(() => {
+    const map = new Map();
+    crawlers.forEach((c) => map.set(c.bot_name || "Unknown", (map.get(c.bot_name || "Unknown") || 0) + 1));
+    return [...map.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count).slice(0, 8);
+  }, [crawlers]);
+
+  const gridStroke = darkMode ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
+  const tickColor = darkMode ? "#9CA3AF" : "#6B7280";
+  const tooltipStyle = {
+    backgroundColor: darkMode ? "#1A1A1A" : "#FFFFFF",
+    border: darkMode ? "1px solid rgba(255,255,255,0.12)" : "1px solid #E5E7EB",
+    borderRadius: "12px",
+    fontSize: "12px",
+    color: darkMode ? "#FFFFFF" : "#0A0A0A",
+  };
+
   const hits404 = useMemo(
     () => events.filter((e) => e.event_type === "404").slice(0, 60),
     [events]
@@ -169,6 +195,27 @@ export default function SeoConsoleModule({
 
       {sub === "audit" && (
         <div className="space-y-4">
+          {auditRows.length > 0 && (
+            <div className={`rounded-2xl border p-5 ${cardCls}`}>
+              <h3 className="text-sm font-semibold">SEO Health Distribution</h3>
+              <div className="mt-3 h-44">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={scoreDistribution} margin={{ top: 6, right: 12, left: -18, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
+                    <XAxis dataKey="label" stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <Tooltip contentStyle={tooltipStyle} />
+                    <Bar dataKey="count" name="Pages / Blogs" radius={[8, 8, 0, 0]}>
+                      {scoreDistribution.map((entry) => (
+                        <Cell key={entry.label} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
+
           {duplicates.length > 0 && (
             <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-500">
               <strong>Duplicate Titles Detected:</strong>{" "}
@@ -262,33 +309,52 @@ export default function SeoConsoleModule({
       )}
 
       {sub === "crawlers" && (
-        <div className={`rounded-2xl border p-5 ${cardCls}`}>
-          {crawlers.length === 0 ? (
-            <p className={`text-xs ${mutedCls}`}>No crawler/bot hits logged yet.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[600px] text-left text-xs">
-                <thead className={`border-b border-inherit text-[10px] uppercase tracking-wider ${mutedCls}`}>
-                  <tr>
-                    <th className="py-2 pr-3">Time</th>
-                    <th className="py-2 pr-3">Bot</th>
-                    <th className="py-2 pr-3">Path</th>
-                    <th className="py-2">Country</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-inherit">
-                  {crawlers.slice(0, 60).map((c) => (
-                    <tr key={c.id}>
-                      <td className={`py-2 pr-3 whitespace-nowrap ${mutedCls}`}>{new Date(c.created_at).toLocaleString()}</td>
-                      <td className="py-2 pr-3 font-semibold text-accent">{c.bot_name}</td>
-                      <td className="py-2 pr-3 font-mono">{c.path}</td>
-                      <td className="py-2">{c.country || "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        <div className="space-y-4">
+          {crawlerStats.length > 0 && (
+            <div className={`rounded-2xl border p-5 ${cardCls}`}>
+              <h3 className="text-sm font-semibold">Crawler Hits by Bot</h3>
+              <div className="mt-3 h-44">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={crawlerStats} margin={{ top: 6, right: 12, left: -18, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
+                    <XAxis dataKey="name" stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <Tooltip contentStyle={tooltipStyle} />
+                    <Bar dataKey="count" name="Hits" fill="#DA7844" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </div>
           )}
+
+          <div className={`rounded-2xl border p-5 ${cardCls}`}>
+            {crawlers.length === 0 ? (
+              <p className={`text-xs ${mutedCls}`}>No crawler/bot hits logged yet.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[600px] text-left text-xs">
+                  <thead className={`border-b border-inherit text-[10px] uppercase tracking-wider ${mutedCls}`}>
+                    <tr>
+                      <th className="py-2 pr-3">Time</th>
+                      <th className="py-2 pr-3">Bot</th>
+                      <th className="py-2 pr-3">Path</th>
+                      <th className="py-2">Country</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-inherit">
+                    {crawlers.slice(0, 60).map((c) => (
+                      <tr key={c.id}>
+                        <td className={`py-2 pr-3 whitespace-nowrap ${mutedCls}`}>{new Date(c.created_at).toLocaleString()}</td>
+                        <td className="py-2 pr-3 font-semibold text-accent">{c.bot_name}</td>
+                        <td className="py-2 pr-3 font-mono">{c.path}</td>
+                        <td className="py-2">{c.country || "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         </div>
       )}
 

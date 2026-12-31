@@ -1,5 +1,19 @@
 import { useMemo, useState } from "react";
 import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
   Activity,
   ArrowUpRight,
   Clock,
@@ -21,6 +35,8 @@ const RANGES = [
   { id: 0, label: "All" },
 ];
 
+const PIE_COLORS = ["#DA7844", "#0EA5E9", "#10B981", "#8B5CF6", "#F59E0B"];
+
 export default function DashboardOverview({
   darkMode,
   events = [],
@@ -36,6 +52,15 @@ export default function DashboardOverview({
     : "border-neutral-200 bg-white text-ink";
   const mutedCls = darkMode ? "text-white/55" : "text-neutral-500";
   const softBg = darkMode ? "bg-white/5" : "bg-mist";
+  const gridStroke = darkMode ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
+  const tickColor = darkMode ? "#9CA3AF" : "#6B7280";
+  const tooltipStyle = {
+    backgroundColor: darkMode ? "#1A1A1A" : "#FFFFFF",
+    border: darkMode ? "1px solid rgba(255,255,255,0.12)" : "1px solid #E5E7EB",
+    borderRadius: "12px",
+    fontSize: "12px",
+    color: darkMode ? "#FFFFFF" : "#0A0A0A",
+  };
 
   const stats = useMemo(() => {
     const now = Date.now();
@@ -44,7 +69,9 @@ export default function DashboardOverview({
 
     const valid = events.filter((e) => !e.is_bot);
     const activeVisitors = new Set(
-      valid.filter((e) => new Date(e.created_at).getTime() >= fiveMinAgo).map((e) => e.visitor_id || e.session_id)
+      valid
+        .filter((e) => new Date(e.created_at).getTime() >= fiveMinAgo)
+        .map((e) => e.visitor_id || e.session_id)
     ).size;
 
     const inRange = cutoff ? valid.filter((e) => new Date(e.created_at).getTime() >= cutoff) : valid;
@@ -68,7 +95,7 @@ export default function DashboardOverview({
 
     const newLeads = leads.filter((l) => l.status === "new").length;
 
-    // Trend buckets
+    // Trend Area Chart
     const buckets = new Map();
     pageviews.forEach((e) => {
       const d = new Date(e.created_at);
@@ -83,24 +110,53 @@ export default function DashboardOverview({
     });
     const trend = [...buckets.values()]
       .sort((a, b) => a.label.localeCompare(b.label))
-      .slice(-14)
+      .slice(-18)
       .map((b) => ({ label: b.label, views: b.views, unique: b.visitors.size }));
 
-    // Top pages
-    const pageMap = new Map();
+    // Device Donut Chart
+    const devMap = new Map();
     pageviews.forEach((e) => {
-      pageMap.set(e.path, (pageMap.get(e.path) || 0) + 1);
+      const dev = (e.device_type || "desktop").toLowerCase();
+      devMap.set(dev, (devMap.get(dev) || 0) + 1);
     });
-    const topPages = [...pageMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const devices = [...devMap.entries()]
+      .map(([name, value]) => ({ name: name.charAt(0).toUpperCase() + name.slice(1), value }))
+      .sort((a, b) => b.value - a.value);
 
-    // Top CTAs / Chatbot FAQs
+    // Sources Breakdown
+    const srcMap = new Map();
+    pageviews.forEach((e) => {
+      let src = "Direct";
+      if (e.utm_source) src = e.utm_source;
+      else if (e.referrer) {
+        try {
+          src = new URL(e.referrer).hostname.replace(/^www\./, "");
+        } catch {
+          src = e.referrer.slice(0, 24);
+        }
+      }
+      srcMap.set(src, (srcMap.get(src) || 0) + 1);
+    });
+    const sources = [...srcMap.entries()]
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 5);
+
+    // Top Pages Bar Chart
+    const pageMap = new Map();
+    pageviews.forEach((e) => pageMap.set(e.path, (pageMap.get(e.path) || 0) + 1));
+    const topPages = [...pageMap.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([path, views]) => ({ path: path.length > 26 ? `${path.slice(0, 26)}…` : path, fullPath: path, views }));
+
+    // Top CTAs
     const ctaMap = new Map();
     inRange
       .filter((e) => e.last_clicked_cta)
-      .forEach((e) => {
-        ctaMap.set(e.last_clicked_cta, (ctaMap.get(e.last_clicked_cta) || 0) + 1);
-      });
+      .forEach((e) => ctaMap.set(e.last_clicked_cta, (ctaMap.get(e.last_clicked_cta) || 0) + 1));
     const topCtas = [...ctaMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const totalCtas = topCtas.reduce((s, [, c]) => s + c, 0) || 1;
 
     return {
       activeVisitors,
@@ -110,12 +166,13 @@ export default function DashboardOverview({
       bounceRate,
       avgLoadMs,
       trend,
+      devices,
+      sources,
       topPages,
       topCtas,
+      totalCtas,
     };
   }, [events, leads, rangeDays]);
-
-  const maxTrend = Math.max(1, ...stats.trend.map((t) => Math.max(t.views, t.unique)));
 
   const kpis = [
     { label: "Active Visitors (5m)", value: stats.activeVisitors, icon: Activity, accent: "text-emerald-500" },
@@ -138,7 +195,7 @@ export default function DashboardOverview({
         <div>
           <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Real-Time Overview</h2>
           <p className={`text-xs sm:text-sm ${mutedCls}`}>
-            Live telemetry, leads, and content health from your Supabase database (zero dummy data).
+            Interactive Recharts telemetry, leads, and content health from Supabase (zero dummy data).
           </p>
         </div>
 
@@ -175,7 +232,7 @@ export default function DashboardOverview({
         ))}
       </div>
 
-      {/* Traffic Trend Chart + Quick Shortcuts */}
+      {/* Gradient Area Chart + Quick Shortcuts */}
       <div className="grid gap-6 lg:grid-cols-12">
         <div className={`rounded-2xl border p-5 lg:col-span-8 ${cardCls}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -194,32 +251,31 @@ export default function DashboardOverview({
           </div>
 
           {stats.trend.length === 0 ? (
-            <div className={`mt-6 flex h-52 items-center justify-center rounded-xl text-xs ${softBg} ${mutedCls}`}>
+            <div className={`mt-6 flex h-60 items-center justify-center rounded-xl text-xs ${softBg} ${mutedCls}`}>
               No traffic recorded yet in this window. Visit your live site to start collecting real events.
             </div>
           ) : (
-            <div className="mt-5 flex h-56 items-end gap-2 overflow-x-auto pb-2">
-              {stats.trend.map((pt) => {
-                const vPct = Math.max(4, Math.round((pt.views / maxTrend) * 100));
-                const uPct = Math.max(4, Math.round((pt.unique / maxTrend) * 100));
-                return (
-                  <div key={pt.label} className="flex min-w-[36px] flex-1 flex-col items-center gap-1.5">
-                    <div className="flex h-44 w-full items-end justify-center gap-1">
-                      <div
-                        title={`${pt.label}: ${pt.views} views`}
-                        className="w-3 rounded-t-md bg-accent transition-all"
-                        style={{ height: `${vPct}%` }}
-                      />
-                      <div
-                        title={`${pt.label}: ${pt.unique} unique`}
-                        className="w-3 rounded-t-md bg-sky-500 transition-all"
-                        style={{ height: `${uPct}%` }}
-                      />
-                    </div>
-                    <span className={`text-[10px] ${mutedCls}`}>{pt.label}</span>
-                  </div>
-                );
-              })}
+            <div className="mt-4 h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={stats.trend} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="gradViews" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#DA7844" stopOpacity={0.45} />
+                      <stop offset="95%" stopColor="#DA7844" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="gradUnique" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#0EA5E9" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#0EA5E9" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
+                  <XAxis dataKey="label" stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Area type="monotone" dataKey="views" name="Page Views" stroke="#DA7844" strokeWidth={2.5} fill="url(#gradViews)" />
+                  <Area type="monotone" dataKey="unique" name="Unique Visitors" stroke="#0EA5E9" strokeWidth={2.5} fill="url(#gradUnique)" />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
           )}
         </div>
@@ -239,7 +295,7 @@ export default function DashboardOverview({
               <ArrowUpRight size={14} />
             </button>
             {[
-              { tab: "analytics", label: "Live Visitors & Map", meta: `${stats.activeVisitors} online now`, icon: Activity },
+              { tab: "analytics", label: "World Map & Live Visitors", meta: `${stats.activeVisitors} online now`, icon: Activity },
               { tab: "leads", label: "Leads Inbox", meta: `${leads.length} total leads`, icon: Inbox },
               { tab: "blogs", label: "Blog Manager", meta: `${blogs.length} articles`, icon: FileText },
               { tab: "seo", label: "Run SEO Audit", meta: "Pages & blogs", icon: SearchCheck },
@@ -266,22 +322,87 @@ export default function DashboardOverview({
         </div>
       </div>
 
-      {/* Top Pages & Top Clicked CTAs */}
+      {/* Devices Donut + Sources Donut */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className={`rounded-2xl border p-5 ${cardCls}`}>
+          <h3 className="text-sm font-semibold">Device Breakdown</h3>
+          {stats.devices.length === 0 ? (
+            <p className={`mt-4 text-xs ${mutedCls}`}>No device data yet.</p>
+          ) : (
+            <div className="mt-3 grid items-center gap-4 sm:grid-cols-2">
+              <div className="h-48">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={stats.devices}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius={48}
+                      outerRadius={74}
+                      paddingAngle={3}
+                    >
+                      {stats.devices.map((entry, idx) => (
+                        <Cell key={entry.name} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={tooltipStyle} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="space-y-2">
+                {stats.devices.map((d, idx) => (
+                  <div key={d.name} className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs ${softBg}`}>
+                    <span className="inline-flex items-center gap-2 font-medium">
+                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }} />
+                      {d.name}
+                    </span>
+                    <span className="font-bold">{d.value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className={`rounded-2xl border p-5 ${cardCls}`}>
+          <h3 className="text-sm font-semibold">Traffic Sources &amp; Referrers</h3>
+          {stats.sources.length === 0 ? (
+            <p className={`mt-4 text-xs ${mutedCls}`}>No referrer data yet.</p>
+          ) : (
+            <div className="mt-3 h-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={stats.sources} layout="vertical" margin={{ top: 4, right: 16, left: 10, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} horizontal={false} />
+                  <XAxis type="number" allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis type="category" dataKey="name" width={100} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Bar dataKey="value" name="Visits" radius={[0, 8, 8, 0]} fill="#DA7844" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Top Pages Bar Chart & Top Clicked CTAs */}
       <div className="grid gap-6 lg:grid-cols-2">
         <div className={`rounded-2xl border p-5 ${cardCls}`}>
           <h3 className="text-sm font-semibold">Top Pages</h3>
-          <div className="mt-4 space-y-2.5">
-            {stats.topPages.length === 0 ? (
-              <p className={`text-xs ${mutedCls}`}>No page views recorded yet.</p>
-            ) : (
-              stats.topPages.map(([path, count]) => (
-                <div key={path} className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs ${softBg}`}>
-                  <span className="truncate font-medium">{path}</span>
-                  <span className="ml-3 shrink-0 font-bold text-accent">{count}</span>
-                </div>
-              ))
-            )}
-          </div>
+          {stats.topPages.length === 0 ? (
+            <p className={`mt-4 text-xs ${mutedCls}`}>No page views recorded yet.</p>
+          ) : (
+            <div className="mt-3 h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={stats.topPages} layout="vertical" margin={{ top: 4, right: 16, left: 6, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} horizontal={false} />
+                  <XAxis type="number" allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis type="category" dataKey="path" width={125} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Bar dataKey="views" name="Views" radius={[0, 8, 8, 0]} fill="#0EA5E9" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
         </div>
 
         <div className={`rounded-2xl border p-5 ${cardCls}`}>
@@ -289,16 +410,26 @@ export default function DashboardOverview({
             <MousePointerClick size={15} className="text-accent" />
             Top Clicked CTAs
           </h3>
-          <div className="mt-4 space-y-2.5">
+          <div className="mt-4 space-y-3">
             {stats.topCtas.length === 0 ? (
               <p className={`text-xs ${mutedCls}`}>No CTA clicks tracked yet.</p>
             ) : (
-              stats.topCtas.map(([label, count]) => (
-                <div key={label} className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs ${softBg}`}>
-                  <span className="truncate font-medium">{label}</span>
-                  <span className="ml-3 shrink-0 font-bold text-accent">{count}</span>
-                </div>
-              ))
+              stats.topCtas.map(([label, count]) => {
+                const pct = Math.round((count / stats.totalCtas) * 100);
+                return (
+                  <div key={label}>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="truncate font-medium">{label}</span>
+                      <span className="ml-3 shrink-0 font-bold text-accent">
+                        {count} ({pct}%)
+                      </span>
+                    </div>
+                    <div className={`mt-1.5 h-2 overflow-hidden rounded-full ${softBg}`}>
+                      <div className="h-full rounded-full bg-accent" style={{ width: `${Math.max(4, pct)}%` }} />
+                    </div>
+                  </div>
+                );
+              })
             )}
           </div>
         </div>

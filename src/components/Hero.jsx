@@ -307,6 +307,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { Link } from "react-router-dom";
+import { usePageContent } from "../lib/usePageContent.js";
 
 const EASE = [0.22, 1, 0.36, 1];
 const HIDDEN_CLIP = "inset(-16% 100% -16% -4%)"; // text wipe: hidden state
@@ -444,6 +445,9 @@ export default function Hero() {
   const inView = useInView(heroRef, { once: false, amount: 0.15 });
   const reduceMotion = useReducedMotion();
   const [idx, setIdx] = useState(0);
+  const liveHero = usePageContent("/", {
+    label: "AI Automation & Digital Marketing Agency in Indore",
+  });
 
   /* Pointer -> cursor glow (px) and parallax (-0.5..0.5) */
   const mx = useMotionValue(0);
@@ -686,7 +690,7 @@ export default function Hero() {
             transition={{ duration: 0.6, ease: EASE }}
             className="text-base text-accent sm:text-lg"
           >
-            AI Automation &amp; Digital Marketing Agency in Indore
+            {liveHero.label}
           </motion.p>
 
           <h1 className="mt-4 min-h-[4.5em] text-[clamp(1.85rem,3.6vw,3.85rem)] font-medium leading-[1.12] tracking-tighter sm:mt-5 sm:min-h-[3.4em]">

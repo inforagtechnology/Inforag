@@ -12,6 +12,7 @@ import {
 } from "../lib/blogCategories.js";
 import BlogContent, { htmlToText } from "../components/BlogContent.jsx";
 import { PageTransition } from "../components/PageShell.jsx";
+import { usePageContent } from "../lib/usePageContent.js";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -28,6 +29,12 @@ function estimateReadTime(post) {
 export default function BlogPage() {
   const { category: categoryParam } = useParams();
   const activeCategory = getCategoryBySlug(categoryParam || "all");
+  const liveHeader = usePageContent("/blog", {
+    label: "Ideas & Insights",
+    title: "The Inforag",
+    accent: "Blog.",
+    subtitle: "Practical playbooks on AI automation, digital marketing, SEO, and building products that convert.",
+  });
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -77,7 +84,7 @@ export default function BlogPage() {
                 className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-accentDark"
               >
                 <Sparkles size={13} aria-hidden="true" />
-                Ideas &amp; Insights
+                {liveHeader.label}
               </motion.p>
               <motion.h1
                 initial={{ opacity: 0, y: 16 }}
@@ -85,10 +92,10 @@ export default function BlogPage() {
                 transition={{ duration: 0.5, delay: 0.05, ease: EASE }}
                 className="mt-2.5 text-[clamp(2.2rem,4.5vw,3.75rem)] font-medium leading-[1.06] tracking-tighter text-ink"
               >
-                The Inforag <span className="text-accent">Blog.</span>
+                {liveHeader.title} <span className="text-accent">{liveHeader.accent}</span>
               </motion.h1>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-600 sm:text-base">
-                Practical playbooks on AI automation, digital marketing, SEO, and building products that convert.
+                {liveHeader.subtitle}
               </p>
             </div>
 

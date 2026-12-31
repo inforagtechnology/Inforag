@@ -3,6 +3,7 @@ import { motion, useInView } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import SmartImage from "./SmartImage.jsx";
+import { fetchSiteSettings } from "../lib/adminApi.js";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -67,6 +68,23 @@ export default function StandOut() {
   const rafRef = useRef(0);
   const stepXRef = useRef(typeof window !== "undefined" && window.innerWidth < 640 ? 225 : 282);
   const [dragging, setDragging] = useState(false);
+  const [livePillars, setLivePillars] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteSettings()
+      .then((s) => {
+        if (active && Array.isArray(s?.standOut) && s.standOut.length === 6) {
+          setLivePillars(s.standOut);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const cards = livePillars || PILLARS;
 
   const scheduleRender = useRef(null);
 
@@ -242,9 +260,9 @@ export default function StandOut() {
           dragging ? "cursor-grabbing" : "cursor-grab"
         }`}
       >
-        {PILLARS.map((p, i) => (
+        {cards.map((p, i) => (
           <div
-            key={p.tag}
+            key={`${p.tag}-${i}`}
             ref={(el) => {
               cardRefs.current[i] = el;
             }}

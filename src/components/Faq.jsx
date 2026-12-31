@@ -1,16 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { FAQS } from "../data.js";
+import { fetchSiteSettings } from "../lib/adminApi.js";
 import { Reveal } from "./Reveal.jsx";
 
 export default function Faq() {
   const [open, setOpen] = useState(0);
+  const [liveFaqs, setLiveFaqs] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteSettings()
+      .then((s) => {
+        if (active && Array.isArray(s?.faqs) && s.faqs.length > 0) setLiveFaqs(s.faqs);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const items = liveFaqs && liveFaqs.length > 0 ? liveFaqs : FAQS;
   return (
     <section id="faq" className="bg-mist py-24 sm:py-32">
       <div className="mx-auto max-w-[1100px] px-5 sm:px-8">
         <Reveal as="h2" className="text-[clamp(2rem,4.5vw,3.5rem)] font-medium tracking-tight">Frequently asked questions.</Reveal>
         <Reveal delay={0.08} className="mt-12 divide-y divide-neutral-300 border-y border-neutral-300">
-          {FAQS.map((f, i) => {
+          {items.map((f, i) => {
             const isOpen = open === i;
             return (
               <div key={f.q} className="transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-black/[0.02]">

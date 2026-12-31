@@ -6,6 +6,8 @@ import {
   EyeOff,
   FileEdit,
   Globe,
+  HelpCircle,
+  LayoutTemplate,
   Monitor,
   Plus,
   RotateCcw,
@@ -18,6 +20,7 @@ import { deleteSitePage, saveSitePage, saveSiteSettings } from "../../lib/adminA
 import { slugify } from "../../lib/blogSeo.js";
 import { clearPageContentCache } from "../../lib/usePageContent.js";
 import { WORKS as DEFAULT_WORKS } from "../../data.js";
+import SiteSectionsEditor from "./SiteSectionsEditor.jsx";
 
 const CORE_ROUTES = [
   {
@@ -320,6 +323,8 @@ export default function SitePagesModule({
       <div className={`inline-flex flex-wrap gap-1.5 rounded-2xl border p-1.5 ${cardCls}`}>
         {[
           ["content", "Core Page Content & Preview", FileEdit],
+          ["sections", "Company & Stand Out", LayoutTemplate],
+          ["faqs", "FAQs", HelpCircle],
           ["works", "Works / Case Studies", Briefcase],
           ["pages", "Custom Pages (/p/:slug)", Globe],
           ["visibility", "Nav Visibility", Eye],
@@ -607,6 +612,17 @@ export default function SitePagesModule({
             </div>
           </div>
         </div>
+      )}
+
+      {(sub === "sections" || sub === "faqs") && (
+        <SiteSectionsEditor
+          mode={sub}
+          darkMode={darkMode}
+          settings={settings}
+          onRefresh={onRefresh}
+          onNotice={setNotice}
+          onError={setError}
+        />
       )}
 
       {/* 2) WORKS / CASE STUDIES CMS */}

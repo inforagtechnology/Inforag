@@ -1,15 +1,36 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import RevealText from "./RevealText.jsx";
 import { Reveal } from "./Reveal.jsx";
+import { fetchSiteSettings } from "../lib/adminApi.js";
 
 const EASE = [0.22, 1, 0.36, 1];
+const DEFAULTS = {
+  label: "Company",
+  sideNote: "Over a decade helping businesses work smarter and grow online.",
+  title: "Inforag Technology brings AI automation, digital marketing, and creative under",
+  accent: "one roof.",
+  body: "For over a decade, we have helped businesses simplify everyday processes and build a stronger online presence with one accountable team.",
+};
 
 export default function Company() {
   const headingRef = useRef(null);
   const headingInView = useInView(headingRef, { once: false, amount: 0.25 });
+  const [copy, setCopy] = useState(DEFAULTS);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteSettings()
+      .then((s) => {
+        if (active && s?.companyIntro) setCopy({ ...DEFAULTS, ...s.companyIntro });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <section id="company" className="bg-paper py-24 sm:py-32">
@@ -18,10 +39,10 @@ export default function Company() {
           <div>
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-neutral-500">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-              Company
+              {copy.label}
             </p>
             <p className="mt-3 text-sm leading-relaxed text-neutral-500">
-              Over a decade helping businesses work smarter and grow online.
+              {copy.sideNote}
             </p>
           </div>
           <Link
@@ -42,9 +63,9 @@ export default function Company() {
             transition={{ duration: 0.6, ease: EASE }}
             className="max-w-4xl text-[clamp(2.1rem,4.5vw,3.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink"
           >
-            Inforag Technology brings AI automation, digital marketing, and creative under{" "}
+            {copy.title}{" "}
             <span className="relative inline-block text-accent">
-              one roof.
+              {copy.accent}
               <motion.span
                 aria-hidden="true"
                 initial={{ scaleX: 0 }}
@@ -57,7 +78,7 @@ export default function Company() {
 
           <RevealText
             className="mt-8 max-w-3xl text-[clamp(1.2rem,2.1vw,1.65rem)] font-normal leading-[1.55] tracking-[-0.015em]"
-            text="For over a decade, we have helped businesses simplify everyday processes and build a stronger online presence with one accountable team."
+            text={copy.body}
           />
         </div>
       </div>

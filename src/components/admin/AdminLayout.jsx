@@ -154,7 +154,7 @@ export default function AdminLayout({
   return (
     <div className={`min-h-screen transition-colors duration-200 ${bg} ${darkMode ? "dark" : ""}`}>
       {/* Desktop Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-30 hidden w-64 border-r lg:block ${sidebarCls}`}>
+      <aside className={`fixed inset-y-0 left-0 z-30 hidden w-60 border-r lg:block ${sidebarCls}`}>
         {sidebarContent}
       </aside>
 
@@ -174,8 +174,8 @@ export default function AdminLayout({
       )}
 
       {/* Main Content Area */}
-      <div className="flex min-h-screen flex-col lg:pl-64">
-        <header className={`sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b px-4 backdrop-blur-md sm:px-6 ${topbarCls}`}>
+      <div className="flex min-h-screen flex-col lg:pl-60">
+        <header className={`sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b px-4 backdrop-blur-md sm:px-6 ${topbarCls}`}>
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -218,15 +218,15 @@ export default function AdminLayout({
             <button
               type="button"
               onClick={onNewBlog}
-              className="hidden h-9 items-center gap-1.5 rounded-xl bg-accent px-3.5 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-accentDark hover:text-white sm:inline-flex"
+              className="inline-flex h-8 items-center gap-1 rounded-lg bg-accent px-3 text-[11px] font-bold uppercase tracking-wider text-ink transition-colors hover:bg-accentDark hover:text-white lg:hidden"
             >
-              <Plus size={14} strokeWidth={2.5} />
-              New Blog
+              <Plus size={13} strokeWidth={2.5} />
+              New
             </button>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
+        <main className="mx-auto w-full max-w-[1380px] flex-1 p-4 sm:p-6">
           {children}
         </main>
       </div>

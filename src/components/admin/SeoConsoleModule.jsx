@@ -159,9 +159,9 @@ export default function SeoConsoleModule({
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Built-in SEO Console</h2>
-          <p className={`text-xs sm:text-sm ${mutedCls}`}>
-            Automated audit, Google SERP preview, duplicate detector, 404 monitor, crawler hits, and live sitemap.xml.
+          <h2 className="text-xl font-semibold tracking-tight">SEO Console</h2>
+          <p className={`text-xs ${mutedCls}`}>
+            Audit, SERP preview, crawlers, sitemap &amp; robots.txt.
           </p>
         </div>
         <div className={`rounded-2xl border px-4 py-2 text-center ${cardCls}`}>

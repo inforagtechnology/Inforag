@@ -189,13 +189,13 @@ export default function DashboardOverview({
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header + Range Filter */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Real-Time Overview</h2>
-          <p className={`text-xs sm:text-sm ${mutedCls}`}>
-            Interactive Recharts telemetry, leads, and content health from Supabase (zero dummy data).
+          <h2 className="text-xl font-semibold tracking-tight">Overview</h2>
+          <p className={`text-xs ${mutedCls}`}>
+            Live visitors, leads, and website performance.
           </p>
         </div>
 
@@ -220,14 +220,16 @@ export default function DashboardOverview({
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
         {kpis.map(({ label, value, icon: Icon, accent }) => (
-          <div key={label} className={`rounded-2xl border p-4 transition-colors ${cardCls}`}>
+          <div key={label} className={`rounded-2xl border p-4 transition-all hover:border-accent/40 ${cardCls}`}>
             <div className="flex items-center justify-between gap-2">
-              <span className={`text-[11px] font-semibold ${mutedCls}`}>{label}</span>
-              <Icon size={15} className={accent} />
+              <span className={`text-[11px] font-medium ${mutedCls}`}>{label}</span>
+              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ${softBg}`}>
+                <Icon size={14} className={accent} />
+              </span>
             </div>
-            <p className="mt-2.5 text-2xl font-semibold tracking-tight">{value}</p>
+            <p className="mt-3 text-2xl font-semibold tracking-tight">{value}</p>
           </div>
         ))}
       </div>

@@ -98,9 +98,9 @@ export default function LeadsModule({ darkMode, leads = [], onRefresh }) {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Leads &amp; Forms CRM</h2>
-          <p className={`text-xs sm:text-sm ${mutedCls}`}>
-            Unified inbox of every inquiry submitted across the website.
+          <h2 className="text-xl font-semibold tracking-tight">Leads &amp; CRM</h2>
+          <p className={`text-xs ${mutedCls}`}>
+            All website inquiries in one inbox.
           </p>
         </div>
         <button

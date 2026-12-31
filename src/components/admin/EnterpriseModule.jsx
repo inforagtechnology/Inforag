@@ -22,13 +22,14 @@ import {
 
 export default function EnterpriseModule({
   darkMode,
+  section = "settings", // 'media' | 'settings'
   media = [],
   settings,
   auditLogs = [],
   userRole,
   onRefresh,
 }) {
-  const [sub, setSub] = useState("media"); // 'media' | 'alerts' | 'users' | 'audit'
+  const [sub, setSub] = useState(section === "media" ? "media" : "alerts"); // 'alerts' | 'users' | 'audit'
   const [form, setForm] = useState(settings);
   const [users, setUsers] = useState([]);
   const [newUser, setNewUser] = useState({ email: "", password: "", fullName: "", role: "editor" });
@@ -37,6 +38,10 @@ export default function EnterpriseModule({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const uploadRef = useRef(null);
+
+  useEffect(() => {
+    setSub(section === "media" ? "media" : "alerts");
+  }, [section]);
 
   useEffect(() => {
     setForm(settings);
@@ -138,43 +143,52 @@ export default function EnterpriseModule({
     }
   };
 
+  const isMediaOnly = section === "media";
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Media, Alerts &amp; Enterprise</h2>
-          <p className={`text-xs sm:text-sm ${mutedCls}`}>
-            Media Library, Resend alerts, WhatsApp URL, webhooks, backups, team roles, and audit logs.
+          <h2 className="text-xl font-semibold tracking-tight">
+            {isMediaOnly ? "Media Library" : "Settings & Team"}
+          </h2>
+          <p className={`text-xs ${mutedCls}`}>
+            {isMediaOnly
+              ? "Upload, copy URLs, and manage your Supabase Storage images."
+              : "Alerts, webhooks, team roles, audit logs, and full JSON backups."}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => exportFullBackup().then(() => setNotice("Full JSON backup downloaded."))}
-          className="inline-flex h-9 w-fit items-center gap-1.5 rounded-xl bg-accent px-4 text-xs font-bold uppercase tracking-wider text-ink hover:bg-accentDark hover:text-white"
-        >
-          <DatabaseBackup size={14} /> Export JSON Backup
-        </button>
+        {!isMediaOnly && (
+          <button
+            type="button"
+            onClick={() => exportFullBackup().then(() => setNotice("Full JSON backup downloaded."))}
+            className="inline-flex h-9 w-fit items-center gap-1.5 rounded-xl bg-accent px-4 text-xs font-bold uppercase tracking-wider text-ink hover:bg-accentDark hover:text-white"
+          >
+            <DatabaseBackup size={14} /> Export JSON Backup
+          </button>
+        )}
       </div>
 
-      <div className={`flex flex-wrap gap-1.5 rounded-2xl border p-1.5 ${cardCls}`}>
-        {[
-          ["media", "Media Library", ImageIcon],
-          ["alerts", "Alerts & Integrations", Bell],
-          ["users", "Team & Roles", Users],
-          ["audit", "Audit Logs", Shield],
-        ].map(([id, label, Icon]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setSub(id)}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold ${
-              sub === id ? "bg-accent text-ink" : mutedCls
-            }`}
-          >
-            <Icon size={13} /> {label}
-          </button>
-        ))}
-      </div>
+      {!isMediaOnly && (
+        <div className={`flex flex-wrap gap-1.5 rounded-2xl border p-1.5 ${cardCls}`}>
+          {[
+            ["alerts", "Alerts & Integrations", Bell],
+            ["users", "Team & Roles", Users],
+            ["audit", "Audit Logs", Shield],
+          ].map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setSub(id)}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold ${
+                sub === id ? "bg-accent text-ink" : mutedCls
+              }`}
+            >
+              <Icon size={13} /> {label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {notice && <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-500">{notice}</p>}
       {error && <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs text-red-500">{error}</p>}

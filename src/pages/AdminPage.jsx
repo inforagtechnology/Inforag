@@ -28,7 +28,7 @@ const TAB_STORAGE_KEY = "ir_admin_active_tab";
 const SUB_STORAGE_KEY = "ir_admin_active_sub";
 const THEME_STORAGE_KEY = "ir_admin_theme";
 
-const VALID_TABS = new Set(["dashboard", "analytics", "leads", "blogs", "pages", "seo", "enterprise"]);
+const VALID_TABS = new Set(["dashboard", "analytics", "leads", "blogs", "pages", "seo", "media", "settings"]);
 
 export default function AdminPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -57,7 +57,7 @@ export default function AdminPage() {
 
   // Resolve persisted tab & sub-tab from URL query params or sessionStorage
   const rawTab = searchParams.get("tab") || sessionStorage.getItem(TAB_STORAGE_KEY) || "dashboard";
-  const activeTab = VALID_TABS.has(rawTab) ? rawTab : "dashboard";
+  const activeTab = rawTab === "enterprise" ? "settings" : VALID_TABS.has(rawTab) ? rawTab : "dashboard";
   const activeSub = searchParams.get("sub") || sessionStorage.getItem(SUB_STORAGE_KEY) || "live";
 
   const setActiveTab = useCallback(
@@ -366,9 +366,10 @@ export default function AdminPage() {
         />
       )}
 
-      {activeTab === "enterprise" && (
+      {(activeTab === "media" || activeTab === "settings") && (
         <EnterpriseModule
           darkMode={darkMode}
+          section={activeTab}
           media={media}
           settings={settings}
           auditLogs={auditLogs}

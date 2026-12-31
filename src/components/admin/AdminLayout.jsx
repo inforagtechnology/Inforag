@@ -6,6 +6,7 @@ import {
   ExternalLink,
   FileText,
   Globe,
+  Image as ImageIcon,
   Inbox,
   LayoutDashboard,
   LogOut,
@@ -14,7 +15,7 @@ import {
   Plus,
   RefreshCw,
   SearchCheck,
-  ShieldCheck,
+  Settings,
   Sun,
   X,
 } from "lucide-react";
@@ -26,7 +27,8 @@ const NAV_ITEMS = [
   { id: "blogs", label: "Blog CMS", icon: FileText },
   { id: "pages", label: "Site Pages", icon: Globe },
   { id: "seo", label: "SEO Console", icon: SearchCheck },
-  { id: "enterprise", label: "Media & Settings", icon: ShieldCheck },
+  { id: "media", label: "Media Library", icon: ImageIcon },
+  { id: "settings", label: "Settings & Team", icon: Settings },
 ];
 
 export default function AdminLayout({

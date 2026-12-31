@@ -78,8 +78,22 @@ export default function AnalyticsModule({ darkMode, subTab, onSubTabChange, even
     };
   }, [humanEvents, filterMode, deviceFilter, search]);
 
-  // 2) Traffic & Pages aggregation
+  // 2) Traffic & Pages aggregation (combines pageview + ping max scroll/duration per session & path)
   const pageRows = useMemo(() => {
+    // First compute best engagement metrics per (session_id, path) across pageview + ping rows
+    const sessionPathStats = new Map();
+    humanEvents.forEach((e) => {
+      if (e.event_type !== "pageview" && e.event_type !== "ping") return;
+      const key = `${e.session_id || e.visitor_id}::${e.path}`;
+      if (!sessionPathStats.has(key)) {
+        sessionPathStats.set(key, { maxDur: 0, maxScroll: 0, maxClicks: 0 });
+      }
+      const st = sessionPathStats.get(key);
+      st.maxDur = Math.max(st.maxDur, Number(e.duration_ms || 0));
+      st.maxScroll = Math.max(st.maxScroll, Number(e.scroll_depth_pct || 0));
+      st.maxClicks = Math.max(st.maxClicks, Number(e.click_count || 0));
+    });
+
     const map = new Map();
     humanEvents
       .filter((e) => e.event_type === "pageview")
@@ -88,11 +102,16 @@ export default function AnalyticsModule({ darkMode, subTab, onSubTabChange, even
           map.set(e.path, { path: e.path, views: 0, visitors: new Set(), totalDur: 0, totalScroll: 0, bounces: 0 });
         }
         const row = map.get(e.path);
+        const st = sessionPathStats.get(`${e.session_id || e.visitor_id}::${e.path}`) || {
+          maxDur: 0,
+          maxScroll: 0,
+          maxClicks: 0,
+        };
         row.views += 1;
         row.visitors.add(e.visitor_id || e.session_id);
-        row.totalDur += Number(e.duration_ms || 0);
-        row.totalScroll += Number(e.scroll_depth_pct || 0);
-        if (Number(e.duration_ms || 0) < 10000 && Number(e.click_count || 0) === 0) row.bounces += 1;
+        row.totalDur += st.maxDur;
+        row.totalScroll += st.maxScroll;
+        if (st.maxDur < 10000 && st.maxClicks === 0 && st.maxScroll < 25) row.bounces += 1;
       });
     return [...map.values()]
       .map((r) => ({

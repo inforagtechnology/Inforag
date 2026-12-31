@@ -54,32 +54,42 @@ export default function App() {
         trackCtaClick(label);
       }
     };
-    const sendExitPing = () => {
+    let lastPingedScroll = -1;
+    let lastPingedAt = 0;
+    const sendExitPing = (force = false) => {
+      const durationMs = Date.now() - enteredAtRef.current;
+      const scrollDepthPct = maxScrollRef.current;
+      if (!force && durationMs < 1500 && scrollDepthPct === 0) return;
+      if (!force && scrollDepthPct === lastPingedScroll && Date.now() - lastPingedAt < 5000) return;
+      lastPingedScroll = scrollDepthPct;
+      lastPingedAt = Date.now();
       sendTelemetry(
         {
           eventType: "ping",
           path: location.pathname,
-          durationMs: Date.now() - enteredAtRef.current,
-          scrollDepthPct: maxScrollRef.current,
+          durationMs,
+          scrollDepthPct,
           clickCount: clickCountRef.current,
         },
         true
       );
     };
     const onVisChange = () => {
-      if (document.visibilityState === "hidden") sendExitPing();
+      if (document.visibilityState === "hidden") sendExitPing(true);
     };
 
+    const onBeforeUnload = () => sendExitPing(true);
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("click", onClick);
     document.addEventListener("visibilitychange", onVisChange);
-    window.addEventListener("beforeunload", sendExitPing);
+    window.addEventListener("beforeunload", onBeforeUnload);
 
     return () => {
+      sendExitPing(false);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("click", onClick);
       document.removeEventListener("visibilitychange", onVisChange);
-      window.removeEventListener("beforeunload", sendExitPing);
+      window.removeEventListener("beforeunload", onBeforeUnload);
     };
   }, [location.pathname, isAdminRoute]);
 

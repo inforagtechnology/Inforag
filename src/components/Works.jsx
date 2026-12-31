@@ -1,8 +1,9 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { WORKS } from "../data.js";
+import { fetchSiteSettings } from "../lib/adminApi.js";
 
 const EASE = [0.22, 1, 0.36, 1];
 const VIEWPORT = { once: false, amount: "some" };
@@ -186,6 +187,23 @@ function Screen({ n }) {
 export default function Works() {
   const headingRef = useRef(null);
   const headingInView = useInView(headingRef, { once: false, amount: 0.2 });
+  const [liveWorks, setLiveWorks] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteSettings()
+      .then((s) => {
+        if (active && Array.isArray(s?.works) && s.works.length > 0) {
+          setLiveWorks(s.works);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const items = liveWorks && liveWorks.length > 0 ? liveWorks : WORKS;
 
   return (
     <section id="works" className="overflow-x-clip bg-ink text-white">
@@ -216,11 +234,12 @@ export default function Works() {
       </div>
 
       <div className="mt-16 divide-y divide-white/10 border-t border-white/10">
-        {WORKS.map((w, i) => {
+        {items.map((w, i) => {
           const reversed = i % 2 === 1;
+          const tags = Array.isArray(w.tags) ? w.tags : [];
           return (
             <article
-              key={w.client}
+              key={`${w.client}-${i}`}
               className="group mx-auto grid max-w-[1400px] items-center gap-8 px-5 py-14 sm:px-8 md:grid-cols-2 md:gap-16 md:py-20"
             >
               <motion.div
@@ -289,7 +308,7 @@ export default function Works() {
                   {w.text}
                 </motion.p>
                 <ul className="mt-6 flex flex-wrap gap-2">
-                  {w.tags.map((t, tagIdx) => (
+                  {tags.map((t, tagIdx) => (
                     <motion.li
                       key={t}
                       initial={{ opacity: 0, y: 12, scale: 0.92 }}
@@ -308,9 +327,11 @@ export default function Works() {
         })}
       </div>
 
-      <p className="mx-auto max-w-[1400px] px-5 pb-10 text-xs text-white/40 sm:px-8">
-        Client names and case study examples are illustrative placeholders. Replace them with your approved project data.
-      </p>
+      {!liveWorks && (
+        <p className="mx-auto max-w-[1400px] px-5 pb-10 text-xs text-white/40 sm:px-8">
+          Client names and case study examples are illustrative placeholders. Replace them with your approved project data.
+        </p>
+      )}
     </section>
   );
 }

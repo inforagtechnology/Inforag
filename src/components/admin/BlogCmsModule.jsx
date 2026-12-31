@@ -125,6 +125,7 @@ function AccordionPanel({ title, subtitle, open, onToggle, darkMode, children })
 export default function BlogCmsModule({
   darkMode,
   blogs = [],
+  events = [],
   onRefresh,
   openNewSignal,
   onClearNewSignal,
@@ -433,6 +434,92 @@ export default function BlogCmsModule({
 
   const seo = useMemo(() => computeSeoScore(form), [form]);
 
+  // Real per-article analytics aggregated across pageview + ping by (session_id, path)
+  const blogMetrics = useMemo(() => {
+    const map = new Map();
+    const bySessionPath = new Map();
+    for (const ev of events) {
+      if (!ev.path || !ev.path.startsWith("/blog/")) continue;
+      if (ev.event_type !== "pageview" && ev.event_type !== "ping") continue;
+      const key = `${ev.session_id || "anon"}::${ev.path}`;
+      let rec = bySessionPath.get(key);
+      if (!rec) {
+        rec = { path: ev.path, views: 0, scroll: 0, durationMs: 0 };
+        bySessionPath.set(key, rec);
+      }
+      if (ev.event_type === "pageview") rec.views += 1;
+      if (Number(ev.scroll_depth_pct) > rec.scroll) rec.scroll = Number(ev.scroll_depth_pct);
+      if (Number(ev.duration_ms) > rec.durationMs) rec.durationMs = Number(ev.duration_ms);
+    }
+
+    for (const b of blogs) {
+      const p1 = `/blog/${b.category || "ai-automation"}/${b.slug}`;
+      const p2 = `/blog/${b.slug}`;
+      let views = 0;
+      let scrollSum = 0;
+      let scrollCount = 0;
+      let durSum = 0;
+      let durCount = 0;
+      for (const rec of bySessionPath.values()) {
+        if (rec.path !== p1 && rec.path !== p2) continue;
+        views += rec.views || 1;
+        if (rec.scroll > 0) {
+          scrollSum += rec.scroll;
+          scrollCount += 1;
+        }
+        if (rec.durationMs > 0) {
+          durSum += rec.durationMs;
+          durCount += 1;
+        }
+      }
+      map.set(b.id, {
+        views,
+        avgScroll: scrollCount > 0 ? Math.round(scrollSum / scrollCount) : 0,
+        avgTimeSec: durCount > 0 ? Math.round(durSum / durCount / 1000) : 0,
+      });
+    }
+    return map;
+  }, [blogs, events]);
+
+  // Auto Internal-Link Suggester: scans article text for matching pages/blogs not yet linked
+  const linkSuggestions = useMemo(() => {
+    const html = form.content || "";
+    const lowerHtml = html.toLowerCase();
+    const plain = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").toLowerCase();
+    if (plain.trim().length < 25) return [];
+
+    const candidates = [
+      ...INTERNAL_LINKS.filter((l) => l.path !== "/" && l.path !== "/blog").map((l) => ({
+        label: l.label,
+        path: l.path,
+        terms: l.label.toLowerCase().split(/[&/,]+/).map((t) => t.trim()).filter((t) => t.length >= 4),
+      })),
+      ...blogs
+        .filter((b) => b.id !== form.id && b.slug && b.title)
+        .map((b) => {
+          const path = `/blog/${b.category || "ai-automation"}/${b.slug}`;
+          const kws = Array.isArray(b.keywords) ? b.keywords.map((k) => String(k).toLowerCase()).filter((k) => k.length >= 4) : [];
+          return { label: b.title, path, terms: [...new Set([b.slug.replace(/-/g, " "), ...kws])] };
+        }),
+    ];
+
+    const matches = [];
+    const seen = new Set();
+    for (const c of candidates) {
+      if (seen.has(c.path)) continue;
+      if (lowerHtml.includes(`href="${c.path.toLowerCase()}"`) || lowerHtml.includes(`href='${c.path.toLowerCase()}'`)) {
+        continue;
+      }
+      const hit = c.terms.find((t) => t.length >= 4 && plain.includes(t));
+      if (hit) {
+        seen.add(c.path);
+        matches.push({ label: c.label, path: c.path, matched: hit });
+      }
+      if (matches.length >= 6) break;
+    }
+    return matches;
+  }, [form.content, form.id, blogs]);
+
   const schemaValidation = useMemo(() => {
     if (!form.schema_json_text.trim()) return { valid: true, parsed: {} };
     try {
@@ -603,6 +690,22 @@ export default function BlogCmsModule({
                       </p>
                       <h3 className="mt-1 line-clamp-2 text-base font-semibold leading-snug">{post.title}</h3>
                       <p className={`mt-1 truncate text-[11px] ${mutedCls}`}>/blog/{post.slug}</p>
+                      {(() => {
+                        const m = blogMetrics.get(post.id) || { views: 0, avgScroll: 0, avgTimeSec: 0 };
+                        return (
+                          <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] font-semibold">
+                            <span className={`rounded-full px-2 py-0.5 ${darkMode ? "bg-white/5 text-white/75" : "bg-mist text-ink/75"}`}>
+                              {m.views} views
+                            </span>
+                            <span className={`rounded-full px-2 py-0.5 ${darkMode ? "bg-white/5 text-white/75" : "bg-mist text-ink/75"}`}>
+                              {m.avgScroll}% scroll
+                            </span>
+                            <span className={`rounded-full px-2 py-0.5 ${darkMode ? "bg-white/5 text-white/75" : "bg-mist text-ink/75"}`}>
+                              {m.avgTimeSec}s read
+                            </span>
+                          </div>
+                        );
+                      })()}
                     </div>
                     <div className="mt-4 flex items-center justify-between gap-2 border-t border-inherit pt-3">
                       <button
@@ -643,6 +746,8 @@ export default function BlogCmsModule({
                   <th className="py-2 pr-3">Title</th>
                   <th className="py-2 pr-3">Category</th>
                   <th className="py-2 pr-3">Status</th>
+                  <th className="py-2 pr-3">Views</th>
+                  <th className="py-2 pr-3">Scroll / Time</th>
                   <th className="py-2 pr-3">Slug</th>
                   <th className="py-2 text-right">Actions</th>
                 </tr>
@@ -650,11 +755,14 @@ export default function BlogCmsModule({
               <tbody className="divide-y divide-inherit">
                 {filteredBlogs.map((post) => {
                   const st = post.status || (post.published ? "published" : "draft");
+                  const m = blogMetrics.get(post.id) || { views: 0, avgScroll: 0, avgTimeSec: 0 };
                   return (
                     <tr key={post.id}>
                       <td className="py-3 pr-3 font-semibold">{post.title}</td>
                       <td className="py-3 pr-3 text-accent">{post.category || "ai-automation"}</td>
                       <td className="py-3 pr-3 uppercase">{st}</td>
+                      <td className="py-3 pr-3 font-semibold">{m.views}</td>
+                      <td className={`py-3 pr-3 ${mutedCls}`}>{m.avgScroll}% · {m.avgTimeSec}s</td>
                       <td className={`py-3 pr-3 ${mutedCls}`}>/blog/{post.slug}</td>
                       <td className="py-3 text-right">
                         <button type="button" onClick={() => startEditBlog(post)} className="mr-2 font-semibold text-accent">
@@ -1274,6 +1382,30 @@ export default function BlogCmsModule({
                 <span>Tip: Any <strong>Heading 2</strong> titled <strong>&quot;Conclusion&quot;</strong> renders as a styled closing band on the live page.</span>
                 <span>{seo.words} words</span>
               </div>
+              {linkSuggestions.length > 0 && (
+                <div className={`border-t border-inherit px-5 py-3 ${darkMode ? "bg-white/[0.02]" : "bg-mist/40"}`}>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-accent">
+                    Suggested Internal Links (1-click insert)
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {linkSuggestions.map((s) => (
+                      <button
+                        key={s.path}
+                        type="button"
+                        onClick={() => {
+                          exec("insertHTML", ` <a href="${s.path}">${s.label}</a> `);
+                          setNotice(`Inserted internal link to ${s.path}`);
+                        }}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${toolBtn}`}
+                        title={`Matched "${s.matched}" → ${s.path}`}
+                      >
+                        <Link2 size={11} className="text-accent" />
+                        <span className="max-w-[200px] truncate">{s.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </section>
 
             {/* Reorderable FAQs Builder */}

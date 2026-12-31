@@ -1,6 +1,8 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
+import { useLocation } from "react-router-dom";
 import SmartImage from "./SmartImage.jsx";
+import { usePageContent } from "../lib/usePageContent.js";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -26,9 +28,11 @@ export function PageTransition({ children }) {
  */
 export function PageHero({ label, title, accent, subtitle, image, imageLabel, children }) {
   const heroRef = useRef(null);
+  const location = useLocation();
+  const live = usePageContent(location.pathname, { label, title, accent, subtitle });
   const inView = useInView(heroRef, { once: false, amount: 0.2 });
-  const titleWords = title ? title.split(" ") : [];
-  const accentWords = accent ? accent.split(" ") : [];
+  const titleWords = live.title ? live.title.split(" ") : [];
+  const accentWords = live.accent ? live.accent.split(" ") : [];
 
   return (
     <section ref={heroRef} className="relative flex min-h-[100dvh] items-center overflow-hidden bg-ink pb-16 pt-28 text-white sm:pb-20 sm:pt-32">
@@ -66,7 +70,7 @@ export function PageHero({ label, title, accent, subtitle, image, imageLabel, ch
             className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-accent sm:text-sm"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-            {label}
+            {live.label}
           </motion.p>
 
           <h1 className="mt-4 max-w-4xl text-[clamp(2.4rem,6vw,5rem)] font-medium leading-[1.06] tracking-tighter">
@@ -103,14 +107,14 @@ export function PageHero({ label, title, accent, subtitle, image, imageLabel, ch
             ))}
           </h1>
 
-          {subtitle && (
+          {live.subtitle && (
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
               transition={{ duration: 0.55, delay: 0.22, ease: EASE }}
               className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70 sm:text-xl"
             >
-              {subtitle}
+              {live.subtitle}
             </motion.p>
           )}
           {children}

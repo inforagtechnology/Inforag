@@ -332,6 +332,7 @@ export default function AdminPage() {
         <BlogCmsModule
           darkMode={darkMode}
           blogs={blogs}
+          events={events}
           onRefresh={() => loadAll(true)}
           openNewSignal={openNewBlogSignal}
           onClearNewSignal={() => setOpenNewBlogSignal(false)}

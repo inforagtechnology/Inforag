@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AlertTriangle, Bot, CheckCircle2, Copy, Download, FileCode2, Save, SearchCheck } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bot, CheckCircle2, Copy, Download, FileCode2, Plus, Save, SearchCheck, Trash2 } from "lucide-react";
 import { saveSiteSettings } from "../../lib/adminApi.js";
 import { computeSeoScore } from "../../lib/blogSeo.js";
 
@@ -38,6 +38,9 @@ export default function SeoConsoleModule({
   );
   const [robotsNotice, setRobotsNotice] = useState("");
   const [savingRobots, setSavingRobots] = useState(false);
+  const [redirFrom, setRedirFrom] = useState("");
+  const [redirTo, setRedirTo] = useState("");
+  const redirects = Array.isArray(settings?.redirects) ? settings.redirects : [];
 
   useEffect(() => {
     setRobotsDraft(
@@ -178,6 +181,7 @@ export default function SeoConsoleModule({
           ["audit", "SEO Audit", SearchCheck],
           ["inspector", "SERP Inspector", SearchCheck],
           ["404", "404 Monitor", AlertTriangle],
+          ["redirects", "301 Redirects", ArrowRight],
           ["crawlers", "Crawler / Bot Hits", Bot],
           ["sitemap", "sitemap.xml & robots.txt", FileCode2],
         ].map(([id, label, Icon]) => (
@@ -302,6 +306,67 @@ export default function SeoConsoleModule({
                 <div key={h.id} className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs ${softBg}`}>
                   <span className="font-mono">{h.path}</span>
                   <span className={mutedCls}>{new Date(h.created_at).toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {sub === "redirects" && (
+        <div className={`space-y-4 rounded-2xl border p-5 ${cardCls}`}>
+          <div>
+            <h3 className="text-sm font-semibold">301 / URL Redirect Manager</h3>
+            <p className={`text-xs ${mutedCls}`}>Keep old URLs redirecting cleanly to new pages without losing SEO traffic.</p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+            <input
+              value={redirFrom}
+              onChange={(e) => setRedirFrom(e.target.value)}
+              placeholder="/old-slug"
+              className={`rounded-xl border px-3 py-2 font-mono text-xs focus:outline-none ${inputCls}`}
+            />
+            <input
+              value={redirTo}
+              onChange={(e) => setRedirTo(e.target.value)}
+              placeholder="/new-slug"
+              className={`rounded-xl border px-3 py-2 font-mono text-xs focus:outline-none ${inputCls}`}
+            />
+            <button
+              type="button"
+              onClick={async () => {
+                const from = redirFrom.trim().startsWith("/") ? redirFrom.trim() : `/${redirFrom.trim()}`;
+                const to = redirTo.trim().startsWith("/") ? redirTo.trim() : `/${redirTo.trim()}`;
+                if (from.length < 2 || to.length < 2) return;
+                await saveSiteSettings({ ...settings, redirects: [...redirects.filter((r) => r.from !== from), { from, to }] });
+                setRedirFrom("");
+                setRedirTo("");
+                await onRefresh?.();
+              }}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-bold text-ink"
+            >
+              <Plus size={13} /> Add
+            </button>
+          </div>
+          {redirects.length === 0 ? (
+            <p className={`text-xs ${mutedCls}`}>No redirects configured yet.</p>
+          ) : (
+            <div className="space-y-2">
+              {redirects.map((r) => (
+                <div key={r.from} className={`flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs ${softBg}`}>
+                  <span className="font-mono">
+                    {r.from} <ArrowRight size={12} className="mx-1 inline text-accent" /> {r.to}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await saveSiteSettings({ ...settings, redirects: redirects.filter((x) => x.from !== r.from) });
+                      await onRefresh?.();
+                    }}
+                    className="grid h-7 w-7 place-items-center rounded-lg border border-red-500/30 text-red-500"
+                  >
+                    <Trash2 size={12} />
+                  </button>
                 </div>
               ))}
             </div>

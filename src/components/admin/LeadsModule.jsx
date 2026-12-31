@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Download, Mail, Phone, Search, Trash2 } from "lucide-react";
+import { CalendarClock, Download, Mail, MessageCircle, Phone, Search, Trash2 } from "lucide-react";
 import { deleteLead, exportCsv, updateLead } from "../../lib/adminApi.js";
 
 const STATUSES = ["new", "contacted", "qualified", "closed"];
@@ -12,6 +12,7 @@ const STATUS_STYLES = {
 
 export default function LeadsModule({ darkMode, leads = [], onRefresh }) {
   const [statusFilter, setStatusFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all"); // 'all' | 'contact' | 'career'
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState(null);
   const [notesDraft, setNotesDraft] = useState("");
@@ -29,13 +30,21 @@ export default function LeadsModule({ darkMode, leads = [], onRefresh }) {
     const q = query.trim().toLowerCase();
     return leads.filter((l) => {
       if (statusFilter !== "all" && l.status !== statusFilter) return false;
+      if (typeFilter !== "all" && (l.form_type || "contact") !== typeFilter) return false;
       if (q) {
         const hay = `${l.name} ${l.email} ${l.phone} ${l.service} ${l.source_page} ${l.message}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [leads, statusFilter, query]);
+  }, [leads, statusFilter, typeFilter, query]);
+
+  const toWhatsAppHref = (lead) => {
+    const digits = String(lead.phone || "").replace(/\D/g, "");
+    if (!digits) return null;
+    const text = encodeURIComponent(`Hi ${lead.name}, thank you for contacting Inforag Technology regarding ${lead.service || "your inquiry"}.`);
+    return `https://wa.me/${digits}?text=${text}`;
+  };
 
   const handleStatus = async (lead, status) => {
     setBusyId(lead.id);
@@ -175,6 +184,15 @@ export default function LeadsModule({ darkMode, leads = [], onRefresh }) {
               {st}
             </button>
           ))}
+          <select
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+            className={`rounded-full border px-3 py-1 text-[11px] font-semibold focus:outline-none ${inputCls}`}
+          >
+            <option value="all">All types</option>
+            <option value="contact">Inquiries</option>
+            <option value="career">Careers</option>
+          </select>
         </div>
 
         <div className="relative w-full sm:w-64">
@@ -224,7 +242,37 @@ export default function LeadsModule({ darkMode, leads = [], onRefresh }) {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {toWhatsAppHref(lead) && (
+                      <a
+                        href={toWhatsAppHref(lead)}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Reply on WhatsApp"
+                        className="inline-flex h-8 items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 text-[11px] font-bold text-emerald-500 hover:bg-emerald-500 hover:text-white"
+                      >
+                        <MessageCircle size={13} /> WhatsApp
+                      </a>
+                    )}
+                    <label className="inline-flex items-center gap-1" title="Follow-up date">
+                      <CalendarClock size={13} className={mutedCls} />
+                      <input
+                        type="date"
+                        value={lead.metadata?.followUpDate || ""}
+                        onChange={async (e) => {
+                          setBusyId(lead.id);
+                          try {
+                            await updateLead(lead.id, {
+                              metadata: { ...(lead.metadata || {}), followUpDate: e.target.value },
+                            });
+                            await onRefresh();
+                          } finally {
+                            setBusyId(null);
+                          }
+                        }}
+                        className={`rounded-xl border px-2 py-1 text-[11px] focus:outline-none ${inputCls}`}
+                      />
+                    </label>
                     <select
                       value={lead.status}
                       disabled={busyId === lead.id}

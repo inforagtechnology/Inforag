@@ -1,12 +1,13 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
 import WhatsApp from "./components/WhatsApp.jsx";
 import ScrollControl from "./components/ScrollControl.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import { sendTelemetry, trackCtaClick } from "./lib/tracker.js";
+import { fetchSiteSettings } from "./lib/adminApi.js";
 
 const CompanyPage = lazy(() => import("./pages/CompanyPage.jsx"));
 const ServicesPage = lazy(() => import("./pages/ServicesPage.jsx"));
@@ -26,10 +27,33 @@ const CustomPage = lazy(() => import("./pages/CustomPage.jsx"));
 
 export default function App() {
   const location = useLocation();
+  const navigate = useNavigate();
   const isAdminRoute = location.pathname.startsWith("/admin");
   const enteredAtRef = useRef(Date.now());
   const maxScrollRef = useRef(0);
   const clickCountRef = useRef(0);
+  const [redirects, setRedirects] = useState([]);
+
+  // Load 301/URL Redirects from Admin Panel site_settings.redirects
+  useEffect(() => {
+    let active = true;
+    fetchSiteSettings()
+      .then((s) => {
+        if (active && Array.isArray(s?.redirects)) setRedirects(s.redirects);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isAdminRoute || !redirects.length) return;
+    const match = redirects.find((r) => r?.from && r.to && r.from.trim() === location.pathname);
+    if (match && match.to !== location.pathname) {
+      navigate(match.to, { replace: true });
+    }
+  }, [location.pathname, redirects, isAdminRoute, navigate]);
 
   // First-party telemetry: pageview, scroll depth, duration, and CTA clicks
   useEffect(() => {

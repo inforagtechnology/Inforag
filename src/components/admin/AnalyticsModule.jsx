@@ -37,6 +37,8 @@ export default function AnalyticsModule({ darkMode, subTab, onSubTabChange, even
     : "border-neutral-300 bg-white text-ink placeholder-neutral-400 focus:border-accent";
   const gridStroke = darkMode ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
   const tickColor = darkMode ? "#9CA3AF" : "#6B7280";
+  const barCursor = { fill: darkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)" };
+  const areaCursor = { stroke: darkMode ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.15)", strokeDasharray: "4 4" };
   const tooltipStyle = {
     backgroundColor: darkMode ? "#1A1A1A" : "#FFFFFF",
     border: darkMode ? "1px solid rgba(255,255,255,0.12)" : "1px solid #E5E7EB",
@@ -365,9 +367,9 @@ export default function AnalyticsModule({ darkMode, subTab, onSubTabChange, even
                     <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                     <XAxis dataKey="shortPath" stroke={tickColor} tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
                     <YAxis allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={tooltipStyle} />
-                    <Bar dataKey="views" name="Views" fill="#DA7844" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="avgScroll" name="Avg Scroll %" fill="#0EA5E9" radius={[6, 6, 0, 0]} />
+                    <Tooltip contentStyle={tooltipStyle} cursor={barCursor} />
+                    <Bar dataKey="views" name="Views" fill="#DA7844" maxBarSize={42} radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="avgScroll" name="Avg Scroll %" fill="#0EA5E9" maxBarSize={42} radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -421,8 +423,8 @@ export default function AnalyticsModule({ darkMode, subTab, onSubTabChange, even
                     <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} horizontal={false} />
                     <XAxis type="number" allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                     <YAxis type="category" dataKey="label" width={145} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={tooltipStyle} />
-                    <Bar dataKey="count" name="Sessions" fill="#DA7844" radius={[0, 8, 8, 0]} />
+                    <Tooltip contentStyle={tooltipStyle} cursor={barCursor} />
+                    <Bar dataKey="count" name="Sessions" fill="#DA7844" maxBarSize={28} radius={[0, 8, 8, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -436,8 +438,8 @@ export default function AnalyticsModule({ darkMode, subTab, onSubTabChange, even
                     <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                     <XAxis dataKey="label" stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                     <YAxis allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={tooltipStyle} />
-                    <Bar dataKey="views" name="Page Views" fill="#10B981" radius={[8, 8, 0, 0]} />
+                    <Tooltip contentStyle={tooltipStyle} cursor={barCursor} />
+                    <Bar dataKey="views" name="Page Views" fill="#10B981" maxBarSize={38} radius={[8, 8, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -458,7 +460,7 @@ export default function AnalyticsModule({ darkMode, subTab, onSubTabChange, even
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                   <XAxis dataKey="label" stroke={tickColor} tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={tooltipStyle} />
+                  <Tooltip contentStyle={tooltipStyle} cursor={areaCursor} />
                   <Area type="monotone" dataKey="views" name="Views" stroke="#0EA5E9" strokeWidth={2.5} fill="url(#gradHour)" />
                 </AreaChart>
               </ResponsiveContainer>

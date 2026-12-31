@@ -54,6 +54,8 @@ export default function DashboardOverview({
   const softBg = darkMode ? "bg-white/5" : "bg-mist";
   const gridStroke = darkMode ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
   const tickColor = darkMode ? "#9CA3AF" : "#6B7280";
+  const barCursor = { fill: darkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)" };
+  const areaCursor = { stroke: darkMode ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.15)", strokeDasharray: "4 4" };
   const tooltipStyle = {
     backgroundColor: darkMode ? "#1A1A1A" : "#FFFFFF",
     border: darkMode ? "1px solid rgba(255,255,255,0.12)" : "1px solid #E5E7EB",
@@ -273,7 +275,7 @@ export default function DashboardOverview({
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                   <XAxis dataKey="label" stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={tooltipStyle} />
+                  <Tooltip contentStyle={tooltipStyle} cursor={areaCursor} />
                   <Area type="monotone" dataKey="views" name="Page Views" stroke="#DA7844" strokeWidth={2.5} fill="url(#gradViews)" />
                   <Area type="monotone" dataKey="unique" name="Unique Visitors" stroke="#0EA5E9" strokeWidth={2.5} fill="url(#gradUnique)" />
                 </AreaChart>
@@ -377,8 +379,8 @@ export default function DashboardOverview({
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} horizontal={false} />
                   <XAxis type="number" allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                   <YAxis type="category" dataKey="name" width={100} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={tooltipStyle} />
-                  <Bar dataKey="value" name="Visits" radius={[0, 8, 8, 0]} fill="#DA7844" />
+                  <Tooltip contentStyle={tooltipStyle} cursor={barCursor} />
+                  <Bar dataKey="value" name="Visits" radius={[0, 8, 8, 0]} maxBarSize={28} fill="#DA7844" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -399,8 +401,8 @@ export default function DashboardOverview({
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} horizontal={false} />
                   <XAxis type="number" allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                   <YAxis type="category" dataKey="path" width={125} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={tooltipStyle} />
-                  <Bar dataKey="views" name="Views" radius={[0, 8, 8, 0]} fill="#0EA5E9" />
+                  <Tooltip contentStyle={tooltipStyle} cursor={barCursor} />
+                  <Bar dataKey="views" name="Views" radius={[0, 8, 8, 0]} maxBarSize={28} fill="#0EA5E9" />
                 </BarChart>
               </ResponsiveContainer>
             </div>

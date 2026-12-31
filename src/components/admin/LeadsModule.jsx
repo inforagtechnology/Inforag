@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Download, Mail, Phone, Search, Trash2 } from "lucide-react";
 import { deleteLead, exportCsv, updateLead } from "../../lib/adminApi.js";
 
@@ -86,6 +85,7 @@ export default function LeadsModule({ darkMode, leads = [], onRefresh }) {
 
   const gridStroke = darkMode ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
   const tickColor = darkMode ? "#9CA3AF" : "#6B7280";
+  const barCursor = { fill: darkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)" };
   const tooltipStyle = {
     backgroundColor: darkMode ? "#1A1A1A" : "#FFFFFF",
     border: darkMode ? "1px solid rgba(255,255,255,0.12)" : "1px solid #E5E7EB",
@@ -131,17 +131,27 @@ export default function LeadsModule({ darkMode, leads = [], onRefresh }) {
 
       {pipelineStats.services.length > 0 && (
         <div className={`rounded-2xl border p-5 ${cardCls}`}>
-          <h3 className="text-sm font-semibold">Leads by Service</h3>
-          <div className="mt-3 h-44">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={pipelineStats.services} margin={{ top: 6, right: 12, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
-                <XAxis dataKey="name" stroke={tickColor} tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-                <YAxis allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Bar dataKey="count" name="Leads" fill="#DA7844" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold">Leads by Service</h3>
+            <span className={`text-[11px] font-medium ${mutedCls}`}>{leads.length} total</span>
+          </div>
+          <div className="mt-4 space-y-3">
+            {pipelineStats.services.map((s) => {
+              const pct = Math.max(8, Math.round((s.count / Math.max(1, leads.length)) * 100));
+              return (
+                <div key={s.name}>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium">{s.name}</span>
+                    <span className="font-bold text-accent">
+                      {s.count} ({Math.round((s.count / Math.max(1, leads.length)) * 100)}%)
+                    </span>
+                  </div>
+                  <div className={`mt-1.5 h-2 overflow-hidden rounded-full ${darkMode ? "bg-white/10" : "bg-mist"}`}>
+                    <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

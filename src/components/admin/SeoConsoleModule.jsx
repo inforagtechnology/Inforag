@@ -116,6 +116,7 @@ export default function SeoConsoleModule({
 
   const gridStroke = darkMode ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
   const tickColor = darkMode ? "#9CA3AF" : "#6B7280";
+  const barCursor = { fill: darkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)" };
   const tooltipStyle = {
     backgroundColor: darkMode ? "#1A1A1A" : "#FFFFFF",
     border: darkMode ? "1px solid rgba(255,255,255,0.12)" : "1px solid #E5E7EB",
@@ -204,8 +205,8 @@ export default function SeoConsoleModule({
                     <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                     <XAxis dataKey="label" stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                     <YAxis allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={tooltipStyle} />
-                    <Bar dataKey="count" name="Pages / Blogs" radius={[8, 8, 0, 0]}>
+                    <Tooltip contentStyle={tooltipStyle} cursor={barCursor} />
+                    <Bar dataKey="count" name="Pages / Blogs" maxBarSize={56} radius={[8, 8, 0, 0]}>
                       {scoreDistribution.map((entry) => (
                         <Cell key={entry.label} fill={entry.color} />
                       ))}
@@ -319,8 +320,8 @@ export default function SeoConsoleModule({
                     <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                     <XAxis dataKey="name" stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                     <YAxis allowDecimals={false} stroke={tickColor} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={tooltipStyle} />
-                    <Bar dataKey="count" name="Hits" fill="#DA7844" radius={[6, 6, 0, 0]} />
+                    <Tooltip contentStyle={tooltipStyle} cursor={barCursor} />
+                    <Bar dataKey="count" name="Hits" fill="#DA7844" maxBarSize={44} radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

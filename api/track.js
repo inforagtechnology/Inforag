@@ -91,7 +91,12 @@ export default async function handler(req, res) {
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseKey) return res.status(500).json({ error: "Supabase not configured" });
 
-  const payload = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  let payload = {};
+  try {
+    payload = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  } catch {
+    return res.status(400).json({ error: "Invalid JSON payload" });
+  }
   const ua = req.headers["user-agent"] || "";
   const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
   const ipHash = ip ? crypto.createHash("sha256").update(`inforag:${ip}`).digest("hex").slice(0, 16) : "";

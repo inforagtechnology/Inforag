@@ -252,7 +252,7 @@ export function autoOptimizeSeo(post, existingBlogs = []) {
     meta_title: nextMetaTitle,
     meta_description: nextMetaDesc,
     canonical_url:
-      post.canonical_url || `https://www.inforag.com/blog/${post.category || "ai-automation"}/${nextSlug}`,
+      post.canonical_url || `https://www.inforag.com/blog/${nextSlug}`,
     keywords: nextKeywords,
     excerpt: cleanExcerpt || descSource.slice(0, 180),
     reading_time_override: post.reading_time_override || estimateReadingTime(post),

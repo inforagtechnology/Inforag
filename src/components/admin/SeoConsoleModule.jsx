@@ -61,7 +61,7 @@ export default function SeoConsoleModule({
       const missing = res.checks.filter((c) => !c.ok).map((c) => c.label);
       return {
         id: b.id,
-        path: `/blog/${b.category || "ai-automation"}/${b.slug}`,
+        path: `/blog/${b.slug}`,
         title: b.meta_title || b.title,
         desc: b.meta_description || b.excerpt || "",
         score: res.score,
@@ -139,7 +139,7 @@ export default function SeoConsoleModule({
       ...STATIC_PATHS.map((p) => ({ loc: `${origin}${p}`, lastmod: new Date().toISOString().split("T")[0], priority: p === "/" ? "1.0" : "0.8" })),
       ...pages.filter((p) => p.is_visible).map((p) => ({ loc: `${origin}/p/${p.slug}`, lastmod: String(p.updated_at || new Date().toISOString()).split("T")[0], priority: "0.7" })),
       ...blogs.filter((b) => b.published || b.status === "published").map((b) => ({
-        loc: `${origin}/blog/${b.category || "ai-automation"}/${b.slug}`,
+        loc: `${origin}/blog/${b.slug}`,
         lastmod: String(b.updated_at || b.created_at || new Date().toISOString()).split("T")[0],
         priority: "0.8",
       })),

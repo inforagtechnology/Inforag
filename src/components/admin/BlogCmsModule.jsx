@@ -504,7 +504,7 @@ export default function BlogCmsModule({
       ...blogs
         .filter((b) => b.id !== form.id && b.slug && b.title)
         .map((b) => {
-          const path = `/blog/${b.category || "ai-automation"}/${b.slug}`;
+          const path = `/blog/${b.slug}`;
           const kws = Array.isArray(b.keywords) ? b.keywords.map((k) => String(k).toLowerCase()).filter((k) => k.length >= 4) : [];
           return { label: b.title, path, terms: [...new Set([b.slug.replace(/-/g, " "), ...kws])] };
         }),
@@ -1358,7 +1358,7 @@ export default function BlogCmsModule({
                               <button
                                 key={b.id}
                                 type="button"
-                                onClick={() => insertLink(`/blog/${b.category || "ai-automation"}/${b.slug}`)}
+                                onClick={() => insertLink(`/blog/${b.slug}`)}
                                 className={`block w-full truncate rounded-lg px-2 py-1.5 text-left text-xs ${
                                   darkMode ? "hover:bg-white/10" : "hover:bg-mist"
                                 }`}

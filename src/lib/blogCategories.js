@@ -121,8 +121,7 @@ export function getPostCategory(post) {
 }
 
 export function getArticlePath(post) {
-  const cat = getPostCategory(post);
-  return `/blog/${cat.slug}/${post.slug}`;
+  return `/blog/${post.slug}`;
 }
 
 export function getCategoryPath(slug) {

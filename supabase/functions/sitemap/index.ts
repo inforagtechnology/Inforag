@@ -81,7 +81,7 @@ Deno.serve(async () => {
     const cat = post.category || "ai-automation";
     if (BLOG_CATEGORIES.includes(cat)) activeCategories.add(cat);
     urls.push({
-      loc: `${SITE_URL}/blog/${cat}/${post.slug}`,
+      loc: `${SITE_URL}/blog/${post.slug}`,
       lastmod: toDateStr(post.updated_at || post.created_at),
       priority: "0.8",
     });

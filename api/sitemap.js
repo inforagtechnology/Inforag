@@ -89,7 +89,7 @@ export default async function handler(req, res) {
         const cat = post.category || "ai-automation";
         if (BLOG_CATEGORIES.includes(cat)) activeCategories.add(cat);
         urls.push({
-          loc: `${siteUrl}/blog/${cat}/${post.slug}`,
+          loc: `${siteUrl}/blog/${post.slug}`,
           lastmod: toDateStr(post.updated_at || post.created_at),
           priority: "0.8",
         });

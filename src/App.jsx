@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
-import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
 import WhatsApp from "./components/WhatsApp.jsx";
@@ -26,6 +26,11 @@ const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 const CareersPage = lazy(() => import("./pages/CareersPage.jsx"));
 const CustomPage = lazy(() => import("./pages/CustomPage.jsx"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage.jsx"));
+
+function LegacyBlogRedirect() {
+  const { slug } = useParams();
+  return <Navigate to={slug ? `/blog/${slug}` : "/blog"} replace />;
+}
 
 export default function App() {
   const location = useLocation();
@@ -151,7 +156,7 @@ export default function App() {
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/blog" element={<BlogPage />} />
               <Route path="/blog/category/:category" element={<BlogPage />} />
-              <Route path="/blog/:category/:slug" element={<BlogArticlePage />} />
+              <Route path="/blog/:category/:slug" element={<LegacyBlogRedirect />} />
               <Route path="/blog/:slug" element={<BlogArticlePage />} />
               <Route path="/careers" element={<CareersPage />} />
               <Route path="/p/:slug" element={<CustomPage />} />

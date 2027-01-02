@@ -89,8 +89,12 @@ export default function BlogArticlePage() {
     const metaDesc = post.meta_description || htmlToText(post.excerpt).slice(0, 160);
     const catSlug = postCategory?.slug || post.category || "ai-automation";
     const catLabel = postCategory?.label || catSlug;
+    const rawCanonical = String(post.canonical_url || "").trim();
+    const isOldCategoryUrl = /^https?:\/\/(?:www\.)?inforag\.com\/blog\/[^/]+\/[^/]+\/?$/i.test(rawCanonical);
     const canonicalUrl =
-      post.canonical_url || `https://www.inforag.com/blog/${catSlug}/${post.slug}`;
+      rawCanonical && !isOldCategoryUrl
+        ? rawCanonical
+        : `https://www.inforag.com/blog/${post.slug}`;
     const coverImg = post.image_url || "https://www.inforag.com/og-image.png";
 
     document.title = metaTitle;

@@ -8,6 +8,7 @@ import { Reveal } from "./Reveal.jsx";
 
 const EMPTY = { name: "", email: "", service: "", budget: "", brief: "" };
 const QUERY_EMAIL = "sandeepmeena1136@gmail.com";
+const WEB3FORMS_ACCESS_KEY = "f66ea28c-5183-4d2c-88c5-943fc8c4dc8e";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const inputCls =
   "w-full border-0 border-b bg-transparent px-0 py-3 text-base text-white placeholder-white/35 transition-colors focus:border-accent focus:outline-none focus:ring-0 sm:text-lg";
@@ -69,21 +70,48 @@ export default function Contact() {
     setErr(x);
     if (Object.keys(x).length) return document.getElementById(Object.keys(x)[0])?.focus();
     setStatus("sending");
-    try {
-      await submitPublicLead({
-        name: v.name,
-        email: v.email,
-        service: v.service,
-        budget: v.budget,
-        message: v.brief,
-        source_page: location.pathname,
-        form_type: "contact",
-      });
+    const payload = {
+      name: v.name.trim(),
+      email: v.email.trim(),
+      service: v.service,
+      budget: v.budget,
+      message: v.brief.trim(),
+      source_page: location.pathname,
+      form_type: "contact",
+    };
+
+    const [supaRes, mailRes] = await Promise.allSettled([
+      submitPublicLead(payload),
+      fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `New Inquiry from ${payload.name}${payload.service ? ` — ${payload.service}` : ""}`,
+          from_name: "Inforag Website Contact Form",
+          replyto: payload.email,
+          name: payload.name,
+          email: payload.email,
+          service: payload.service || "Not specified",
+          budget: payload.budget || "Not specified",
+          source_page: payload.source_page,
+          message: payload.message,
+        }),
+      }).then(async (r) => {
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok || data?.success === false) {
+          throw new Error(data?.message || "Web3Forms request failed");
+        }
+        return data;
+      }),
+    ]);
+
+    if (supaRes.status === "fulfilled" || mailRes.status === "fulfilled") {
       trackCtaClick("Contact Form Submitted");
       setStatus("sent");
-    } catch {
-      // Even if leads table is not migrated yet, keep UX graceful
-      setStatus("sent");
+    } else {
+      setErr({ brief: "Unable to send right now. Please try again or use Direct Query Email." });
+      setStatus("idle");
     }
   };
 

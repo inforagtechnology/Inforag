@@ -21,6 +21,29 @@ export default function Faq() {
   }, []);
 
   const items = liveFaqs && liveFaqs.length > 0 ? liveFaqs : FAQS;
+
+  // Inject dynamic FAQPage JSON-LD schema for Google Rich Results
+  useEffect(() => {
+    if (!items.length) return undefined;
+    const valid = items.filter((f) => f?.q && f?.a);
+    if (!valid.length) return undefined;
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.setAttribute("data-schema", "faqpage");
+    script.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: valid.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    });
+    document.head.appendChild(script);
+    return () => {
+      script.remove();
+    };
+  }, [items]);
   return (
     <section id="faq" className="bg-mist py-24 sm:py-32">
       <div className="mx-auto max-w-[1100px] px-5 sm:px-8">

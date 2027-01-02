@@ -1,9 +1,59 @@
+import { useEffect } from "react";
 import { ArrowLeft, ArrowUpRight, Check } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { PageHero, PageTransition } from "./PageShell.jsx";
 import { Reveal } from "./Reveal.jsx";
 
 export default function ServicePageLayout({ service }) {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (!service?.title) return undefined;
+    const url = `https://www.inforag.com${pathname}`;
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.setAttribute("data-schema", "service");
+    script.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Service",
+          name: service.title,
+          serviceType: service.title,
+          description: service.detail || service.text,
+          url,
+          provider: {
+            "@type": "Organization",
+            "@id": "https://www.inforag.com/#organization",
+            name: "Inforag Technology",
+            url: "https://www.inforag.com/",
+          },
+          areaServed: ["IN", "GB", "Worldwide"],
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: `${service.title} Capabilities`,
+            itemListElement: (service.items || []).map((item) => ({
+              "@type": "Offer",
+              itemOffered: { "@type": "Service", name: item },
+            })),
+          },
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://www.inforag.com/" },
+            { "@type": "ListItem", position: 2, name: "Services", item: "https://www.inforag.com/services" },
+            { "@type": "ListItem", position: 3, name: service.title, item: url },
+          ],
+        },
+      ],
+    });
+    document.head.appendChild(script);
+    return () => {
+      script.remove();
+    };
+  }, [service, pathname]);
+
   return (
     <PageTransition>
       <PageHero

@@ -76,61 +76,123 @@ export default function BlogArticlePage() {
   }, [post]);
   const postCategory = useMemo(() => (post ? getPostCategory(post) : null), [post]);
 
-  // Apply dynamic SEO meta tags + JSON-LD schema (Article / FAQPage)
+  // Apply dynamic SEO meta tags + OG/Twitter + Article, Breadcrumb & FAQ JSON-LD schema
   useEffect(() => {
     if (!post) return undefined;
     const prevTitle = document.title;
-    document.title = post.meta_title || `${htmlToText(post.title)} | Inforag Technology`;
+    const titleText = htmlToText(post.title);
+    const metaTitle = post.meta_title || `${titleText} | Inforag Technology`;
+    const metaDesc = post.meta_description || htmlToText(post.excerpt).slice(0, 160);
+    const catSlug = postCategory?.slug || post.category || "ai-automation";
+    const catLabel = postCategory?.label || catSlug;
+    const canonicalUrl =
+      post.canonical_url || `https://www.inforag.com/blog/${catSlug}/${post.slug}`;
+    const coverImg = post.image_url || "https://www.inforag.com/logo.png";
 
-    let descTag = document.querySelector('meta[name="description"]');
-    const prevDesc = descTag?.getAttribute("content") || "";
-    if (descTag && (post.meta_description || post.excerpt)) {
-      descTag.setAttribute("content", post.meta_description || htmlToText(post.excerpt).slice(0, 160));
-    }
+    document.title = metaTitle;
+
+    const setMeta = (selector, attrName, attrVal, content) => {
+      let el = document.querySelector(selector);
+      const created = !el;
+      const prev = el?.getAttribute("content") || "";
+      if (!el) {
+        el = document.createElement("meta");
+        el.setAttribute(attrName, attrVal);
+        document.head.appendChild(el);
+      }
+      el.setAttribute("content", content);
+      return { el, created, prev };
+    };
+
+    const metaChanges = [
+      metaDesc ? setMeta('meta[name="description"]', "name", "description", metaDesc) : null,
+      setMeta('meta[property="og:type"]', "property", "og:type", "article"),
+      setMeta('meta[property="og:title"]', "property", "og:title", metaTitle),
+      metaDesc ? setMeta('meta[property="og:description"]', "property", "og:description", metaDesc) : null,
+      setMeta('meta[property="og:url"]', "property", "og:url", canonicalUrl),
+      setMeta('meta[property="og:image"]', "property", "og:image", coverImg),
+      setMeta('meta[name="twitter:title"]', "name", "twitter:title", metaTitle),
+      metaDesc ? setMeta('meta[name="twitter:description"]', "name", "twitter:description", metaDesc) : null,
+      setMeta('meta[name="twitter:image"]', "name", "twitter:image", coverImg),
+      post.published_at || post.created_at
+        ? setMeta(
+            'meta[property="article:published_time"]',
+            "property",
+            "article:published_time",
+            post.published_at || post.created_at
+          )
+        : null,
+    ].filter(Boolean);
 
     let canonicalTag = document.querySelector('link[rel="canonical"]');
     const createdCanonical = !canonicalTag;
-    if (post.canonical_url) {
-      if (!canonicalTag) {
-        canonicalTag = document.createElement("link");
-        canonicalTag.setAttribute("rel", "canonical");
-        document.head.appendChild(canonicalTag);
-      }
-      canonicalTag.setAttribute("href", post.canonical_url);
+    const prevCanonical = canonicalTag?.getAttribute("href") || "";
+    if (!canonicalTag) {
+      canonicalTag = document.createElement("link");
+      canonicalTag.setAttribute("rel", "canonical");
+      document.head.appendChild(canonicalTag);
+    }
+    canonicalTag.setAttribute("href", canonicalUrl);
+
+    const graph = [
+      {
+        "@type": "Article",
+        headline: titleText,
+        description: metaDesc,
+        image: coverImg,
+        datePublished: post.published_at || post.created_at,
+        dateModified: post.updated_at || post.published_at || post.created_at,
+        author: { "@type": "Organization", name: post.author || "Inforag Editorial Team" },
+        publisher: {
+          "@type": "Organization",
+          name: "Inforag Technology",
+          logo: { "@type": "ImageObject", url: "https://www.inforag.com/logo.png" },
+        },
+        mainEntityOfPage: canonicalUrl,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: "https://www.inforag.com/" },
+          { "@type": "ListItem", position: 2, name: "Blog", item: "https://www.inforag.com/blog" },
+          { "@type": "ListItem", position: 3, name: catLabel, item: `https://www.inforag.com/blog/category/${catSlug}` },
+          { "@type": "ListItem", position: 4, name: titleText, item: canonicalUrl },
+        ],
+      },
+    ];
+
+    if (post.schema_json && Object.keys(post.schema_json).length > 0) {
+      graph.push(post.schema_json);
+    } else if (Array.isArray(post.faqs) && post.faqs.some((f) => f?.question && f?.answer)) {
+      graph.push({
+        "@type": "FAQPage",
+        mainEntity: post.faqs
+          .filter((f) => f?.question && f?.answer)
+          .map((f) => ({
+            "@type": "Question",
+            name: f.question,
+            acceptedAnswer: { "@type": "Answer", text: f.answer },
+          })),
+      });
     }
 
-    const schemaPayload =
-      post.schema_json && Object.keys(post.schema_json).length > 0
-        ? post.schema_json
-        : Array.isArray(post.faqs) && post.faqs.some((f) => f?.question && f?.answer)
-          ? {
-              "@context": "https://schema.org",
-              "@type": "FAQPage",
-              mainEntity: post.faqs
-                .filter((f) => f?.question && f?.answer)
-                .map((f) => ({
-                  "@type": "Question",
-                  name: f.question,
-                  acceptedAnswer: { "@type": "Answer", text: f.answer },
-                })),
-            }
-          : null;
-
-    let scriptEl = null;
-    if (schemaPayload) {
-      scriptEl = document.createElement("script");
-      scriptEl.type = "application/ld+json";
-      scriptEl.textContent = JSON.stringify(schemaPayload);
-      document.head.appendChild(scriptEl);
-    }
+    const scriptEl = document.createElement("script");
+    scriptEl.type = "application/ld+json";
+    scriptEl.setAttribute("data-schema", "article");
+    scriptEl.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
+    document.head.appendChild(scriptEl);
 
     return () => {
       document.title = prevTitle;
-      if (descTag && prevDesc) descTag.setAttribute("content", prevDesc);
+      metaChanges.forEach(({ el, created, prev }) => {
+        if (created) el.remove();
+        else el.setAttribute("content", prev);
+      });
       if (createdCanonical && canonicalTag) canonicalTag.remove();
-      if (scriptEl) scriptEl.remove();
+      else if (canonicalTag && prevCanonical) canonicalTag.setAttribute("href", prevCanonical);
+      scriptEl.remove();
     };
-  }, [post]);
+  }, [post, postCategory]);
 
   useEffect(() => {
     if (!headings.length) return undefined;

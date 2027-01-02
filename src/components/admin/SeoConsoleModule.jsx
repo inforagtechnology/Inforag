@@ -34,7 +34,7 @@ export default function SeoConsoleModule({
   const [inspectPath, setInspectPath] = useState("/");
   const [copied, setCopied] = useState(false);
   const [robotsDraft, setRobotsDraft] = useState(
-    settings?.robotsTxt || "User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://inforag.com/sitemap.xml\n"
+    settings?.robotsTxt || "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin/\nSitemap: https://www.inforag.com/sitemap.xml\n"
   );
   const [robotsNotice, setRobotsNotice] = useState("");
   const [savingRobots, setSavingRobots] = useState(false);
@@ -44,7 +44,7 @@ export default function SeoConsoleModule({
 
   useEffect(() => {
     setRobotsDraft(
-      settings?.robotsTxt || "User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://inforag.com/sitemap.xml\n"
+      settings?.robotsTxt || "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin/\nSitemap: https://www.inforag.com/sitemap.xml\n"
     );
   }, [settings?.robotsTxt]);
 
@@ -134,7 +134,7 @@ export default function SeoConsoleModule({
   );
 
   const sitemapXml = useMemo(() => {
-    const origin = "https://inforag.com";
+    const origin = "https://www.inforag.com";
     const urls = [
       ...STATIC_PATHS.map((p) => ({ loc: `${origin}${p}`, lastmod: new Date().toISOString().split("T")[0], priority: p === "/" ? "1.0" : "0.8" })),
       ...pages.filter((p) => p.is_visible).map((p) => ({ loc: `${origin}/p/${p.slug}`, lastmod: String(p.updated_at || new Date().toISOString()).split("T")[0], priority: "0.7" })),
@@ -151,7 +151,7 @@ export default function SeoConsoleModule({
 
   const robotsTxt =
     settings?.robotsTxt ||
-    `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://inforag.com/sitemap.xml\n`;
+    `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin/\nSitemap: https://www.inforag.com/sitemap.xml\n`;
 
   const inspected = auditRows.find((r) => r.path === inspectPath) || {
     path: inspectPath,
@@ -289,7 +289,7 @@ export default function SeoConsoleModule({
           </select>
 
           <div className="max-w-2xl rounded-2xl border border-neutral-200 bg-white p-5 text-left">
-            <p className="text-xs text-[#202124]">https://inforag.com{inspected.path}</p>
+            <p className="text-xs text-[#202124]">https://www.inforag.com{inspected.path}</p>
             <p className="mt-1 text-xl font-medium text-[#1a0dab]">{inspected.title}</p>
             <p className="mt-1 text-sm leading-relaxed text-[#4d5156]">{inspected.desc || "No meta description set."}</p>
           </div>

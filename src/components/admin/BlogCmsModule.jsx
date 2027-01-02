@@ -1680,7 +1680,7 @@ export default function BlogCmsModule({
                   <input
                     value={form.canonical_url}
                     onChange={(e) => setForm((p) => ({ ...p, canonical_url: e.target.value }))}
-                    placeholder="https://inforag.com/blog/..."
+                    placeholder="https://www.inforag.com/blog/..."
                     className={`mt-1 w-full rounded-xl border px-3 py-2 focus:outline-none ${inputCls}`}
                   />
                 </div>

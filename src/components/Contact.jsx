@@ -7,6 +7,7 @@ import { trackCtaClick } from "../lib/tracker.js";
 import { Reveal } from "./Reveal.jsx";
 
 const EMPTY = { name: "", email: "", service: "", budget: "", brief: "" };
+const QUERY_EMAIL = "sandeepmeena1136@gmail.com";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const inputCls =
   "w-full border-0 border-b bg-transparent px-0 py-3 text-base text-white placeholder-white/35 transition-colors focus:border-accent focus:outline-none focus:ring-0 sm:text-lg";
@@ -17,6 +18,7 @@ export default function Contact() {
   const [err, setErr] = useState({});
   const [status, setStatus] = useState("idle");
   const [copied, setCopied] = useState(false);
+  const [copiedQuery, setCopiedQuery] = useState(false);
 
   useEffect(() => {
     const preselected = location.state?.service;
@@ -32,14 +34,29 @@ export default function Contact() {
 
   const bd = (k) => (err[k] ? "border-red-400" : "border-white/20");
 
-  const copyEmail = async () => {
+  const copyEmail = async (addr = COMPANY.email, isQuery = false) => {
     try {
-      await navigator.clipboard.writeText(COMPANY.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(addr);
+      if (isQuery) {
+        setCopiedQuery(true);
+        setTimeout(() => setCopiedQuery(false), 2000);
+      } else {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
     } catch {
       // Clipboard API unavailable
     }
+  };
+
+  const buildMailtoHref = () => {
+    const subject = encodeURIComponent(
+      `New Website Inquiry from ${v.name || "Visitor"}${v.service ? ` — ${v.service}` : ""}`
+    );
+    const body = encodeURIComponent(
+      `Name: ${v.name}\nEmail: ${v.email}\nService: ${v.service || "-"}\nBudget: ${v.budget || "-"}\n\nProject Brief:\n${v.brief}`
+    );
+    return `mailto:${QUERY_EMAIL}?subject=${subject}&body=${body}`;
   };
 
   const submit = async (e) => {
@@ -94,11 +111,33 @@ export default function Contact() {
               </a>
               <button
                 type="button"
-                onClick={copyEmail}
+                onClick={() => copyEmail(COMPANY.email, false)}
                 aria-label="Copy email address"
                 className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-neutral-300 bg-white text-neutral-600 transition-colors hover:border-ink hover:text-ink"
               >
                 {copied ? <Check size={14} className="text-accentDark" /> : <Copy size={14} />}
+              </button>
+            </div>
+
+            <div className="group flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-mist/60 p-4 transition-colors hover:border-ink/30 hover:bg-mist sm:col-span-2">
+              <a href={`mailto:${QUERY_EMAIL}`} className="flex min-w-0 items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-white transition-colors group-hover:bg-accent group-hover:text-ink">
+                  <Mail size={17} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                    Direct Query Email
+                  </span>
+                  <span className="block truncate text-sm font-medium text-ink">{QUERY_EMAIL}</span>
+                </span>
+              </a>
+              <button
+                type="button"
+                onClick={() => copyEmail(QUERY_EMAIL, true)}
+                aria-label="Copy direct query email address"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-neutral-300 bg-white text-neutral-600 transition-colors hover:border-ink hover:text-ink"
+              >
+                {copiedQuery ? <Check size={14} className="text-accentDark" /> : <Copy size={14} />}
               </button>
             </div>
 
@@ -151,16 +190,24 @@ export default function Contact() {
               <p className="mx-auto mt-3 max-w-sm text-white/70">
                 We have your brief and will email you at <span className="text-white">{v.email}</span> within one business day.
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setV(EMPTY);
-                  setStatus("idle");
-                }}
-                className="mt-8 rounded-full border border-white/25 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-white hover:bg-white hover:text-ink"
-              >
-                Send another inquiry
-              </button>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <a
+                  href={buildMailtoHref()}
+                  className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-white"
+                >
+                  <Mail size={14} /> Send via Email app
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setV(EMPTY);
+                    setStatus("idle");
+                  }}
+                  className="rounded-full border border-white/25 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-white hover:bg-white hover:text-ink"
+                >
+                  Send another inquiry
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={submit} noValidate className="relative space-y-7">

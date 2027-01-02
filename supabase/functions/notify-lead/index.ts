@@ -40,15 +40,19 @@ Deno.serve(async (req) => {
     }
   }
 
-  const adminEmail = String(settings.adminAlertEmail || "info@inforag.com");
-  if (resendKey && fromEmail && settings.adminAlertEnabled) {
+  const adminEmail = String(settings.adminAlertEmail || "info@inforag.com").trim();
+  const recipients = Array.from(
+    new Set([adminEmail, "sandeepmeena1136@gmail.com"].filter(Boolean))
+  );
+  const alertsAllowed = settings.adminAlertEnabled !== false;
+  if (resendKey && fromEmail && alertsAllowed && recipients.length > 0) {
     try {
       await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           from: fromEmail,
-          to: [adminEmail],
+          to: recipients,
           reply_to: lead.email,
           subject: `[New Lead] ${lead.name || "Website Inquiry"} (${lead.source_page || "/contact"})`,
           text: `Name: ${lead.name}\nEmail: ${lead.email}\nPhone: ${lead.phone || "-"}\nService: ${lead.service || "-"}\nBudget: ${lead.budget || "-"}\nSource: ${lead.source_page || "/contact"}\n\nMessage:\n${lead.message || ""}`,

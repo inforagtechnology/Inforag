@@ -621,7 +621,7 @@ function parseFaqsBlock(text) {
   if (!src) return faqs;
 
   const qaRegex =
-    /(?:^|\n)(?:\d+[.)]\s*)?(?:\*\*)?Q\d*\s*:\s*(.+?)(?:\*\*)?\n+(?:\*\*)?A\d*\s*:\s*([\s\S]+?)(?=\n+(?:\d+[.)]\s*)?(?:\*\*)?Q\d*\s*:|\n*$)/gi;
+    /(?:^|\n)(?:\d+[.)]\s*)?(?:\*\*)?Q\d*\s*[:.]\s*(.+?)(?:\*\*)?\n+(?:\*\*)?A\d*\s*[:.]\s*([\s\S]+?)(?=\n+(?:\d+[.)]\s*)?(?:\*\*)?Q\d*\s*[:.]|\n*$)/gi;
   let m;
   while ((m = qaRegex.exec(src)) !== null) {
     const q = m[1].replace(/^\*\*|\*\*$/g, "").trim();
@@ -633,10 +633,93 @@ function parseFaqsBlock(text) {
   const hRegex = /(?:^|\n)(?:###\s+|\*\*)([^\n?*#]+\?)(?:\*\*)?\s*\n+([^\n#][\s\S]*?)(?=\n+(?:###\s+|\*\*[^\n]+\?)|\n*$)/g;
   while ((m = hRegex.exec(src)) !== null) {
     const q = m[1].trim();
-    const a = m[2].replace(/^A:\s*/i, "").trim();
+    const a = m[2].replace(/^A\d*\s*[:.]\s*/i, "").trim();
+    if (q && a) faqs.push({ question: q, answer: a });
+  }
+  if (faqs.length) return faqs;
+
+  // Plain untagged "Question?\nAnswer" pairs inside an explicit FAQ section
+  const plainQRegex = /(?:^|\n)([^\n#?]{8,160}\?)\s*\n+([^\n#?][\s\S]*?)(?=\n+[^\n#?]{8,160}\?|\n*$)/g;
+  while ((m = plainQRegex.exec(src)) !== null) {
+    const q = m[1].trim();
+    const a = m[2].replace(/^A\d*\s*[:.]\s*/i, "").trim();
     if (q && a) faqs.push({ question: q, answer: a });
   }
   return faqs;
+}
+
+/**
+ * Extracts labeled metadata written INSIDE HTML paragraphs (e.g. <p><strong>Title:</strong> ...</p>)
+ * and FAQ sections (<h2>FAQs</h2><h3>Question?</h3><p>Answer</p>), stripping them from the live body.
+ */
+function extractHtmlLabelsAndFaqs(cleanHtml) {
+  const meta = {};
+  const faqs = [];
+  const doc = new DOMParser().parseFromString(cleanHtml, "text/html");
+  const labelMap = [
+    ["title", /^(?:title|headline|blog title)\s*:\s*([\s\S]+)$/i],
+    ["slug", /^(?:slug|url slug|permalink)\s*:\s*([\s\S]+)$/i],
+    ["category", /^(?:category|topic)\s*:\s*([\s\S]+)$/i],
+    ["excerpt", /^(?:summary|excerpt|short summary|quick summary)\s*:\s*([\s\S]+)$/i],
+    ["keywords", /^(?:keywords?|tags?|target keywords?)\s*:\s*([\s\S]+)$/i],
+    ["meta_title", /^(?:meta title|seo title)\s*:\s*([\s\S]+)$/i],
+    ["meta_description", /^(?:meta description|seo description)\s*:\s*([\s\S]+)$/i],
+    ["image_url", /^(?:cover image|featured image|image url|image)\s*:\s*([\s\S]+)$/i],
+    ["cover_alt", /^(?:cover alt|image alt|alt text)\s*:\s*([\s\S]+)$/i],
+    ["cta_heading", /^(?:cta heading|cta title)\s*:\s*([\s\S]+)$/i],
+    ["cta_text", /^(?:cta text|cta description|cta line)\s*:\s*([\s\S]+)$/i],
+    ["cta_button", /^(?:cta button|cta label)\s*:\s*([\s\S]+)$/i],
+  ];
+
+  // 1) Strip metadata-only <p>/<li> elements near the document body
+  Array.from(doc.body.querySelectorAll("p, li")).forEach((el) => {
+    const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+    if (!txt || txt.length > 350) return;
+    for (const [key, re] of labelMap) {
+      const m = txt.match(re);
+      if (m) {
+        if (!meta[key]) meta[key] = m[1].trim();
+        el.remove();
+        break;
+      }
+    }
+  });
+
+  // 2) Extract inline HTML FAQ section (<h2>FAQs</h2> followed by <h3>Q?</h3><p>A</p> or Q:/A:)
+  const children = Array.from(doc.body.children || []);
+  const faqHeadingIdx = children.findIndex(
+    (el) => /^H[2-4]$/.test(el.tagName) && /^(?:faqs?|frequently asked questions)/i.test((el.textContent || "").trim())
+  );
+  if (faqHeadingIdx !== -1) {
+    const faqNodes = children.slice(faqHeadingIdx + 1);
+    let currentQ = "";
+    const toRemove = [children[faqHeadingIdx]];
+    for (const el of faqNodes) {
+      if (el.tagName === "H2") break; // next major section starts
+      const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      toRemove.push(el);
+      if (/^H[3-6]$/.test(el.tagName)) {
+        currentQ = txt.replace(/^Q\d*\s*[:.]\s*/i, "").trim();
+      } else if (el.tagName === "P") {
+        const qm = txt.match(/^Q\d*\s*[:.]\s*(.+)$/i);
+        const am = txt.match(/^A\d*\s*[:.]\s*(.+)$/i);
+        if (qm) {
+          currentQ = qm[1].trim();
+        } else if (am && currentQ) {
+          faqs.push({ question: currentQ, answer: am[1].trim() });
+          currentQ = "";
+        } else if (currentQ && txt) {
+          faqs.push({ question: currentQ, answer: txt });
+          currentQ = "";
+        }
+      }
+    }
+    if (faqs.length) {
+      toRemove.forEach((n) => n.remove());
+    }
+  }
+
+  return { meta, faqs, html: doc.body.innerHTML.trim() };
 }
 
 /**
@@ -1037,55 +1120,92 @@ export function parseSmartPaste(rawInput) {
 
     const htmlPart = firstTagIdx > 0 && preamble.includes(":") ? raw.slice(firstTagIdx) : raw;
     const norm = sanitizeAndNormalizeHtml(htmlPart, pickPreamble("Title|Headline|Blog Title"));
+    const innerExtract = norm.html
+      ? extractHtmlLabelsAndFaqs(norm.html)
+      : { meta: {}, faqs: [], html: "" };
+    const m = innerExtract.meta;
 
-    const pTitle = pickPreamble("Title|Headline|Blog Title") || norm.title;
+    const pTitle =
+      pickPreamble("Title|Headline|Blog Title") ||
+      m.title ||
+      norm.title ||
+      (() => {
+        const tmpDoc = new DOMParser().parseFromString(innerExtract.html, "text/html");
+        const firstH2 = tmpDoc.querySelector("h2")?.textContent?.trim() || "";
+        if (firstH2 && firstH2.toLowerCase() !== "conclusion") return firstH2;
+        const firstP = tmpDoc.querySelector("p")?.textContent?.trim() || "";
+        if (firstP && firstP.length >= 10 && firstP.length <= 105 && !/[.!?]$/.test(firstP)) return firstP;
+        return "";
+      })();
+
     if (pTitle) {
       data.title = pTitle;
-      data.slug = slugify(pickPreamble("Slug|URL Slug|Permalink") || pTitle);
+      data.slug = slugify(pickPreamble("Slug|URL Slug|Permalink") || m.slug || pTitle);
       detected.push("Title");
     }
-    const pCat = normalizeCategorySlug(pickPreamble("Category|Topic") || pTitle || "");
+    const pCat = normalizeCategorySlug(pickPreamble("Category|Topic") || m.category || pTitle || "");
     if (pCat) {
       data.category = pCat;
       detected.push("Category");
     }
-    const pSummary = pickPreamble("Summary|Excerpt|Quick Summary");
+    const pSummary = pickPreamble("Summary|Excerpt|Quick Summary") || m.excerpt;
     if (pSummary) {
       data.excerpt = pSummary;
       detected.push("Summary");
     }
-    const pMetaTitle = pickPreamble("Meta Title|SEO Title") || norm.metaTitle;
-    const pMetaDesc = pickPreamble("Meta Description|SEO Description") || norm.metaDesc;
-    const pKw = pickPreamble("Keywords?|Tags?");
+    const pMetaTitle = pickPreamble("Meta Title|SEO Title") || m.meta_title || norm.metaTitle;
+    const pMetaDesc = pickPreamble("Meta Description|SEO Description") || m.meta_description || norm.metaDesc;
+    const pKw = pickPreamble("Keywords?|Tags?") || m.keywords;
     if (pMetaTitle) data.meta_title = pMetaTitle;
     if (pMetaDesc) data.meta_description = pMetaDesc;
     if (pKw) data.keywords = pKw.split(/[,;|]/).map((s) => s.trim()).filter(Boolean);
     else if (norm.keywords.length) data.keywords = norm.keywords;
     if (data.meta_title || data.meta_description || data.keywords?.length) detected.push("SEO Meta");
 
-    if (norm.ogImage) {
+    const pCtaHeading = pickPreamble("CTA Heading|CTA Title") || m.cta_heading;
+    const pCtaText = pickPreamble("CTA Text|CTA Description|CTA Line") || m.cta_text;
+    const pCtaBtn = pickPreamble("CTA Button|CTA Label") || m.cta_button;
+    if (pCtaHeading || pCtaText || pCtaBtn) {
+      data.cta = {
+        heading: pCtaHeading || "Ready to grow with us?",
+        text: pCtaText || "Book a free strategy call with our team.",
+        buttonLabel: pCtaBtn || "Start a project",
+        buttonLink: "/contact",
+      };
+      detected.push("CTA");
+    }
+
+    const explicitCover = safeMediaUrl(pickPreamble("Cover Image|Featured Image|Image URL") || m.image_url || "");
+    if (explicitCover) {
+      data.image_url = explicitCover;
+      if (m.cover_alt) data.cover_alt = m.cover_alt;
+      detected.push("Cover Image");
+    } else if (norm.ogImage) {
       data.image_url = norm.ogImage;
       detected.push("Cover Image");
     } else if (norm.images[0]?.src) {
       data.image_url = norm.images[0].src;
-      if (norm.images[0].alt) data.cover_alt = norm.images[0].alt;
+      if (m.cover_alt || norm.images[0].alt) data.cover_alt = m.cover_alt || norm.images[0].alt;
       detected.push("Cover Image");
     }
 
     imageCount = norm.images.length;
     if (imageCount > 0) detected.push(`Images (${imageCount})`);
 
+    const combinedFaqs = norm.schemaFaqs.length ? norm.schemaFaqs : innerExtract.faqs;
     if (norm.schemaJson) data.schema_json = norm.schemaJson;
-    if (norm.schemaFaqs.length) {
-      data.faqs = norm.schemaFaqs;
-      detected.push(`FAQs (${norm.schemaFaqs.length})`);
+    if (combinedFaqs.length) {
+      data.faqs = combinedFaqs;
+      if (!data.schema_json) data.schema_json = generateFaqJsonLd(combinedFaqs);
+      detected.push(`FAQs (${combinedFaqs.length})`);
     }
 
-    if (norm.html) {
-      data.content = norm.html;
+    const finalHtml = innerExtract.html || norm.html;
+    if (finalHtml) {
+      data.content = finalHtml;
       detected.push("Body");
       if (!data.excerpt) {
-        const plain = htmlToText(norm.html).replace(/\s+/g, " ").trim();
+        const plain = htmlToText(finalHtml).replace(/\s+/g, " ").trim();
         if (plain.length > 40) data.excerpt = plain.slice(0, 165).replace(/\s+\S*$/, "");
       }
       if (!data.keywords?.length) {
@@ -1097,23 +1217,47 @@ export function parseSmartPaste(rawInput) {
     return { detected, data, mode: "html", imageCount };
   }
 
-  // 3) FALLBACK: Structured plain text / Markdown (supports ![alt](url) images!)
+  // 3) FALLBACK: Structured OR completely untagged plain text / Markdown (supports ![alt](url) & bare image URLs!)
   const pickField = (labelPattern) => {
     const re = new RegExp(`^(?:[-*]\\s*)?(?:\\*\\*)?(?:${labelPattern})(?:\\*\\*)?\\s*:\\s*(?:\\*\\*)?(.+?)(?:\\*\\*)?$`, "im");
     const m = raw.match(re);
     return m?.[1]?.trim().replace(/^["'<]|["'>]$/g, "").trim() || "";
   };
 
-  const titleLine = pickField("Title|Headline|Blog Title") || (raw.match(/^#\s+(.+)$/m)?.[1]?.trim() || "");
+  let promotedFirstLine = "";
+  let titleLine = pickField("Title|Headline|Blog Title") || (raw.match(/^#\s+(.+)$/m)?.[1]?.trim() || "");
+  if (!titleLine) {
+    // Plain untagged fallback: promote first short non-label, non-URL line as Title!
+    const firstLine = raw
+      .split("\n")
+      .map((l) => l.trim())
+      .find((l) => l && !/^https?:\/\//i.test(l) && !/^!\[/.test(l) && !/^[-*•]\s+/.test(l) && !/^\d+[.)]\s+/.test(l));
+    if (firstLine) {
+      const cleanedFirst = firstLine.replace(/^#+\s*/, "").replace(/^\*\*|\*\*$/g, "").trim();
+      if (cleanedFirst.length >= 8 && cleanedFirst.length <= 120 && !/:$/.test(cleanedFirst)) {
+        titleLine = cleanedFirst;
+        promotedFirstLine = firstLine;
+      }
+    }
+  }
+
   const slugLine = pickField("Slug|URL Slug|Permalink");
   const categoryLine = pickField("Category|Topic");
   const keywordsLine = pickField("Keywords?|Tags?|Target Keywords?");
   const metaTitleLine = pickField("Meta Title|SEO Title");
   const metaDescLine = pickField("Meta Description|SEO Description");
   const summaryLine = pickField("Summary|Excerpt|Short Summary|Quick Summary");
+  const coverImageLine = safeMediaUrl(pickField("Cover Image|Featured Image|Image URL|Image"));
+  const coverAltLine = pickField("Cover Alt|Image Alt|Alt Text");
   const ctaHeading = pickField("CTA Heading|CTA Title");
   const ctaText = pickField("CTA Text|CTA Description|CTA Line");
   const ctaButton = pickField("CTA Button|CTA Label");
+
+  if (coverImageLine) {
+    data.image_url = coverImageLine;
+    detected.push("Cover Image");
+  }
+  if (coverAltLine) data.cover_alt = coverAltLine;
 
   if (titleLine) {
     data.title = titleLine;
@@ -1155,30 +1299,12 @@ export function parseSmartPaste(rawInput) {
     detected.push("CTA");
   }
 
-  // Extract FAQs across multiple formats
+  // Extract FAQs across multiple formats (Q:/A:, Q1./A1., ### Q?, and plain Q?\nA inside FAQ section)
   const faqHeaderMatch = raw.match(
     /(?:^|\n)(?:#{1,4}\s*|\*\*)?(?:FAQs?|Frequently Asked Questions)(?:\*\*)?:?\s*\n([\s\S]+)$/i
   );
   const faqSource = faqHeaderMatch ? faqHeaderMatch[1] : raw;
-  const faqs = [];
-
-  const qaRegex =
-    /(?:^|\n)(?:\d+[.)]\s*)?(?:\*\*)?Q\d*\s*:\s*(.+?)(?:\*\*)?\n+(?:\*\*)?A\d*\s*:\s*([\s\S]+?)(?=\n+(?:\d+[.)]\s*)?(?:\*\*)?Q\d*\s*:|\n*$)/gi;
-  let m;
-  while ((m = qaRegex.exec(faqSource)) !== null) {
-    const q = m[1].replace(/^\*\*|\*\*$/g, "").trim();
-    const a = m[2].replace(/^\*\*|\*\*$/g, "").trim();
-    if (q && a) faqs.push({ question: q, answer: a });
-  }
-
-  if (!faqs.length && faqHeaderMatch) {
-    const hRegex = /(?:^|\n)(?:###\s+|\*\*)([^\n?*#]+\?)(?:\*\*)?\s*\n+([^\n#][\s\S]*?)(?=\n+(?:###\s+|\*\*[^\n]+\?)|\n*$)/g;
-    while ((m = hRegex.exec(faqSource)) !== null) {
-      const q = m[1].trim();
-      const a = m[2].replace(/^A:\s*/i, "").trim();
-      if (q && a) faqs.push({ question: q, answer: a });
-    }
-  }
+  const faqs = parseFaqsBlock(faqSource);
 
   if (faqs.length) {
     data.faqs = faqs;
@@ -1195,7 +1321,7 @@ export function parseSmartPaste(rawInput) {
   } else {
     bodyText = raw
       .replace(
-        /^(?:[-*]\s*)?(?:\*\*)?(?:Title|Headline|Blog Title|Slug|URL Slug|Permalink|Category|Topic|Keywords?|Tags?|Target Keywords?|Meta Title|SEO Title|Meta Description|SEO Description|Summary|Excerpt|Short Summary|Quick Summary|CTA Heading|CTA Title|CTA Text|CTA Description|CTA Line|CTA Button|CTA Label)(?:\*\*)?\s*:.*$/gim,
+        /^(?:[-*]\s*)?(?:\*\*)?(?:Title|Headline|Blog Title|Slug|URL Slug|Permalink|Category|Topic|Keywords?|Tags?|Target Keywords?|Meta Title|SEO Title|Meta Description|SEO Description|Summary|Excerpt|Short Summary|Quick Summary|Cover Image|Featured Image|Image URL|Image|Cover Alt|Image Alt|Alt Text|CTA Heading|CTA Title|CTA Text|CTA Description|CTA Line|CTA Button|CTA Label)(?:\*\*)?\s*:.*$/gim,
         ""
       )
       .replace(
@@ -1204,9 +1330,25 @@ export function parseSmartPaste(rawInput) {
       )
       .replace(/^(?:#{1,3}\s*|\*\*)?Body(?:\*\*)?:\s*$/gim, "")
       .trim();
+
+    // Remove promoted untagged first title line so it doesn't repeat in the article body
+    if (promotedFirstLine) {
+      const lines = bodyText.split("\n");
+      const idx = lines.findIndex((l) => l.trim() === promotedFirstLine);
+      if (idx !== -1 && idx <= 2) {
+        lines.splice(idx, 1);
+        bodyText = lines.join("\n").trim();
+      }
+    }
   }
 
   if (bodyText) {
+    // Convert bare image URLs on their own line into Markdown images so plain text images render cleanly!
+    bodyText = bodyText
+      .replace(/^[ \t]*(https?:\/\/\S+\.(?:png|jpe?g|webp|gif|avif)(?:\?\S*)?)[ \t]*$/gim, "![]($1)")
+      // Promote standalone "Conclusion" heading line in plain text to ## Conclusion for dark closing band
+      .replace(/^[ \t]*(?:\*\*)?Conclusion(?:\*\*)?[ \t]*$/gim, "## Conclusion");
+
     const converted = markdownToSimpleHtml(bodyText);
     const norm = sanitizeAndNormalizeHtml(converted, data.title || "");
     data.content = norm.html || converted;

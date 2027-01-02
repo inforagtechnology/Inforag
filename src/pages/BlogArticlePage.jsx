@@ -22,6 +22,7 @@ import { getPublishedPost, getPublishedPosts } from "../lib/blogs.js";
 import { getArticlePath, getCategoryPath, getPostCategory } from "../lib/blogCategories.js";
 import BlogContent, { extractHeadings, htmlToText } from "../components/BlogContent.jsx";
 import { PageTransition } from "../components/PageShell.jsx";
+import { track404 } from "../lib/tracker.js";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -52,6 +53,9 @@ export default function BlogArticlePage() {
       .then(([item, all]) => {
         if (!active) return;
         setPost(item);
+        if (!item) {
+          track404(window.location.pathname);
+        }
         if (item && Array.isArray(all)) {
           setRelated(all.filter((p) => p.slug !== slug).slice(0, 3));
         }
@@ -193,6 +197,27 @@ export default function BlogArticlePage() {
       scriptEl.remove();
     };
   }, [post, postCategory]);
+
+  // Mark missing blog article routes as noindex so Google never soft-404 indexes them
+  useEffect(() => {
+    if (loading || error || post) return undefined;
+    const prevTitle = document.title;
+    document.title = "Article Not Found | Inforag Technology";
+    let robots = document.head.querySelector('meta[name="robots"]');
+    const created = !robots;
+    const prev = robots?.getAttribute("content") || "";
+    if (!robots) {
+      robots = document.createElement("meta");
+      robots.setAttribute("name", "robots");
+      document.head.appendChild(robots);
+    }
+    robots.setAttribute("content", "noindex, nofollow");
+    return () => {
+      document.title = prevTitle;
+      if (created) robots.remove();
+      else if (prev) robots.setAttribute("content", prev);
+    };
+  }, [loading, error, post]);
 
   useEffect(() => {
     if (!headings.length) return undefined;

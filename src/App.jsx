@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
-import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
 import WhatsApp from "./components/WhatsApp.jsx";
@@ -25,6 +25,7 @@ const BlogArticlePage = lazy(() => import("./pages/BlogArticlePage.jsx"));
 const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 const CareersPage = lazy(() => import("./pages/CareersPage.jsx"));
 const CustomPage = lazy(() => import("./pages/CustomPage.jsx"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage.jsx"));
 
 export default function App() {
   const location = useLocation();
@@ -155,7 +156,7 @@ export default function App() {
               <Route path="/careers" element={<CareersPage />} />
               <Route path="/p/:slug" element={<CustomPage />} />
               <Route path="/admin" element={<AdminPage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </AnimatePresence>
         </Suspense>

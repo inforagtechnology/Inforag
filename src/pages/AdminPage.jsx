@@ -55,6 +55,26 @@ export default function AdminPage() {
   const [media, setMedia] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
 
+  // Always prevent search engines from indexing /admin
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "Admin Console | Inforag Technology";
+    let robots = document.head.querySelector('meta[name="robots"]');
+    const createdRobots = !robots;
+    const prevRobots = robots?.getAttribute("content") || "";
+    if (!robots) {
+      robots = document.createElement("meta");
+      robots.setAttribute("name", "robots");
+      document.head.appendChild(robots);
+    }
+    robots.setAttribute("content", "noindex, nofollow");
+    return () => {
+      document.title = prevTitle;
+      if (createdRobots) robots.remove();
+      else if (prevRobots) robots.setAttribute("content", prevRobots);
+    };
+  }, []);
+
   // Resolve persisted tab & sub-tab from URL query params or sessionStorage
   const rawTab = searchParams.get("tab") || sessionStorage.getItem(TAB_STORAGE_KEY) || "dashboard";
   const activeTab = rawTab === "enterprise" ? "settings" : VALID_TABS.has(rawTab) ? rawTab : "dashboard";

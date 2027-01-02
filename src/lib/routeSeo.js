@@ -56,6 +56,36 @@ export const ROUTE_SEO = {
     description:
       "Practical playbooks and insights on AI automation, digital marketing, local SEO, social media, and building websites that convert.",
   },
+  "/blog/category/ai-automation": {
+    title: "AI Automation Articles & Playbooks | Inforag Blog",
+    description:
+      "Guides and real-world workflows on AI automation, chatbots, CRM integrations, document processing, and operational efficiency.",
+  },
+  "/blog/category/digital-marketing": {
+    title: "Digital Marketing Guides & Strategies | Inforag Blog",
+    description:
+      "Actionable playbooks covering paid ads, social campaigns, lead generation funnels, analytics, and measurable marketing growth.",
+  },
+  "/blog/category/local-seo": {
+    title: "Local SEO Tips & Google Business Guides | Inforag Blog",
+    description:
+      "Rank higher in local search and Google Maps with Google Business Profile optimization, local citations, and geo-targeted SEO strategies.",
+  },
+  "/blog/category/seo": {
+    title: "SEO Guides, Technical Audits & Content Tips | Inforag Blog",
+    description:
+      "Learn technical SEO, on-page optimization, keyword research, structured data, and organic growth strategies that compound over time.",
+  },
+  "/blog/category/social-media": {
+    title: "Social Media Marketing Playbooks | Inforag Blog",
+    description:
+      "Strategies for Instagram, LinkedIn, Facebook, and short-form video content designed to build brand authority and drive enquiries.",
+  },
+  "/blog/category/web-design-dev": {
+    title: "Web Design & Development Insights | Inforag Blog",
+    description:
+      "Best practices for fast websites, conversion-focused landing pages, UX improvements, and modern web performance.",
+  },
   "/careers": {
     title: "Careers at Inforag Technology | Join Our Team in Indore",
     description:
@@ -88,11 +118,11 @@ export function applyRouteSeo(pathname) {
   const isBlogCategory = pathname === "/blog" || pathname.startsWith("/blog/category/");
   if (pathname.startsWith("/blog/") && !isBlogCategory) return;
 
-  const lookupPath = isBlogCategory ? "/blog" : pathname;
-  const meta = ROUTE_SEO[lookupPath];
+  const cleanPath = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
+  const meta = ROUTE_SEO[cleanPath] || (isBlogCategory ? ROUTE_SEO["/blog"] : null);
   if (!meta) return;
 
-  const canonicalUrl = `${SITE_URL}${pathname === "/" ? "/" : pathname.replace(/\/+$/, "")}`;
+  const canonicalUrl = `${SITE_URL}${cleanPath}`;
   document.title = meta.title;
 
   upsertMeta('meta[name="description"]', { name: "description", content: meta.description });

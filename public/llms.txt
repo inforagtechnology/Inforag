@@ -1,0 +1,30 @@
+# Inforag Technology
+
+> Inforag Technology helps businesses automate everyday workflows with AI and grow online through digital marketing, SEO, branding, e-commerce, and high-converting websites. Headquartered in Indore, India, with a branch office in Glasgow, Scotland.
+
+## Core Pages
+- [Home](https://www.inforag.com/): Overview of AI automation, digital marketing, case studies, credentials, and FAQs.
+- [Company](https://www.inforag.com/company): About Inforag Technology, CMMI-aligned and ISO-recognized practices, offices, and mission.
+- [Services](https://www.inforag.com/services): Full catalog of six core service lines.
+- [Works](https://www.inforag.com/works): Case studies across AI workflows, CRM automation, digital campaigns, and document processing.
+- [Blog](https://www.inforag.com/blog): Practical playbooks on AI automation, SEO, local SEO, digital marketing, social media, and web design.
+- [Careers](https://www.inforag.com/careers): Open roles and direct resume submission.
+- [Contact Us](https://www.inforag.com/contact): Discovery call booking and project brief submission.
+
+## Services
+- [AI Automation](https://www.inforag.com/services/ai-automation): Workflow automation, AI assistants & chatbots, CRM & email automation, document processing, and system integrations.
+- [Digital Marketing](https://www.inforag.com/services/digital-marketing): Social media marketing, paid search & social ads, campaign strategy, lead generation, and analytics reporting.
+- [SEO & Content Marketing](https://www.inforag.com/services/seo-content-marketing): Technical & on-page SEO, keyword research, content strategy, blog & website content, and search performance reporting.
+- [Branding & Creative](https://www.inforag.com/services/branding-creative): Brand strategy, logo & visual identity, social media creatives, campaign design, and print design.
+- [E-Commerce Growth](https://www.inforag.com/services/ecommerce-growth): Shopify & WooCommerce setup, product page improvements, abandoned cart automation, and growth campaigns.
+- [Websites & Landing Pages](https://www.inforag.com/services/websites-landing-pages): Business websites, campaign landing pages, WordPress & CMS, conversion optimization, and ongoing support.
+
+## Contact & Offices
+- Website: https://www.inforag.com/
+- Email: info@inforag.com
+- Phone: +91 91652 34695
+- Head Office: 421 Fourth Floor, Shagun Tower, Rasoma Square, Vijay Nagar, Indore, Madhya Pradesh 452011, India
+- Branch Office: Unit 5, Polar House 12, Inverness Lane, Glasgow, Scotland GL14XX, United Kingdom
+
+## Sitemap
+- https://www.inforag.com/sitemap.xml

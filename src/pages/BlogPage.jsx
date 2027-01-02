@@ -223,7 +223,7 @@ export default function BlogPage() {
                     <div className="relative aspect-[16/10] overflow-hidden bg-ink">
                       <img
                         src={post.image_url}
-                        alt={htmlToText(post.title)}
+                        alt={post.cover_alt || htmlToText(post.title)}
                         loading="lazy"
                         className="h-full w-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                       />

@@ -38,10 +38,20 @@ export function usePageContent(routePath, defaults = {}) {
     fetchCorePageOverride(slug).then((data) => {
       if (!active || !data) return;
       setOverride(data);
-      if (data.meta_title) document.title = data.meta_title;
+      if (data.meta_title) {
+        document.title = data.meta_title;
+        const ogT = document.querySelector('meta[property="og:title"]');
+        if (ogT) ogT.setAttribute("content", data.meta_title);
+        const twT = document.querySelector('meta[name="twitter:title"]');
+        if (twT) twT.setAttribute("content", data.meta_title);
+      }
       if (data.meta_description) {
         const tag = document.querySelector('meta[name="description"]');
         if (tag) tag.setAttribute("content", data.meta_description);
+        const ogD = document.querySelector('meta[property="og:description"]');
+        if (ogD) ogD.setAttribute("content", data.meta_description);
+        const twD = document.querySelector('meta[name="twitter:description"]');
+        if (twD) twD.setAttribute("content", data.meta_description);
       }
     });
     return () => {

@@ -26,9 +26,20 @@ export default function CustomPage() {
       .then(({ data }) => {
         if (!active) return;
         setPage(data || null);
-        if (!data) track404(`/p/${slug}`);
-        else if (data.meta_title || data.title) {
+        if (!data) {
+          track404(`/p/${slug}`);
+          document.title = "Page Not Found | Inforag Technology";
+          let robots = document.head.querySelector('meta[name="robots"]');
+          if (!robots) {
+            robots = document.createElement("meta");
+            robots.setAttribute("name", "robots");
+            document.head.appendChild(robots);
+          }
+          robots.setAttribute("content", "noindex, nofollow");
+        } else if (data.meta_title || data.title) {
           document.title = data.meta_title || `${data.title} | Inforag Technology`;
+          const robots = document.head.querySelector('meta[name="robots"]');
+          if (robots) robots.setAttribute("content", "index, follow");
         }
         setLoading(false);
       })
@@ -37,6 +48,8 @@ export default function CustomPage() {
       });
     return () => {
       active = false;
+      const robots = document.head.querySelector('meta[name="robots"]');
+      if (robots) robots.setAttribute("content", "index, follow");
     };
   }, [slug]);
 

@@ -52,6 +52,13 @@ import SmartPasteModal from "./SmartPasteModal.jsx";
 
 const EMOJIS = ["🚀", "✨", "💡", "📈", "🤖", "⚡", "🎯", "✅", "🔥", "📊", "🧠", "🛠️"];
 
+function toLocalDateTimeInput(value) {
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 const INTERNAL_LINKS = [
   { label: "Home", path: "/" },
   { label: "Company", path: "/company" },
@@ -219,7 +226,7 @@ export default function BlogCmsModule({
       title: post.title || "",
       slug: post.slug || "",
       status: post.status || (post.published ? "published" : "draft"),
-      scheduled_at: post.scheduled_at ? new Date(post.scheduled_at).toISOString().slice(0, 16) : "",
+      scheduled_at: post.scheduled_at ? toLocalDateTimeInput(post.scheduled_at) : "",
       category: post.category || "ai-automation",
       excerpt: post.excerpt || "",
       content: post.content || "<p></p>",
@@ -538,6 +545,18 @@ export default function BlogCmsModule({
     if (!form.image_url.trim()) return setError("Upload a cover image or paste an image URL.");
     if (!schemaValidation.valid) return setError(`Invalid JSON-LD schema: ${schemaValidation.error}`);
 
+    let scheduledIso = null;
+    if (form.status === "scheduled") {
+      if (!form.scheduled_at) {
+        return setError("Please pick a future date and time to schedule this blog.");
+      }
+      const scheduledMs = new Date(form.scheduled_at).getTime();
+      if (Number.isNaN(scheduledMs) || scheduledMs <= Date.now()) {
+        return setError("Schedule date & time must be in the future. Past dates/times are not allowed.");
+      }
+      scheduledIso = new Date(scheduledMs).toISOString();
+    }
+
     const htmlContent = editorMode === "write" && editorRef.current ? editorRef.current.innerHTML : form.content;
     setBusy(true);
     try {
@@ -545,6 +564,7 @@ export default function BlogCmsModule({
         {
           ...form,
           slug: finalSlug,
+          scheduled_at: scheduledIso,
           content: htmlContent,
           schema_json: schemaValidation.parsed,
         },
@@ -659,10 +679,15 @@ export default function BlogCmsModule({
             {filteredBlogs.map((post) => {
               const st = post.status || (post.published ? "published" : "draft");
               return (
-                <article key={post.id} className={`flex flex-col overflow-hidden rounded-2xl border ${cardCls}`}>
-                  <div className="relative aspect-[16/10] bg-ink">
+                <article key={post.id} className={`flex h-full flex-col overflow-hidden rounded-2xl border ${cardCls}`}>
+                  <div className="relative h-44 w-full shrink-0 overflow-hidden bg-ink">
                     {post.image_url && (
-                      <img src={post.image_url} alt={post.cover_alt || post.title} className="h-full w-full object-cover" />
+                      <img
+                        src={post.image_url}
+                        alt={post.cover_alt || post.title}
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover object-center"
+                      />
                     )}
                     <div className="absolute left-3 top-3 flex items-center gap-1.5">
                       <span
@@ -792,7 +817,19 @@ export default function BlogCmsModule({
           <h2 className="text-sm font-semibold sm:text-base">{form.id ? "Edit blog" : "New blog"}</h2>
           <select
             value={form.status}
-            onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value }))}
+            onChange={(e) => {
+              const nextStatus = e.target.value;
+              setForm((prev) => {
+                let nextScheduled = prev.scheduled_at;
+                if (nextStatus === "scheduled") {
+                  const existingMs = prev.scheduled_at ? new Date(prev.scheduled_at).getTime() : 0;
+                  if (!existingMs || existingMs <= Date.now()) {
+                    nextScheduled = toLocalDateTimeInput(Date.now() + 60 * 60 * 1000);
+                  }
+                }
+                return { ...prev, status: nextStatus, scheduled_at: nextScheduled };
+              });
+            }}
             className={`rounded-xl border px-3 py-1.5 text-xs font-semibold focus:outline-none ${inputCls}`}
           >
             <option value="draft">Draft</option>
@@ -804,8 +841,17 @@ export default function BlogCmsModule({
               <Calendar size={14} className="text-accent" />
               <input
                 type="datetime-local"
+                min={toLocalDateTimeInput(Date.now() + 60 * 1000)}
                 value={form.scheduled_at}
-                onChange={(e) => setForm((prev) => ({ ...prev, scheduled_at: e.target.value }))}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setForm((prev) => ({ ...prev, scheduled_at: val }));
+                  if (val && new Date(val).getTime() <= Date.now()) {
+                    setError("Schedule date & time must be in the future.");
+                  } else {
+                    setError("");
+                  }
+                }}
                 className={`rounded-xl border px-2.5 py-1 text-xs focus:outline-none ${inputCls}`}
               />
             </div>
@@ -1019,9 +1065,13 @@ export default function BlogCmsModule({
                     className={`w-full rounded-xl border px-3 py-2 text-xs focus:outline-none ${inputCls}`}
                   />
                 </div>
-                <div className={`aspect-[16/10] overflow-hidden rounded-xl border border-inherit ${darkMode ? "bg-[#0A0A0A]" : "bg-mist"}`}>
+                <div className={`relative h-28 w-full shrink-0 overflow-hidden rounded-xl border border-inherit ${darkMode ? "bg-[#0A0A0A]" : "bg-mist"}`}>
                   {form.image_url ? (
-                    <img src={form.image_url} alt={form.cover_alt || "Cover preview"} className="h-full w-full object-cover" />
+                    <img
+                      src={form.image_url}
+                      alt={form.cover_alt || "Cover preview"}
+                      className="absolute inset-0 h-full w-full object-cover object-center"
+                    />
                   ) : (
                     <div className={`flex h-full items-center justify-center text-[11px] ${mutedCls}`}>No image</div>
                   )}

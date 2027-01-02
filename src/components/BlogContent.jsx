@@ -62,7 +62,7 @@ function slugifyHeading(text, index) {
 }
 
 function hasHtmlTags(value) {
-  return /<(p|h[1-6]|ul|ol|li|table|thead|tbody|tr|th|td|blockquote|strong|em|b|i|a|br|pre|code|div|section)\b/i.test(
+  return /<(p|h[1-6]|ul|ol|li|table|thead|tbody|tr|th|td|blockquote|strong|em|b|i|u|s|del|sup|sub|a|br|hr|pre|code|div|section|article|img|figure|figcaption|span)\b/i.test(
     String(value || "")
   );
 }
@@ -227,8 +227,30 @@ function renderDomNode(node, key, headingCounter) {
         </a>
       );
     }
+    case "u":
+      return (
+        <u key={key} className="underline decoration-accent/60 underline-offset-4">
+          {children}
+        </u>
+      );
+    case "s":
+    case "del":
+      return (
+        <s key={key} className="line-through text-neutral-500">
+          {children}
+        </s>
+      );
+    case "sup":
+      return <sup key={key}>{children}</sup>;
+    case "sub":
+      return <sub key={key}>{children}</sub>;
     case "img": {
-      const rawSrc = (node.getAttribute("src") || "").trim();
+      const rawSrc = (
+        node.getAttribute("src") ||
+        node.getAttribute("data-src") ||
+        node.getAttribute("data-lazy-src") ||
+        ""
+      ).trim();
       const safeSrc = sanitizeHref(rawSrc);
       if (!safeSrc) return null;
       const alt = (node.getAttribute("alt") || "").trim();
@@ -238,7 +260,13 @@ function renderDomNode(node, key, headingCounter) {
           src={safeSrc}
           alt={alt}
           loading="lazy"
-          className="my-6 w-full rounded-2xl border border-neutral-200 bg-mist object-cover shadow-sm"
+          decoding="async"
+          onError={(e) => {
+            const fig = e.currentTarget.closest("figure");
+            if (fig) fig.style.display = "none";
+            else e.currentTarget.style.display = "none";
+          }}
+          className="my-8 block h-auto max-h-[540px] w-full max-w-full rounded-3xl border border-neutral-200 bg-mist object-cover shadow-sm"
         />
       );
     }
@@ -246,7 +274,7 @@ function renderDomNode(node, key, headingCounter) {
       return (
         <figure
           key={key}
-          className="my-8 overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm [&_img]:my-0 [&_img]:rounded-none [&_img]:border-0 [&_img]:shadow-none"
+          className="my-8 overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm [&_img]:my-0 [&_img]:max-h-[540px] [&_img]:w-full [&_img]:rounded-none [&_img]:border-0 [&_img]:object-cover [&_img]:shadow-none"
         >
           {children}
         </figure>
@@ -404,6 +432,36 @@ function renderMarkdownOrPlain(text) {
             </tbody>
           </table>
         </div>
+      );
+    }
+
+    // Markdown image block: ![alt](https://...)
+    const imgMatch = block.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
+    if (imgMatch) {
+      const safeSrc = sanitizeHref(imgMatch[2]);
+      if (!safeSrc) return null;
+      return (
+        <figure
+          key={`img-${bIdx}`}
+          className="my-8 overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm"
+        >
+          <img
+            src={safeSrc}
+            alt={imgMatch[1] || ""}
+            loading="lazy"
+            decoding="async"
+            onError={(e) => {
+              const fig = e.currentTarget.closest("figure");
+              if (fig) fig.style.display = "none";
+            }}
+            className="block h-auto max-h-[540px] w-full max-w-full object-cover"
+          />
+          {imgMatch[3] && (
+            <figcaption className="border-t border-neutral-100 bg-mist/60 px-4 py-2.5 text-center text-xs font-medium text-neutral-500">
+              {imgMatch[3]}
+            </figcaption>
+          )}
+        </figure>
       );
     }
 

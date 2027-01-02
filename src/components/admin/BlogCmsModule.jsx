@@ -1376,7 +1376,7 @@ export default function BlogCmsModule({
                 contentEditable
                 suppressContentEditableWarning
                 onInput={syncEditorHtml}
-                className={`min-h-[380px] p-5 text-sm leading-relaxed focus:outline-none [&_blockquote]:border-l-4 [&_blockquote]:border-accent [&_blockquote]:pl-4 [&_blockquote]:italic [&_h1]:my-3 [&_h1]:text-3xl [&_h1]:font-semibold [&_h2]:my-3 [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:my-2 [&_h3]:text-lg [&_h3]:font-semibold [&_img]:my-4 [&_img]:max-w-full [&_img]:rounded-xl [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-2 [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink [&_pre]:p-3 [&_pre]:text-xs [&_pre]:text-white [&_table]:my-4 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-neutral-400/40 [&_td]:p-2 [&_th]:border [&_th]:border-neutral-400/40 [&_th]:bg-accent/10 [&_th]:p-2 [&_th]:text-left [&_ul]:list-disc [&_ul]:pl-6`}
+                className={`min-h-[380px] p-5 text-sm leading-relaxed focus:outline-none [&_blockquote]:border-l-4 [&_blockquote]:border-accent [&_blockquote]:pl-4 [&_blockquote]:italic [&_figcaption]:mt-1.5 [&_figcaption]:text-center [&_figcaption]:text-[11px] [&_figcaption]:opacity-70 [&_figure]:my-4 [&_figure]:overflow-hidden [&_figure]:rounded-xl [&_h1]:my-3 [&_h1]:text-3xl [&_h1]:font-semibold [&_h2]:my-3 [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:my-2 [&_h3]:text-lg [&_h3]:font-semibold [&_img]:my-2 [&_img]:max-h-[420px] [&_img]:w-full [&_img]:max-w-full [&_img]:rounded-xl [&_img]:object-cover [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-2 [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink [&_pre]:p-3 [&_pre]:text-xs [&_pre]:text-white [&_table]:my-4 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-neutral-400/40 [&_td]:p-2 [&_th]:border [&_th]:border-neutral-400/40 [&_th]:bg-accent/10 [&_th]:p-2 [&_th]:text-left [&_ul]:list-disc [&_ul]:pl-6`}
               />
               <div className={`flex items-center justify-between border-t border-inherit px-5 py-2.5 text-[11px] ${mutedCls}`}>
                 <span>Tip: Any <strong>Heading 2</strong> titled <strong>&quot;Conclusion&quot;</strong> renders as a styled closing band on the live page.</span>
@@ -1741,7 +1741,8 @@ export default function BlogCmsModule({
             slug: data.slug || prev.slug || (data.title ? slugify(data.title) : ""),
             category: data.category || prev.category,
             excerpt: data.excerpt || prev.excerpt,
-            cover_alt: prev.cover_alt || data.title || "",
+            image_url: prev.image_url || data.image_url || "",
+            cover_alt: prev.cover_alt || data.cover_alt || data.title || "",
             meta_title: data.meta_title || prev.meta_title || (data.title ? data.title.slice(0, 60) : ""),
             meta_description: data.meta_description || prev.meta_description || (data.excerpt ? data.excerpt.slice(0, 158) : ""),
             keywords: data.keywords?.length ? data.keywords : prev.keywords,
@@ -1758,6 +1759,7 @@ export default function BlogCmsModule({
             data.slug && "Slug",
             data.category && "Category",
             data.excerpt && "Summary",
+            data.image_url && "Cover Image",
             data.keywords?.length && `Keywords (${data.keywords.length})`,
             data.content && "Article Body",
             data.faqs?.length && `FAQs (${data.faqs.length})`,

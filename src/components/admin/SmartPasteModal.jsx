@@ -105,9 +105,13 @@ export default function SmartPasteModal({ open, onClose, onApply, darkMode }) {
 
             {parsed.detected.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
-                {parsed.mode === "json" && (
+                {parsed.mode && parsed.mode !== "empty" && (
                   <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-500">
-                    Exact JSON
+                    {parsed.mode === "json"
+                      ? "Exact JSON"
+                      : parsed.mode === "html"
+                        ? "Clean HTML"
+                        : "Markdown"}
                   </span>
                 )}
                 {parsed.detected.map((tag) => (
@@ -157,6 +161,22 @@ export default function SmartPasteModal({ open, onClose, onApply, darkMode }) {
                 )}
                 {d.cta?.heading && (
                   <p className="truncate"><strong>CTA:</strong> {d.cta.heading}</p>
+                )}
+                {d.image_url && (
+                  <div className="flex items-center gap-2.5 sm:col-span-2">
+                    <img
+                      src={d.image_url}
+                      alt={d.cover_alt || "Detected cover"}
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                      className="h-12 w-20 shrink-0 rounded-lg border border-inherit object-cover"
+                    />
+                    <p className="truncate text-[11px]">
+                      <strong>Cover / First Image:</strong> {d.image_url}
+                      {parsed.imageCount > 1 ? ` (+${parsed.imageCount - 1} more in body)` : ""}
+                    </p>
+                  </div>
                 )}
               </div>
             </div>

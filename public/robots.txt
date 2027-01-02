@@ -32,9 +32,8 @@ User-agent: meta-externalagent
 User-agent: meta-externalfetcher
 User-agent: FacebookBot
 
-# Amazon
+# Amazon, DuckDuckGo, Mistral, Cohere, You.com
 User-agent: Amazonbot
-# DuckDuckGo, Mistral, Cohere, You.com
 User-agent: DuckAssistBot
 User-agent: MistralAI-User
 User-agent: cohere-ai
@@ -44,15 +43,15 @@ User-agent: YouBot
 User-agent: CCBot
 User-agent: Bytespider
 User-agent: Diffbot
+Disallow: /admin
 Disallow: /admin/
 Disallow: /dashboard/
 Disallow: /draft/
-Disallow: /wp-admin/
-Allow: /wp-admin/admin-ajax.php
 Disallow: /cdn-cgi/
 
 # All other bots
 User-agent: *
+Disallow: /admin
 Disallow: /admin/
 Disallow: /dashboard/
 Disallow: /draft/

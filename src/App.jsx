@@ -8,6 +8,7 @@ import ScrollControl from "./components/ScrollControl.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import { sendTelemetry, trackCtaClick } from "./lib/tracker.js";
 import { fetchSiteSettings } from "./lib/adminApi.js";
+import { applyRouteSeo } from "./lib/routeSeo.js";
 
 const CompanyPage = lazy(() => import("./pages/CompanyPage.jsx"));
 const ServicesPage = lazy(() => import("./pages/ServicesPage.jsx"));
@@ -54,6 +55,11 @@ export default function App() {
       navigate(match.to, { replace: true });
     }
   }, [location.pathname, redirects, isAdminRoute, navigate]);
+
+  // Sync unique title, meta description, canonical & OG tags on route change
+  useEffect(() => {
+    applyRouteSeo(location.pathname);
+  }, [location.pathname]);
 
   // First-party telemetry: pageview, scroll depth, duration, and CTA clicks
   useEffect(() => {

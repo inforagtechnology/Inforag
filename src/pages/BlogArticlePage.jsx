@@ -23,6 +23,7 @@ import { getArticlePath, getCategoryPath, getPostCategory } from "../lib/blogCat
 import BlogContent, { extractHeadings, htmlToText } from "../components/BlogContent.jsx";
 import { PageTransition } from "../components/PageShell.jsx";
 import { track404 } from "../lib/tracker.js";
+import { applyRouteSeo } from "../lib/routeSeo.js";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -83,7 +84,6 @@ export default function BlogArticlePage() {
   // Apply dynamic SEO meta tags + OG/Twitter + Article, Breadcrumb & FAQ JSON-LD schema
   useEffect(() => {
     if (!post) return undefined;
-    const prevTitle = document.title;
     const titleText = htmlToText(post.title);
     const metaTitle = post.meta_title || `${titleText} | Inforag Technology`;
     const metaDesc = post.meta_description || htmlToText(post.excerpt).slice(0, 160);
@@ -91,46 +91,40 @@ export default function BlogArticlePage() {
     const catLabel = postCategory?.label || catSlug;
     const canonicalUrl =
       post.canonical_url || `https://www.inforag.com/blog/${catSlug}/${post.slug}`;
-    const coverImg = post.image_url || "https://www.inforag.com/logo.png";
+    const coverImg = post.image_url || "https://www.inforag.com/og-image.png";
 
     document.title = metaTitle;
 
     const setMeta = (selector, attrName, attrVal, content) => {
       let el = document.querySelector(selector);
-      const created = !el;
-      const prev = el?.getAttribute("content") || "";
       if (!el) {
         el = document.createElement("meta");
         el.setAttribute(attrName, attrVal);
         document.head.appendChild(el);
       }
       el.setAttribute("content", content);
-      return { el, created, prev };
     };
 
-    const metaChanges = [
-      metaDesc ? setMeta('meta[name="description"]', "name", "description", metaDesc) : null,
-      setMeta('meta[property="og:type"]', "property", "og:type", "article"),
-      setMeta('meta[property="og:title"]', "property", "og:title", metaTitle),
-      metaDesc ? setMeta('meta[property="og:description"]', "property", "og:description", metaDesc) : null,
-      setMeta('meta[property="og:url"]', "property", "og:url", canonicalUrl),
-      setMeta('meta[property="og:image"]', "property", "og:image", coverImg),
-      setMeta('meta[name="twitter:title"]', "name", "twitter:title", metaTitle),
-      metaDesc ? setMeta('meta[name="twitter:description"]', "name", "twitter:description", metaDesc) : null,
-      setMeta('meta[name="twitter:image"]', "name", "twitter:image", coverImg),
-      post.published_at || post.created_at
-        ? setMeta(
-            'meta[property="article:published_time"]',
-            "property",
-            "article:published_time",
-            post.published_at || post.created_at
-          )
-        : null,
-    ].filter(Boolean);
+    setMeta('meta[name="robots"]', "name", "robots", "index, follow");
+    if (metaDesc) setMeta('meta[name="description"]', "name", "description", metaDesc);
+    setMeta('meta[property="og:type"]', "property", "og:type", "article");
+    setMeta('meta[property="og:title"]', "property", "og:title", metaTitle);
+    if (metaDesc) setMeta('meta[property="og:description"]', "property", "og:description", metaDesc);
+    setMeta('meta[property="og:url"]', "property", "og:url", canonicalUrl);
+    setMeta('meta[property="og:image"]', "property", "og:image", coverImg);
+    setMeta('meta[name="twitter:title"]', "name", "twitter:title", metaTitle);
+    if (metaDesc) setMeta('meta[name="twitter:description"]', "name", "twitter:description", metaDesc);
+    setMeta('meta[name="twitter:image"]', "name", "twitter:image", coverImg);
+    if (post.published_at || post.created_at) {
+      setMeta(
+        'meta[property="article:published_time"]',
+        "property",
+        "article:published_time",
+        post.published_at || post.created_at
+      );
+    }
 
     let canonicalTag = document.querySelector('link[rel="canonical"]');
-    const createdCanonical = !canonicalTag;
-    const prevCanonical = canonicalTag?.getAttribute("href") || "";
     if (!canonicalTag) {
       canonicalTag = document.createElement("link");
       canonicalTag.setAttribute("rel", "canonical");
@@ -187,25 +181,17 @@ export default function BlogArticlePage() {
     document.head.appendChild(scriptEl);
 
     return () => {
-      document.title = prevTitle;
-      metaChanges.forEach(({ el, created, prev }) => {
-        if (created) el.remove();
-        else el.setAttribute("content", prev);
-      });
-      if (createdCanonical && canonicalTag) canonicalTag.remove();
-      else if (canonicalTag && prevCanonical) canonicalTag.setAttribute("href", prevCanonical);
       scriptEl.remove();
+      // Sync SEO strictly to the current destination path instead of restoring stale prev tags
+      applyRouteSeo(window.location.pathname);
     };
   }, [post, postCategory]);
 
   // Mark missing blog article routes as noindex so Google never soft-404 indexes them
   useEffect(() => {
     if (loading || error || post) return undefined;
-    const prevTitle = document.title;
     document.title = "Article Not Found | Inforag Technology";
     let robots = document.head.querySelector('meta[name="robots"]');
-    const created = !robots;
-    const prev = robots?.getAttribute("content") || "";
     if (!robots) {
       robots = document.createElement("meta");
       robots.setAttribute("name", "robots");
@@ -213,9 +199,7 @@ export default function BlogArticlePage() {
     }
     robots.setAttribute("content", "noindex, nofollow");
     return () => {
-      document.title = prevTitle;
-      if (created) robots.remove();
-      else if (prev) robots.setAttribute("content", prev);
+      applyRouteSeo(window.location.pathname);
     };
   }, [loading, error, post]);
 

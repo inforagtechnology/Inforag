@@ -3,16 +3,14 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { PageTransition } from "../components/PageShell.jsx";
 import { track404 } from "../lib/tracker.js";
+import { applyRouteSeo } from "../lib/routeSeo.js";
 
 export default function NotFoundPage() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const prevTitle = document.title;
     document.title = "Page Not Found | Inforag Technology";
     let robots = document.head.querySelector('meta[name="robots"]');
-    const createdRobots = !robots;
-    const prevRobots = robots?.getAttribute("content") || "";
     if (!robots) {
       robots = document.createElement("meta");
       robots.setAttribute("name", "robots");
@@ -23,9 +21,7 @@ export default function NotFoundPage() {
     track404(pathname);
 
     return () => {
-      document.title = prevTitle;
-      if (createdRobots) robots.remove();
-      else if (prevRobots) robots.setAttribute("content", prevRobots);
+      applyRouteSeo(window.location.pathname);
     };
   }, [pathname]);
 

@@ -70,6 +70,8 @@ export default function Header() {
             <img
               src="/logo-light.png"
               alt={COMPANY.name}
+              width="121"
+              height="40"
               className="h-8 w-auto object-contain sm:h-10"
             />
           </Link>

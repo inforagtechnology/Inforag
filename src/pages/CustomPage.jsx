@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabase.js";
 import BlogContent from "../components/BlogContent.jsx";
 import { PageTransition } from "../components/PageShell.jsx";
 import { track404 } from "../lib/tracker.js";
+import { applyRouteSeo } from "../lib/routeSeo.js";
 
 export default function CustomPage() {
   const { slug } = useParams();
@@ -36,10 +37,37 @@ export default function CustomPage() {
             document.head.appendChild(robots);
           }
           robots.setAttribute("content", "noindex, nofollow");
-        } else if (data.meta_title || data.title) {
-          document.title = data.meta_title || `${data.title} | Inforag Technology`;
-          const robots = document.head.querySelector('meta[name="robots"]');
-          if (robots) robots.setAttribute("content", "index, follow");
+        } else {
+          const title = data.meta_title || `${data.title} | Inforag Technology`;
+          const desc = data.meta_description || "";
+          const canonicalUrl = `https://www.inforag.com/p/${data.slug}`;
+          document.title = title;
+          const setMeta = (sel, attr, val, content) => {
+            let el = document.head.querySelector(sel);
+            if (!el) {
+              el = document.createElement("meta");
+              el.setAttribute(attr, val);
+              document.head.appendChild(el);
+            }
+            el.setAttribute("content", content);
+          };
+          setMeta('meta[name="robots"]', "name", "robots", "index, follow");
+          setMeta('meta[property="og:type"]', "property", "og:type", "website");
+          setMeta('meta[property="og:title"]', "property", "og:title", title);
+          setMeta('meta[property="og:url"]', "property", "og:url", canonicalUrl);
+          setMeta('meta[name="twitter:title"]', "name", "twitter:title", title);
+          if (desc) {
+            setMeta('meta[name="description"]', "name", "description", desc);
+            setMeta('meta[property="og:description"]', "property", "og:description", desc);
+            setMeta('meta[name="twitter:description"]', "name", "twitter:description", desc);
+          }
+          let canonical = document.head.querySelector('link[rel="canonical"]');
+          if (!canonical) {
+            canonical = document.createElement("link");
+            canonical.setAttribute("rel", "canonical");
+            document.head.appendChild(canonical);
+          }
+          canonical.setAttribute("href", canonicalUrl);
         }
         setLoading(false);
       })
@@ -48,8 +76,7 @@ export default function CustomPage() {
       });
     return () => {
       active = false;
-      const robots = document.head.querySelector('meta[name="robots"]');
-      if (robots) robots.setAttribute("content", "index, follow");
+      applyRouteSeo(window.location.pathname);
     };
   }, [slug]);
 

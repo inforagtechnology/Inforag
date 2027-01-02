@@ -23,6 +23,7 @@ import BlogCmsModule from "../components/admin/BlogCmsModule.jsx";
 import SitePagesModule from "../components/admin/SitePagesModule.jsx";
 import SeoConsoleModule from "../components/admin/SeoConsoleModule.jsx";
 import EnterpriseModule from "../components/admin/EnterpriseModule.jsx";
+import { applyRouteSeo } from "../lib/routeSeo.js";
 
 const TAB_STORAGE_KEY = "ir_admin_active_tab";
 const SUB_STORAGE_KEY = "ir_admin_active_sub";
@@ -57,11 +58,8 @@ export default function AdminPage() {
 
   // Always prevent search engines from indexing /admin
   useEffect(() => {
-    const prevTitle = document.title;
     document.title = "Admin Console | Inforag Technology";
     let robots = document.head.querySelector('meta[name="robots"]');
-    const createdRobots = !robots;
-    const prevRobots = robots?.getAttribute("content") || "";
     if (!robots) {
       robots = document.createElement("meta");
       robots.setAttribute("name", "robots");
@@ -69,9 +67,7 @@ export default function AdminPage() {
     }
     robots.setAttribute("content", "noindex, nofollow");
     return () => {
-      document.title = prevTitle;
-      if (createdRobots) robots.remove();
-      else if (prevRobots) robots.setAttribute("content", prevRobots);
+      applyRouteSeo(window.location.pathname);
     };
   }, []);
 

@@ -222,7 +222,7 @@ export default function Footer() {
             <div className="flex flex-col justify-between gap-4 p-5 sm:p-7 lg:col-span-6">
               <div className="flex items-center justify-between gap-3">
                 <Link to="/" aria-label={`${COMPANY.name}, back to home`} className="inline-block">
-                  <img src="/logo-light.png" alt={COMPANY.name} className="h-8 w-auto object-contain sm:h-9" />
+                  <img src="/logo-light.png" alt={COMPANY.name} width="109" height="36" className="h-8 w-auto object-contain sm:h-9" />
                 </Link>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-white/80 sm:px-3 sm:text-[11px]">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />

@@ -11,3 +11,25 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 }
+
+/* Fix native select, option & date/time picker popups inside Admin Panel */
+[data-admin-theme="dark"] {
+  color-scheme: dark;
+}
+[data-admin-theme="dark"] select {
+  background-color: #141414;
+  color: #ffffff;
+}
+[data-admin-theme="dark"] select option,
+[data-admin-theme="dark"] select optgroup {
+  background-color: #141414;
+  color: #ffffff;
+}
+[data-admin-theme="light"] {
+  color-scheme: light;
+}
+[data-admin-theme="light"] select option,
+[data-admin-theme="light"] select optgroup {
+  background-color: #ffffff;
+  color: #0a0a0a;
+}

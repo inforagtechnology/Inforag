@@ -154,7 +154,10 @@ export default function AdminLayout({
   );
 
   return (
-    <div className={`min-h-screen transition-colors duration-200 ${bg} ${darkMode ? "dark" : ""}`}>
+    <div
+      data-admin-theme={darkMode ? "dark" : "light"}
+      className={`min-h-screen transition-colors duration-200 ${bg} ${darkMode ? "dark" : ""}`}
+    >
       {/* Desktop Sidebar */}
       <aside className={`fixed inset-y-0 left-0 z-30 hidden w-60 border-r lg:block ${sidebarCls}`}>
         {sidebarContent}

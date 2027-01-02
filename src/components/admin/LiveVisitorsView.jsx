@@ -72,7 +72,7 @@ export default function LiveVisitorsView({ darkMode, events = [], onExportSessio
   const mutedCls = darkMode ? "text-white/55" : "text-neutral-500";
   const softBg = darkMode ? "bg-white/5" : "bg-mist";
   const inputCls = darkMode
-    ? "border-white/15 bg-white/5 text-white placeholder-white/40 focus:border-accent"
+    ? "border-white/15 bg-[#141414] text-white placeholder-white/40 focus:border-accent"
     : "border-neutral-300 bg-white text-ink placeholder-neutral-400 focus:border-accent";
 
   // Deduplicate real human events into truthful sessions (one row per visitor session, zero fake values)

@@ -2,9 +2,9 @@ import { htmlToText } from "../components/BlogContent.jsx";
 
 export const GPT_BLOG_PROMPT = `Write a comprehensive, SEO-friendly blog article for Inforag Technology (AI Automation, Digital Marketing, Local SEO, SEO, Social Media, Web Design & Dev).
 
-IMPORTANT: Return ONLY ONE valid JSON code block. Do NOT add any text before or after the JSON. Escape quotes inside JSON strings properly.
+IMPORTANT: Follow this EXACT section-tag format below. Do NOT wrap the whole output in JSON or add extra commentary before ===TITLE=== or after ===END===. Inside ===CONTENT===, write clean HTML tags directly (no escaping needed).
 
-Internal pages you SHOULD naturally link inside "content" where relevant (using clean anchor text):
+Internal pages you SHOULD naturally link inside ===CONTENT=== where relevant:
 - /services/ai-automation (AI Automation)
 - /services/digital-marketing (Digital Marketing)
 - /services/seo-content-marketing (SEO & Content Marketing)
@@ -15,30 +15,55 @@ Internal pages you SHOULD naturally link inside "content" where relevant (using 
 - /blog (Inforag Blog)
 - /contact (Contact / Free Strategy Call)
 
-{
-  "title": "Clear, compelling headline (45-65 characters)",
-  "slug": "lowercase-hyphen-slug",
-  "category": "ai-automation",
-  "excerpt": "Concise 2-sentence executive summary for Quick Summary & Key Takeaway box.",
-  "keywords": ["primary keyword", "secondary keyword 1", "secondary keyword 2", "long tail keyword", "related term"],
-  "meta_title": "SEO title (50-60 characters)",
-  "meta_description": "SEO description (140-158 characters)",
-  "cover_alt": "Descriptive alt text for cover image including primary keyword",
-  "cta": {
-    "heading": "Short closing call-to-action heading",
-    "text": "One supporting sentence explaining the next step.",
-    "buttonLabel": "Book a free call",
-    "buttonLink": "/contact"
-  },
-  "content": "<p>Engaging opening paragraph with the primary keyword...</p><h2>Main Section Heading</h2><p>Detailed practical guidance with natural internal links like <a href='/services/ai-automation'>AI automation solutions</a>.</p><h3>Sub-section Heading</h3><ul><li>Actionable bullet point</li><li>Second actionable point</li></ul><table><thead><tr><th>Option</th><th>Best For</th><th>Impact</th></tr></thead><tbody><tr><td>Option A</td><td>Growing teams</td><td>High ROI</td></tr></tbody></table><blockquote>Short memorable takeaway or insight quote.</blockquote><h2>Conclusion</h2><p>Clear summary and next step pointing to <a href='/contact'>our team</a>.</p>",
-  "faqs": [
-    { "question": "First common question?", "answer": "Clear, helpful answer." },
-    { "question": "Second common question?", "answer": "Clear, helpful answer." }
-  ]
-}
+===TITLE===
+Clear, compelling headline (45-65 characters)
+===SLUG===
+lowercase-hyphen-slug
+===CATEGORY===
+ai-automation
+===EXCERPT===
+Concise 2-sentence executive summary for Quick Summary & Key Takeaway box.
+===KEYWORDS===
+primary keyword, secondary keyword 1, secondary keyword 2, long tail keyword, related term
+===META_TITLE===
+SEO title (50-60 characters)
+===META_DESCRIPTION===
+SEO description (140-158 characters)
+===COVER_ALT===
+Descriptive alt text for cover image including primary keyword
+===CTA===
+Heading: Short closing call-to-action heading
+Text: One supporting sentence explaining the next step.
+Button: Book a free call
+Link: /contact
+===FAQS===
+Q: First common question?
+A: Clear, helpful answer.
+Q: Second common question?
+A: Clear, helpful answer.
+===CONTENT===
+<p>Engaging opening paragraph with the primary keyword...</p>
+<h2>Main Section Heading</h2>
+<p>Detailed practical guidance with natural internal links like <a href="/services/ai-automation">AI automation solutions</a>.</p>
+<h3>Sub-section Heading</h3>
+<ul>
+  <li>Actionable bullet point</li>
+  <li>Second actionable point</li>
+</ul>
+<table>
+  <thead><tr><th>Option</th><th>Best For</th><th>Impact</th></tr></thead>
+  <tbody><tr><td>Option A</td><td>Growing teams</td><td>High ROI</td></tr></tbody>
+</table>
+<blockquote>Short memorable takeaway or insight quote.</blockquote>
+<h2>Conclusion</h2>
+<p>Clear summary and next step pointing to <a href="/contact">our team</a>.</p>
+===END===
 
-Allowed values for "category": "ai-automation", "digital-marketing", "local-seo", "seo", "social-media", "web-design-dev".
-Note: Always end "content" with <h2>Conclusion</h2> (it automatically renders as a dark closing highlight band on the live page).`;
+Allowed values for ===CATEGORY===: ai-automation, digital-marketing, local-seo, seo, social-media, web-design-dev.
+Rules:
+- Keep every ===TAG=== marker on its own line.
+- Always end ===CONTENT=== with <h2>Conclusion</h2> (renders as a styled closing highlight band on the live page).
+- If including images inside ===CONTENT===, use clean <figure><img src="https://..." alt="descriptive alt" /><figcaption>Optional caption</figcaption></figure> without inline styles or fixed pixel widths.`;
 
 const STOP_WORDS = new Set([
   "the", "and", "for", "with", "that", "this", "from", "your", "into", "how", "what", "why",
@@ -582,8 +607,274 @@ function markdownToSimpleHtml(md) {
 }
 
 function stripOuterFence(text) {
-  const m = text.match(/^```(?:json|html|markdown|md|txt)?\s*\n([\s\S]+?)\n```\s*$/i);
-  return m ? m[1].trim() : text;
+  const t = String(text || "").trim();
+  const closed = t.match(/^```(?:json|html|htm|markdown|md|txt|text)?[ \t]*\n([\s\S]+?)\n[ \t]*```[ \t]*$/i);
+  if (closed) return closed[1].trim();
+  // Also handle unclosed opening fence pasted partially from ChatGPT/Gemini
+  const unclosed = t.match(/^```(?:json|html|htm|markdown|md|txt|text)?[ \t]*\n([\s\S]+)$/i);
+  return unclosed ? unclosed[1].replace(/\n[ \t]*```[ \t]*$/, "").trim() : t;
+}
+
+function parseFaqsBlock(text) {
+  const faqs = [];
+  const src = String(text || "").trim();
+  if (!src) return faqs;
+
+  const qaRegex =
+    /(?:^|\n)(?:\d+[.)]\s*)?(?:\*\*)?Q\d*\s*:\s*(.+?)(?:\*\*)?\n+(?:\*\*)?A\d*\s*:\s*([\s\S]+?)(?=\n+(?:\d+[.)]\s*)?(?:\*\*)?Q\d*\s*:|\n*$)/gi;
+  let m;
+  while ((m = qaRegex.exec(src)) !== null) {
+    const q = m[1].replace(/^\*\*|\*\*$/g, "").trim();
+    const a = m[2].replace(/^\*\*|\*\*$/g, "").trim();
+    if (q && a) faqs.push({ question: q, answer: a });
+  }
+  if (faqs.length) return faqs;
+
+  const hRegex = /(?:^|\n)(?:###\s+|\*\*)([^\n?*#]+\?)(?:\*\*)?\s*\n+([^\n#][\s\S]*?)(?=\n+(?:###\s+|\*\*[^\n]+\?)|\n*$)/g;
+  while ((m = hRegex.exec(src)) !== null) {
+    const q = m[1].trim();
+    const a = m[2].replace(/^A:\s*/i, "").trim();
+    if (q && a) faqs.push({ question: q, answer: a });
+  }
+  return faqs;
+}
+
+/**
+ * Stage 1 (Zero-Fail): Parse ===SECTION=== delimited format produced by GPT_BLOG_PROMPT.
+ * No JSON escaping issues ever — HTML tags, quotes, tables, and images stay 100% intact.
+ */
+function parseSectionTagsFormat(raw) {
+  if (!/^\s*===[A-Z_]+===/m.test(raw)) return null;
+
+  const sections = {};
+  const markerRe = /^[ \t]*===([A-Z_]+)===[ \t]*$/gm;
+  const markers = [];
+  let match;
+  while ((match = markerRe.exec(raw)) !== null) {
+    markers.push({ key: match[1].toUpperCase(), start: match.index, contentStart: match.index + match[0].length });
+  }
+  if (!markers.length) return null;
+
+  for (let i = 0; i < markers.length; i++) {
+    const cur = markers[i];
+    if (cur.key === "END") continue;
+    const endIdx = i + 1 < markers.length ? markers[i + 1].start : raw.length;
+    sections[cur.key] = raw.slice(cur.contentStart, endIdx).trim();
+  }
+
+  const detected = [];
+  const data = {};
+  let imageCount = 0;
+
+  if (sections.TITLE) {
+    data.title = sections.TITLE.replace(/^#+\s*/, "").replace(/\n+/g, " ").trim();
+    detected.push("Title");
+  }
+  if (sections.SLUG) {
+    data.slug = slugify(sections.SLUG);
+  } else if (data.title) {
+    data.slug = slugify(data.title);
+  }
+  if (sections.CATEGORY) {
+    const cat = normalizeCategorySlug(sections.CATEGORY);
+    if (cat) {
+      data.category = cat;
+      detected.push("Category");
+    }
+  } else if (data.title) {
+    const inferred = normalizeCategorySlug(data.title);
+    if (inferred) data.category = inferred;
+  }
+  if (sections.EXCERPT || sections.SUMMARY) {
+    data.excerpt = (sections.EXCERPT || sections.SUMMARY).replace(/\s+/g, " ").trim();
+    detected.push("Summary");
+  }
+  if (sections.KEYWORDS || sections.TAGS) {
+    data.keywords = (sections.KEYWORDS || sections.TAGS)
+      .split(/[,;|\n]/)
+      .map((k) => k.replace(/^[-*]\s*/, "").trim())
+      .filter(Boolean);
+  }
+  if (sections.META_TITLE) data.meta_title = sections.META_TITLE.replace(/\s+/g, " ").trim();
+  if (sections.META_DESCRIPTION) data.meta_description = sections.META_DESCRIPTION.replace(/\s+/g, " ").trim();
+  if (data.meta_title || data.meta_description || data.keywords?.length) detected.push("SEO Meta");
+
+  const coverUrl = safeMediaUrl(sections.COVER_IMAGE || sections.IMAGE_URL || "");
+  if (coverUrl) {
+    data.image_url = coverUrl;
+    detected.push("Cover Image");
+  }
+  if (sections.COVER_ALT) data.cover_alt = sections.COVER_ALT.replace(/\s+/g, " ").trim();
+
+  if (sections.CTA) {
+    const getCtaField = (pat) => {
+      const mm = sections.CTA.match(new RegExp(`^(?:${pat})\\s*:\\s*(.+)$`, "im"));
+      return mm?.[1]?.trim() || "";
+    };
+    const heading = getCtaField("Heading|Title");
+    if (heading) {
+      data.cta = {
+        heading,
+        text: getCtaField("Text|Description|Line"),
+        buttonLabel: getCtaField("Button|Label") || "Start a project",
+        buttonLink: getCtaField("Link|URL") || "/contact",
+      };
+      detected.push("CTA");
+    }
+  }
+
+  if (sections.FAQS || sections.FAQ) {
+    const faqs = parseFaqsBlock(sections.FAQS || sections.FAQ);
+    if (faqs.length) {
+      data.faqs = faqs;
+      data.schema_json = generateFaqJsonLd(faqs);
+      detected.push(`FAQs (${faqs.length})`);
+    }
+  }
+
+  const rawBody = sections.CONTENT || sections.BODY || "";
+  if (rawBody) {
+    const unwrappedBody = stripOuterFence(rawBody);
+    const asHtml = /<(p|h[1-6]|ul|ol|table|blockquote|pre|img|figure|div|section|article)\b/i.test(unwrappedBody)
+      ? unwrappedBody
+      : markdownToSimpleHtml(unwrappedBody);
+    const norm = sanitizeAndNormalizeHtml(asHtml, data.title || "");
+    data.content = norm.html || asHtml;
+    imageCount = norm.images.length;
+    if (imageCount > 0) detected.push(`Images (${imageCount})`);
+    if (!data.image_url && norm.images[0]?.src) {
+      data.image_url = norm.images[0].src;
+      if (!data.cover_alt && norm.images[0].alt) data.cover_alt = norm.images[0].alt;
+      detected.push("Cover Image");
+    }
+    detected.push("Body");
+  }
+
+  if (!detected.length) return null;
+  return { detected, data, mode: "tags", imageCount };
+}
+
+/**
+ * Repairs raw unescaped newlines/tabs inside JSON double-quoted strings and trailing commas.
+ */
+function repairJsonStrings(str) {
+  let out = "";
+  let inStr = false;
+  let escaped = false;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (inStr) {
+      if (escaped) {
+        out += ch;
+        escaped = false;
+      } else if (ch === "\\") {
+        out += ch;
+        escaped = true;
+      } else if (ch === '"') {
+        out += ch;
+        inStr = false;
+      } else if (ch === "\n") {
+        out += "\\n";
+      } else if (ch === "\r") {
+        // drop CR inside JSON string
+      } else if (ch === "\t") {
+        out += "\\t";
+      } else {
+        out += ch;
+      }
+    } else {
+      if (ch === '"') inStr = true;
+      out += ch;
+    }
+  }
+  return out.replace(/,\s*([}\]])/g, "$1");
+}
+
+function unescapeJsonFragment(s) {
+  return String(s || "")
+    .replace(/\\"/g, '"')
+    .replace(/\\n/g, "\n")
+    .replace(/\\r/g, "")
+    .replace(/\\t/g, "\t")
+    .replace(/\\\\/g, "\\")
+    .trim();
+}
+
+/**
+ * Nuclear recovery for slightly broken JSON (e.g. unescaped quotes inside HTML `"content": "<a href="/x">"`).
+ * Extracts every known field cleanly so Title/Slug/Category/Excerpt/Keywords/Meta/CTA/FAQs/Body are NEVER blank.
+ */
+function recoverBrokenJsonArticle(raw) {
+  if (!/"(?:title|content|body)"\s*:/.test(raw)) return null;
+  const knownKeys =
+    "title|slug|category|excerpt|summary|image_url|cover_image|cover_alt|keywords|meta_title|meta_description|cta|content|body|faqs";
+  const nextKeyLookahead = `(?:"?\\s*,\\s*"(?:${knownKeys})"\\s*:|"?\\s*}\\s*$)`;
+
+  const pickStr = (key) => {
+    const re = new RegExp(`"${key}"\\s*:\\s*"([\\s\\S]*?)${nextKeyLookahead}`, "i");
+    const m = raw.match(re);
+    return m ? unescapeJsonFragment(m[1]) : "";
+  };
+
+  const obj = {};
+  const title = pickStr("title");
+  if (title) obj.title = title;
+  const slug = pickStr("slug");
+  if (slug) obj.slug = slug;
+  const category = pickStr("category");
+  if (category) obj.category = category;
+  const excerpt = pickStr("excerpt") || pickStr("summary");
+  if (excerpt) obj.excerpt = excerpt;
+  const image_url = pickStr("image_url") || pickStr("cover_image");
+  if (image_url) obj.image_url = image_url;
+  const cover_alt = pickStr("cover_alt");
+  if (cover_alt) obj.cover_alt = cover_alt;
+  const meta_title = pickStr("meta_title");
+  if (meta_title) obj.meta_title = meta_title;
+  const meta_description = pickStr("meta_description");
+  if (meta_description) obj.meta_description = meta_description;
+
+  const kwMatch = raw.match(/"keywords"\s*:\s*\[([\s\S]*?)\]/i);
+  if (kwMatch) {
+    obj.keywords = kwMatch[1]
+      .split(",")
+      .map((s) => s.replace(/^\s*["']|["']\s*$/g, "").trim())
+      .filter(Boolean);
+  }
+
+  const content = pickStr("content") || pickStr("body");
+  if (content) obj.content = content;
+
+  const ctaMatch = raw.match(/"cta"\s*:\s*\{([\s\S]*?)\}/i);
+  if (ctaMatch) {
+    try {
+      obj.cta = JSON.parse(repairJsonStrings(`{${ctaMatch[1]}}`));
+    } catch {
+      const h = ctaMatch[1].match(/"heading"\s*:\s*"([^"]*)"/i)?.[1];
+      const t = ctaMatch[1].match(/"text"\s*:\s*"([^"]*)"/i)?.[1];
+      const b = ctaMatch[1].match(/"buttonLabel"\s*:\s*"([^"]*)"/i)?.[1];
+      const l = ctaMatch[1].match(/"buttonLink"\s*:\s*"([^"]*)"/i)?.[1];
+      if (h) obj.cta = { heading: h, text: t || "", buttonLabel: b || "Start a project", buttonLink: l || "/contact" };
+    }
+  }
+
+  const faqMatch = raw.match(/"faqs"\s*:\s*\[([\s\S]*?)\]/i);
+  if (faqMatch) {
+    try {
+      obj.faqs = JSON.parse(repairJsonStrings(`[${faqMatch[1]}]`));
+    } catch {
+      const items = [];
+      const pairRe = /"question"\s*:\s*"([\s\S]*?)"\s*,\s*"answer"\s*:\s*"([\s\S]*?)"\s*}/gi;
+      let pm;
+      while ((pm = pairRe.exec(faqMatch[1])) !== null) {
+        items.push({ question: unescapeJsonFragment(pm[1]), answer: unescapeJsonFragment(pm[2]) });
+      }
+      if (items.length) obj.faqs = items;
+    }
+  }
+
+  if (!obj.title && !obj.content) return null;
+  return obj;
 }
 
 function tryExtractJsonArticle(raw) {
@@ -591,8 +882,7 @@ function tryExtractJsonArticle(raw) {
   if (/^\s*(?:<!doctype|<html|<article|<body|<div|<section|<h[1-6]|<p|<figure|<img)/i.test(raw)) {
     return null;
   }
-  // Match fenced ```json ... ``` anywhere in pasted output, OR outermost { ... }
-  const fenced = raw.match(/```json\s*\n([\s\S]+?)\n```/i);
+  const fenced = raw.match(/```json[ \t]*\n([\s\S]+?)(?:\n[ \t]*```|$)/i);
   const candidate = fenced
     ? fenced[1].trim()
     : raw.startsWith("{") && raw.endsWith("}")
@@ -603,15 +893,31 @@ function tryExtractJsonArticle(raw) {
           return first !== -1 && last > first ? raw.slice(first, last + 1) : "";
         })();
 
-  if (!candidate) return null;
+  if (!candidate || !/"(?:title|content|body)"\s*:/.test(candidate)) return null;
+
+  // Attempt 1: strict JSON.parse
   try {
     const obj = JSON.parse(candidate);
-    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
-    if (!obj.title && !obj.content && !obj.body) return null;
-    return obj;
+    if (obj && typeof obj === "object" && !Array.isArray(obj) && (obj.title || obj.content || obj.body)) {
+      return { obj, repaired: false };
+    }
   } catch {
-    return null;
+    // Attempt 2: repair unescaped newlines/tabs/trailing commas/curly quotes
+    try {
+      const cleaned = repairJsonStrings(
+        candidate.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'")
+      );
+      const obj = JSON.parse(cleaned);
+      if (obj && typeof obj === "object" && !Array.isArray(obj) && (obj.title || obj.content || obj.body)) {
+        return { obj, repaired: true };
+      }
+    } catch {
+      // Attempt 3: field-boundary recovery (survives unescaped quotes inside HTML strings!)
+      const recovered = recoverBrokenJsonArticle(candidate);
+      if (recovered) return { obj: recovered, repaired: true };
+    }
   }
+  return null;
 }
 
 export function parseSmartPaste(rawInput) {
@@ -619,9 +925,14 @@ export function parseSmartPaste(rawInput) {
   const raw = maybeDecodeEscapedHtml(unwrapped).trim();
   if (!raw) return { detected: [], data: {}, mode: "empty", imageCount: 0 };
 
-  // 1) PRIMARY: Exact JSON format (zero field-jumbling!)
-  const jsonObj = tryExtractJsonArticle(raw);
-  if (jsonObj) {
+  // 0) FASTEST & MOST RELIABLE: ===SECTION=== tagged format (zero escaping errors!)
+  const taggedRes = parseSectionTagsFormat(raw);
+  if (taggedRes) return taggedRes;
+
+  // 1) JSON format (strict + auto-repair + broken-JSON key recovery)
+  const jsonExtracted = tryExtractJsonArticle(raw);
+  if (jsonExtracted?.obj) {
+    const jsonObj = jsonExtracted.obj;
     const detected = [];
     const data = {};
     let imageCount = 0;
@@ -704,7 +1015,7 @@ export function parseSmartPaste(rawInput) {
         detected.push(`FAQs (${validFaqs.length})`);
       }
     }
-    return { detected, data, mode: "json", imageCount };
+    return { detected, data, mode: jsonExtracted.repaired ? "json-repaired" : "json", imageCount };
   }
 
   // 2) HTML Document / Tagged Content (strips inline styles, scripts, noisy wrappers, preserves clean images!)

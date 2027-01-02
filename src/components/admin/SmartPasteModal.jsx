@@ -69,7 +69,7 @@ export default function SmartPasteModal({ open, onClose, onApply, darkMode }) {
             <div>
               <h2 className="text-base font-semibold">Smart Paste &amp; Auto-Fill</h2>
               <p className={`text-xs ${mutedCls}`}>
-                Best accuracy: use <strong>Copy Exact GPT Prompt</strong> (returns clean JSON so nothing gets jumbled).
+                Best accuracy: use <strong>Copy Exact GPT Prompt</strong> (tag-delimited format — zero JSON escaping errors with HTML &amp; images).
               </p>
             </div>
           </div>
@@ -99,7 +99,7 @@ export default function SmartPasteModal({ open, onClose, onApply, darkMode }) {
                 className="inline-flex items-center gap-1.5 rounded-xl border border-accent/40 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent hover:text-ink"
               >
                 {copiedPrompt ? <Check size={13} /> : <Copy size={13} />}
-                {copiedPrompt ? "JSON Prompt Copied!" : "Copy Exact GPT Prompt"}
+                {copiedPrompt ? "Tag Prompt Copied!" : "Copy Exact GPT Prompt"}
               </button>
             </div>
 
@@ -107,11 +107,15 @@ export default function SmartPasteModal({ open, onClose, onApply, darkMode }) {
               <div className="flex flex-wrap items-center gap-1.5">
                 {parsed.mode && parsed.mode !== "empty" && (
                   <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-500">
-                    {parsed.mode === "json"
-                      ? "Exact JSON"
-                      : parsed.mode === "html"
-                        ? "Clean HTML"
-                        : "Markdown"}
+                    {parsed.mode === "tags"
+                      ? "Tagged Format"
+                      : parsed.mode === "json"
+                        ? "Exact JSON"
+                        : parsed.mode === "json-repaired"
+                          ? "Repaired JSON"
+                          : parsed.mode === "html"
+                            ? "Clean HTML"
+                            : "Markdown"}
                   </span>
                 )}
                 {parsed.detected.map((tag) => (
@@ -130,7 +134,7 @@ export default function SmartPasteModal({ open, onClose, onApply, darkMode }) {
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
             rows={9}
-            placeholder='Paste the JSON block from ChatGPT/Gemini (recommended), OR raw HTML / Markdown...'
+            placeholder='Paste output from "Copy Exact GPT Prompt" (===TITLE=== ... ===CONTENT=== ... ===END===), JSON, HTML, or Markdown...'
             className={`w-full rounded-2xl border p-4 font-mono text-xs leading-relaxed focus:outline-none ${areaCls}`}
           />
 
